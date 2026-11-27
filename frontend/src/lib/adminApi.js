@@ -61,6 +61,45 @@ export function resetPenggunaPassword(userId, payload) {
   });
 }
 
+export function downloadPenggunaImportTemplate({ role = 'Mahasiswa', format = 'xlsx' } = {}) {
+  return apiDownload('/api/v1/pengguna/impor/template', {
+    params: { role, format },
+    fallbackFilename: `template_impor_${role.toLowerCase()}.${format}`,
+  });
+}
+
+export function previewImportPengguna({ file, role, defaultAngkatanId } = {}) {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('role', role);
+  if (defaultAngkatanId) {
+    form.append('default_angkatan_id', defaultAngkatanId);
+  }
+  return apiRequest('/api/v1/pengguna/impor/pratinjau', {
+    method: 'POST',
+    multipartBody: form,
+  });
+}
+
+export function commitImportPengguna({
+  file,
+  role,
+  defaultAngkatanId,
+  abaikanBarisError = false,
+} = {}) {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('role', role);
+  if (defaultAngkatanId) {
+    form.append('default_angkatan_id', defaultAngkatanId);
+  }
+  form.append('abaikan_baris_error', abaikanBarisError ? 'true' : 'false');
+  return apiRequest('/api/v1/pengguna/impor', {
+    method: 'POST',
+    multipartBody: form,
+  });
+}
+
 // --- Master Mata Kuliah ---
 export function listMataKuliah({ offset = 0, limit = 100, q } = {}) {
   return apiRequest('/api/v1/mata-kuliah', {

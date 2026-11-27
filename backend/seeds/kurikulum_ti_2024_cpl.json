@@ -7,7 +7,7 @@
   },
   "kurikulum": {
     "kode_kurikulum": "TI-2024",
-    "nama": "Kurikulum OBE 2024 Teknik Informatika"
+    "nama": "Kurikulum OBE 2026 Teknik Informatika"
   },
   "catatan_normalisasi": [
     "Tabel 3.5 mencantumkan multi-unsur (S/KU/P/KK) per CPL sesuai Permendikbudristek No. 53 Tahun 2023, sedangkan kolom master_cpl.kategori pada database menyimpan satu kategori utama (S/KU/P/KK). Seluruh unsur asli tetap disimpan pada field unsur, dan field kategori diisi unsur dominan berdasarkan kata kerja kompetensi masing-masing CPL (tetap dapat disesuaikan oleh Admin selama kurikulum berstatus Draft).",

@@ -25,6 +25,10 @@ export default function ProtectedRoute({ allowedRoles, children }) {
     return <Navigate to="/login" replace />;
   }
 
+  if (user.wajib_ganti_password) {
+    return <Navigate to="/ganti-sandi-awal" replace />;
+  }
+
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return (
       <AccessDeniedState

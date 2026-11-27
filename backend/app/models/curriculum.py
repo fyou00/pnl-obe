@@ -48,6 +48,7 @@ class KurikulumMK(UUIDPrimaryKey, Base):
     __table_args__ = (
         UniqueConstraint("kurikulum_id", "mk_id"),
         CheckConstraint("sks > 0", name="sks"),
+        CheckConstraint("jam_per_minggu IS NULL OR jam_per_minggu > 0", name="jam_per_minggu"),
         CheckConstraint("semester BETWEEN 1 AND 8", name="semester"),
     )
     kurikulum_id: Mapped[UUID] = mapped_column(
@@ -58,6 +59,7 @@ class KurikulumMK(UUIDPrimaryKey, Base):
     )
     nama_mk: Mapped[str] = mapped_column(String(100))
     sks: Mapped[int] = mapped_column(SmallInteger)
+    jam_per_minggu: Mapped[int | None] = mapped_column(SmallInteger)
     semester: Mapped[int] = mapped_column(SmallInteger)
     deskripsi: Mapped[str | None] = mapped_column(Text)
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAdminWorkspace } from '../../context/AdminWorkspaceContext.jsx';
 import {
   createMataKuliah,
@@ -46,6 +46,7 @@ export default function AdminMataKuliahPage() {
     mk_id: '',
     nama_mk: '',
     sks: 3,
+    jam_per_minggu: '',
     semester: 1,
     deskripsi: '',
   });
@@ -53,6 +54,7 @@ export default function AdminMataKuliahPage() {
   const [editPaketForm, setEditPaketForm] = useState({
     nama_mk: '',
     sks: 3,
+    jam_per_minggu: '',
     semester: 1,
     deskripsi: '',
   });
@@ -84,6 +86,20 @@ export default function AdminMataKuliahPage() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const totals = useMemo(() => {
+    let sks = 0;
+    let jam = 0;
+    let hasJam = false;
+    for (const item of paketList) {
+      sks += Number(item.sks || 0);
+      if (item.jam_per_minggu !== null && item.jam_per_minggu !== undefined) {
+        jam += Number(item.jam_per_minggu);
+        hasJam = true;
+      }
+    }
+    return { sks, jam: hasJam ? jam : null };
+  }, [paketList]);
 
   const handleMasterCreate = async (e) => {
     e.preventDefault();
@@ -158,13 +174,21 @@ export default function AdminMataKuliahPage() {
     setBusyId('paket-create');
     try {
       await createPaketMk(selectedCurriculumId, {
-        ...paketForm,
+        mk_id: paketForm.mk_id,
+        nama_mk: paketForm.nama_mk,
+        sks: Number(paketForm.sks),
+        jam_per_minggu:
+          paketForm.jam_per_minggu === ''
+            ? null
+            : Number(paketForm.jam_per_minggu),
+        semester: Number(paketForm.semester),
         deskripsi: paketForm.deskripsi.trim() || null,
       });
       setPaketForm({
         mk_id: '',
         nama_mk: '',
         sks: 3,
+        jam_per_minggu: '',
         semester: 1,
         deskripsi: '',
       });
@@ -184,7 +208,13 @@ export default function AdminMataKuliahPage() {
     setBusyId(editingPaketId);
     try {
       await updatePaketMk(selectedCurriculumId, editingPaketId, {
-        ...editPaketForm,
+        nama_mk: editPaketForm.nama_mk,
+        sks: Number(editPaketForm.sks),
+        jam_per_minggu:
+          editPaketForm.jam_per_minggu === ''
+            ? null
+            : Number(editPaketForm.jam_per_minggu),
+        semester: Number(editPaketForm.semester),
         deskripsi: editPaketForm.deskripsi.trim() || null,
       });
       setEditingPaketId('');
@@ -300,7 +330,7 @@ export default function AdminMataKuliahPage() {
               </h2>
               <form
                 onSubmit={handlePaketCreate}
-                className="mt-4 grid grid-cols-[260px_1fr_90px_110px_auto] gap-3 items-end"
+                className="mt-4 grid grid-cols-1 md:grid-cols-[240px_1fr_80px_80px_115px_auto] gap-3 items-end"
               >
                 <div className="flex flex-col gap-1.5">
                   <label className="text-[12px] font-medium text-[#334B51]">
@@ -354,6 +384,26 @@ export default function AdminMataKuliahPage() {
                     value={paketForm.sks}
                     onChange={(e) =>
                       setPaketForm((prev) => ({ ...prev, sks: e.target.value }))
+                    }
+                    className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[12px] font-medium text-[#334B51]">
+                    Jam
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={40}
+                    placeholder="—"
+                    value={paketForm.jam_per_minggu}
+                    onChange={(e) =>
+                      setPaketForm((prev) => ({
+                        ...prev,
+                        jam_per_minggu: e.target.value,
+                      }))
                     }
                     className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
                   />
@@ -422,121 +472,189 @@ export default function AdminMataKuliahPage() {
                 Belum ada mata kuliah dalam paket kurikulum ini.
               </p>
             ) : (
-              <div className="divide-y divide-[#EFECE4]">
-                {paketList.map((item) => {
-                  const master = masterById[item.mk_id];
-                  const isEditing = editingPaketId === item.id;
-                  return (
-                    <div key={item.id} className="py-3.5">
-                      {isEditing ? (
-                        <form
-                          onSubmit={handlePaketUpdate}
-                          className="grid grid-cols-[1fr_90px_110px_auto_auto] gap-3 items-center"
-                        >
-                          <input
-                            type="text"
-                            required
-                            maxLength={100}
-                            value={editPaketForm.nama_mk}
-                            onChange={(e) =>
-                              setEditPaketForm((prev) => ({
-                                ...prev,
-                                nama_mk: e.target.value,
-                              }))
-                            }
-                            className="h-[34px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-[#FAF8F3] text-[13px]"
-                          />
-                          <input
-                            type="number"
-                            required
-                            min={1}
-                            max={20}
-                            value={editPaketForm.sks}
-                            onChange={(e) =>
-                              setEditPaketForm((prev) => ({
-                                ...prev,
-                                sks: e.target.value,
-                              }))
-                            }
-                            className="h-[34px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-[#FAF8F3] text-[13px]"
-                          />
-                          <select
-                            value={editPaketForm.semester}
-                            onChange={(e) =>
-                              setEditPaketForm((prev) => ({
-                                ...prev,
-                                semester: Number(e.target.value),
-                              }))
-                            }
-                            className="h-[34px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-[#FAF8F3] text-[13px]"
-                          >
-                            {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                              <option key={s} value={s}>
-                                Smt {s}
-                              </option>
-                            ))}
-                          </select>
-                          <button
-                            type="submit"
-                            disabled={busyId === item.id}
-                            className="h-[34px] px-3 rounded-[7px] bg-[#15333A] hover:bg-[#193A40] text-white transition-colors text-[12px] font-medium cursor-pointer"
-                          >
-                            Simpan
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingPaketId('')}
-                            className="h-[34px] px-3 rounded-[7px] border border-[#E4DFD4] text-[12px] cursor-pointer"
-                          >
-                            Batal
-                          </button>
-                        </form>
-                      ) : (
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="flex items-center gap-4 min-w-0">
-                            <span className="w-[100px] text-[12.5px] font-semibold text-[#334B51] shrink-0">
-                              {master?.kode_mk || '—'}
-                            </span>
-                            <span className="text-[13.5px] font-medium text-[#15333A] truncate">
-                              {item.nama_mk}
-                            </span>
-                            <span className="text-[12px] text-[#566B70] shrink-0">
-                              Semester {item.semester} · {item.sks} SKS
-                            </span>
-                          </div>
-
-                          {isDraft && (
-                            <div className="flex items-center gap-2 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditingPaketId(item.id);
-                                  setEditPaketForm({
-                                    nama_mk: item.nama_mk,
-                                    sks: item.sks,
-                                    semester: item.semester,
-                                    deskripsi: item.deskripsi || '',
-                                  });
-                                }}
-                                className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] cursor-pointer"
-                              >
-                                Ubah
-                              </button>
-                              <button
-                                type="button"
-                                disabled={busyId === item.id}
-                                onClick={() => handlePaketDelete(item)}
-                                className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] text-[#B55824] cursor-pointer"
-                              >
-                                Hapus
-                              </button>
-                            </div>
-                          )}
-                        </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#E4DFD4] text-[11.5px] font-semibold text-[#566B70]">
+                      <th className="py-3 pr-3 w-12">No</th>
+                      <th className="py-3 pr-4 whitespace-nowrap w-32">
+                        Kode MK
+                      </th>
+                      <th className="py-3 pr-4">Mata Kuliah</th>
+                      <th className="py-3 px-3 text-center w-20">SKS</th>
+                      <th className="py-3 px-3 text-center w-20">Jam</th>
+                      {isDraft && (
+                        <th className="py-3 pl-3 text-right w-32">Aksi</th>
                       )}
-                    </div>
-                  );
-                })}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EFECE4] text-[13px]">
+                    {paketList.map((item, idx) => {
+                      const master = masterById[item.mk_id];
+                      const isEditing = editingPaketId === item.id;
+                      return isEditing ? (
+                        <tr key={item.id} className="bg-[#FAF8F3]">
+                          <td colSpan={isDraft ? 6 : 5} className="py-3 px-2">
+                            <form
+                              onSubmit={handlePaketUpdate}
+                              className="grid grid-cols-1 md:grid-cols-[110px_1fr_80px_80px_100px_auto_auto] gap-2.5 items-center"
+                            >
+                              <span className="font-mono text-[12px] font-semibold text-[#334B51]">
+                                {master?.kode_mk || '—'}
+                              </span>
+                              <input
+                                type="text"
+                                required
+                                maxLength={100}
+                                value={editPaketForm.nama_mk}
+                                onChange={(e) =>
+                                  setEditPaketForm((prev) => ({
+                                    ...prev,
+                                    nama_mk: e.target.value,
+                                  }))
+                                }
+                                className="h-[34px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-white text-[13px]"
+                              />
+                              <input
+                                type="number"
+                                required
+                                min={1}
+                                max={20}
+                                aria-label="Edit SKS"
+                                value={editPaketForm.sks}
+                                onChange={(e) =>
+                                  setEditPaketForm((prev) => ({
+                                    ...prev,
+                                    sks: e.target.value,
+                                  }))
+                                }
+                                className="h-[34px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-white text-[13px]"
+                              />
+                              <input
+                                type="number"
+                                min={1}
+                                max={40}
+                                placeholder="Jam"
+                                aria-label="Edit Jam"
+                                value={editPaketForm.jam_per_minggu}
+                                onChange={(e) =>
+                                  setEditPaketForm((prev) => ({
+                                    ...prev,
+                                    jam_per_minggu: e.target.value,
+                                  }))
+                                }
+                                className="h-[34px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-white text-[13px]"
+                              />
+                              <select
+                                value={editPaketForm.semester}
+                                onChange={(e) =>
+                                  setEditPaketForm((prev) => ({
+                                    ...prev,
+                                    semester: Number(e.target.value),
+                                  }))
+                                }
+                                className="h-[34px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-white text-[13px]"
+                              >
+                                {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                                  <option key={s} value={s}>
+                                    Smt {s}
+                                  </option>
+                                ))}
+                              </select>
+                              <button
+                                type="submit"
+                                disabled={busyId === item.id}
+                                className="h-[34px] px-3 rounded-[7px] bg-[#15333A] hover:bg-[#193A40] text-white transition-colors text-[12px] font-medium cursor-pointer"
+                              >
+                                Simpan
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingPaketId('')}
+                                className="h-[34px] px-3 rounded-[7px] border border-[#E4DFD4] bg-white text-[12px] cursor-pointer"
+                              >
+                                Batal
+                              </button>
+                            </form>
+                          </td>
+                        </tr>
+                      ) : (
+                        <tr key={item.id} className="hover:bg-[#FAF8F3]/70">
+                          <td className="py-3 pr-3 text-[#566B70] tabular-nums">
+                            {idx + 1}
+                          </td>
+                          <td className="py-3 pr-4 font-mono text-[12px] font-semibold text-[#334B51] whitespace-nowrap">
+                            {master?.kode_mk || '—'}
+                          </td>
+                          <td className="py-3 pr-4">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-medium text-[#15333A]">
+                                {item.nama_mk}
+                              </span>
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#FAF8F3] border border-[#E4DFD4] text-[11px] text-[#566B70]">
+                                Smt {item.semester}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 text-center font-medium text-[#15333A] tabular-nums">
+                            {item.sks}
+                          </td>
+                          <td className="py-3 px-3 text-center text-[#334B51] tabular-nums">
+                            {item.jam_per_minggu ?? '—'}
+                          </td>
+                          {isDraft && (
+                            <td className="py-3 pl-3 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingPaketId(item.id);
+                                    setEditPaketForm({
+                                      nama_mk: item.nama_mk,
+                                      sks: item.sks,
+                                      jam_per_minggu:
+                                        item.jam_per_minggu !== null &&
+                                        item.jam_per_minggu !== undefined
+                                          ? String(item.jam_per_minggu)
+                                          : '',
+                                      semester: item.semester,
+                                      deskripsi: item.deskripsi || '',
+                                    });
+                                  }}
+                                  className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] hover:bg-[#FAF8F3] cursor-pointer"
+                                >
+                                  Ubah
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busyId === item.id}
+                                  onClick={() => handlePaketDelete(item)}
+                                  className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] text-[#B55824] hover:bg-[#F7EAE1] cursor-pointer"
+                                >
+                                  Hapus
+                                </button>
+                              </div>
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  <tfoot>
+                    <tr className="border-t-2 border-[#E4DFD4] bg-[#FAF8F3]/70 text-[12.5px] font-semibold text-[#15333A]">
+                      <td colSpan={3} className="py-3 pr-4">
+                        Total ({paketList.length} mata kuliah)
+                      </td>
+                      <td className="py-3 px-3 text-center tabular-nums">
+                        {totals.sks}
+                      </td>
+                      <td className="py-3 px-3 text-center tabular-nums">
+                        {totals.jam ?? '—'}
+                      </td>
+                      {isDraft && <td />}
+                    </tr>
+                  </tfoot>
+                </table>
               </div>
             )}
           </section>
@@ -617,113 +735,140 @@ export default function AdminMataKuliahPage() {
 
           <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6">
             <h2 className="text-[17px] font-semibold text-[#15333A] mb-4">
-              Daftar Master Mata Kuliah
+              Daftar Master Mata Kuliah ({masterList.length})
             </h2>
-            <div className="divide-y divide-[#EFECE4]">
-              {masterList.map((mk) => {
-                const isEditing = editingMasterId === mk.id;
-                return (
-                  <div key={mk.id} className="py-3.5">
-                    {isEditing ? (
-                      <form
-                        onSubmit={handleMasterUpdate}
-                        className="grid grid-cols-[140px_1fr_auto_auto_auto] gap-3 items-center"
-                      >
-                        <input
-                          type="text"
-                          required
-                          maxLength={20}
-                          value={editMasterForm.kode_mk}
-                          onChange={(e) =>
-                            setEditMasterForm((prev) => ({
-                              ...prev,
-                              kode_mk: e.target.value,
-                            }))
-                          }
-                          className="h-[34px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-[#FAF8F3] text-[13px]"
-                        />
-                        <input
-                          type="text"
-                          required
-                          maxLength={100}
-                          value={editMasterForm.nama_mk}
-                          onChange={(e) =>
-                            setEditMasterForm((prev) => ({
-                              ...prev,
-                              nama_mk: e.target.value,
-                            }))
-                          }
-                          className="h-[34px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-[#FAF8F3] text-[13px]"
-                        />
-                        <label className="text-[12px] inline-flex items-center gap-1.5">
-                          <input
-                            type="checkbox"
-                            checked={editMasterForm.aktif}
-                            onChange={(e) =>
-                              setEditMasterForm((prev) => ({
-                                ...prev,
-                                aktif: e.target.checked,
-                              }))
-                            }
-                          />
-                          <span>Aktif</span>
-                        </label>
-                        <button
-                          type="submit"
-                          disabled={busyId === mk.id}
-                          className="h-[34px] px-3 rounded-[7px] bg-[#15333A] hover:bg-[#193A40] text-white transition-colors text-[12px] font-medium cursor-pointer"
-                        >
-                          Simpan
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEditingMasterId('')}
-                          className="h-[34px] px-3 rounded-[7px] border border-[#E4DFD4] text-[12px] cursor-pointer"
-                        >
-                          Batal
-                        </button>
-                      </form>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E4DFD4] text-[11.5px] font-semibold text-[#566B70]">
+                    <th className="py-3 pr-3 w-12">No</th>
+                    <th className="py-3 pr-4 w-32">Kode MK</th>
+                    <th className="py-3 pr-4">Mata Kuliah</th>
+                    <th className="py-3 pr-4 w-28">Status</th>
+                    <th className="py-3 pl-3 text-right w-32">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFECE4] text-[13px]">
+                  {masterList.map((mk, idx) => {
+                    const isEditing = editingMasterId === mk.id;
+                    return isEditing ? (
+                      <tr key={mk.id} className="bg-[#FAF8F3]">
+                        <td colSpan={5} className="py-3 px-2">
+                          <form
+                            onSubmit={handleMasterUpdate}
+                            className="grid grid-cols-[140px_1fr_auto_auto_auto] gap-3 items-center"
+                          >
+                            <input
+                              type="text"
+                              required
+                              maxLength={20}
+                              value={editMasterForm.kode_mk}
+                              onChange={(e) =>
+                                setEditMasterForm((prev) => ({
+                                  ...prev,
+                                  kode_mk: e.target.value,
+                                }))
+                              }
+                              className="h-[34px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-white text-[13px]"
+                            />
+                            <input
+                              type="text"
+                              required
+                              maxLength={100}
+                              value={editMasterForm.nama_mk}
+                              onChange={(e) =>
+                                setEditMasterForm((prev) => ({
+                                  ...prev,
+                                  nama_mk: e.target.value,
+                                }))
+                              }
+                              className="h-[34px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-white text-[13px]"
+                            />
+                            <label className="text-[12px] inline-flex items-center gap-1.5">
+                              <input
+                                type="checkbox"
+                                checked={editMasterForm.aktif}
+                                onChange={(e) =>
+                                  setEditMasterForm((prev) => ({
+                                    ...prev,
+                                    aktif: e.target.checked,
+                                  }))
+                                }
+                              />
+                              <span>Aktif</span>
+                            </label>
+                            <button
+                              type="submit"
+                              disabled={busyId === mk.id}
+                              className="h-[34px] px-3 rounded-[7px] bg-[#15333A] hover:bg-[#193A40] text-white transition-colors text-[12px] font-medium cursor-pointer"
+                            >
+                              Simpan
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingMasterId('')}
+                              className="h-[34px] px-3 rounded-[7px] border border-[#E4DFD4] bg-white text-[12px] cursor-pointer"
+                            >
+                              Batal
+                            </button>
+                          </form>
+                        </td>
+                      </tr>
                     ) : (
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-4">
-                          <span className="w-[100px] text-[12.5px] font-semibold">
-                            {mk.kode_mk}
-                          </span>
-                          <span className="text-[13.5px]">{mk.nama_mk}</span>
-                          <span className="px-2 py-0.5 rounded bg-[#E6F0EE] text-[11px]">
+                      <tr key={mk.id} className="hover:bg-[#FAF8F3]/70">
+                        <td className="py-3 pr-3 text-[#566B70] tabular-nums">
+                          {idx + 1}
+                        </td>
+                        <td className="py-3 pr-4 font-mono text-[12px] font-semibold text-[#334B51] whitespace-nowrap">
+                          {mk.kode_mk}
+                        </td>
+                        <td className="py-3 pr-4 font-medium text-[#15333A]">
+                          {mk.nama_mk}
+                        </td>
+                        <td className="py-3 pr-4">
+                          <span
+                            className={[
+                              'inline-flex items-center h-6 px-2.5 rounded-full text-[11px] font-semibold',
+                              mk.aktif
+                                ? 'bg-[#E6F2EE] border border-[#C6DFD7] text-[#1A5C4D]'
+                                : 'bg-[#F7EAE1] border border-[#E8B899] text-[#B55824]',
+                            ].join(' ')}
+                          >
                             {mk.aktif ? 'Aktif' : 'Nonaktif'}
                           </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingMasterId(mk.id);
-                              setEditMasterForm({
-                                kode_mk: mk.kode_mk,
-                                nama_mk: mk.nama_mk,
-                                deskripsi: mk.deskripsi || '',
-                                aktif: mk.aktif,
-                              });
-                            }}
-                            className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] cursor-pointer"
-                          >
-                            Ubah
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busyId === mk.id}
-                            onClick={() => handleMasterDelete(mk)}
-                            className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] text-[#B55824] cursor-pointer"
-                          >
-                            Hapus
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                        </td>
+                        <td className="py-3 pl-3 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingMasterId(mk.id);
+                                setEditMasterForm({
+                                  kode_mk: mk.kode_mk,
+                                  nama_mk: mk.nama_mk,
+                                  deskripsi: mk.deskripsi || '',
+                                  aktif: mk.aktif,
+                                });
+                              }}
+                              className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] hover:bg-[#FAF8F3] cursor-pointer"
+                            >
+                              Ubah
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyId === mk.id}
+                              onClick={() => handleMasterDelete(mk)}
+                              className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] text-[#B55824] hover:bg-[#F7EAE1] cursor-pointer"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </section>
         </>

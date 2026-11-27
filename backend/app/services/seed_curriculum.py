@@ -268,6 +268,7 @@ def seed_curriculum_data(db: Session, payload: CurriculumSeedFile) -> dict[str, 
                     mk_id=mk.id,
                     nama_mk=item.nama_mk,
                     sks=item.sks,
+                    jam_per_minggu=item.jam_per_minggu,
                     semester=item.semester,
                     deskripsi=deskripsi,
                 )
@@ -285,6 +286,12 @@ def seed_curriculum_data(db: Session, payload: CurriculumSeedFile) -> dict[str, 
                 )
             if existing.deskripsi is None and kurikulum.status == "Draft":
                 existing.deskripsi = deskripsi
+            if (
+                existing.jam_per_minggu is None
+                and item.jam_per_minggu is not None
+                and kurikulum.status == "Draft"
+            ):
+                existing.jam_per_minggu = item.jam_per_minggu
             paket_existing += 1
 
     for item in payload.cpl:

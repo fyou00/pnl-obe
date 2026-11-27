@@ -10,8 +10,16 @@ from app.models.identity import User
 
 def hash_password(password: str) -> str:
     raw = password.encode("utf-8")
-    if not 12 <= len(raw) <= 72:
-        raise ValueError("Password harus 12–72 byte UTF-8")
+    if not 8 <= len(raw) <= 72:
+        raise ValueError("Password harus 8–72 byte UTF-8")
+    return bcrypt.hashpw(raw, bcrypt.gensalt(rounds=12)).decode("ascii")
+
+
+def hash_initial_default_password(nim_nidn: str) -> str:
+    """Hash default NIM/NIDN initial credential; caller must enforce wajib_ganti_password."""
+    raw = nim_nidn.strip().encode("utf-8")
+    if not 4 <= len(raw) <= 72:
+        raise ValueError("NIM/NIDN sandi awal harus 4–72 byte UTF-8")
     return bcrypt.hashpw(raw, bcrypt.gensalt(rounds=12)).decode("ascii")
 
 

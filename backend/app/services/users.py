@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.security import hash_password
+from app.core.security import hash_initial_default_password, hash_password
 from app.models import Angkatan, AuditLog, Mahasiswa, User
 from app.schemas.auth import Role
 from app.schemas.users import (
@@ -27,6 +27,7 @@ def _to_response(row: User, angkatan: Angkatan | None) -> UserManageResponse:
         email=row.email,
         role=row.role,
         aktif=row.aktif,
+        wajib_ganti_password=row.wajib_ganti_password,
         angkatan_id=angkatan.id if angkatan else None,
         tahun_masuk=angkatan.tahun_masuk if angkatan else None,
     )
@@ -80,7 +81,9 @@ def create_user(db: Session, admin: User, payload: UserCreate) -> UserManageResp
     with transaction(db):
         if db.scalar(select(User.id).where(func.lower(User.email) == payload.email).limit(1)):
             conflict("Email sudah digunakan")
-        if db.scalar(select(User.id).where(User.nim_nidn == payload.nim_nidn).limit(1)):
+        if db.scalar(
+            select(User.id).where(func.lower(User.nim_nidn) == payload.nim_nidn.lower()).limit(1)
+        ):
             conflict("NIM/NIDN sudah digunakan")
         if payload.angkatan_id is not None:
             owned(db, Angkatan, payload.angkatan_id, admin, lock=True)
@@ -131,7 +134,9 @@ def update_user(db: Session, admin: User, user_id: UUID, payload: UserUpdate) ->
         ):
             conflict("Email sudah digunakan")
         if "nim_nidn" in changes and db.scalar(
-            select(User.id).where(User.nim_nidn == changes["nim_nidn"], User.id != row.id).limit(1)
+            select(User.id)
+            .where(func.lower(User.nim_nidn) == changes["nim_nidn"].lower(), User.id != row.id)
+            .limit(1)
         ):
             conflict("NIM/NIDN sudah digunakan")
 
@@ -177,7 +182,19 @@ def reset_user_password(
         if row.role == "Admin":
             conflict("Kata sandi akun Admin lain tidak dapat direset melalui modul ini")
 
-        row.password_hash = hash_password(payload.password_baru)
+        if payload.reset_ke_nim_nidn:
+            try:
+                row.password_hash = hash_initial_default_password(row.nim_nidn)
+            except ValueError as exc:
+                conflict(str(exc))
+            row.wajib_ganti_password = True
+            default_reason = "Reset kata sandi ke NIM/NIDN oleh Admin"
+        else:
+            assert payload.password_baru is not None
+            row.password_hash = hash_password(payload.password_baru)
+            row.wajib_ganti_password = payload.wajib_ganti_password
+            default_reason = "Reset kata sandi oleh Admin"
+
         row.token_version += 1
         mhs = db.get(Mahasiswa, row.id)
         db.flush()
@@ -187,7 +204,7 @@ def reset_user_password(
                 aksi="reset_password",
                 entitas="users",
                 entitas_id=row.id,
-                alasan=payload.alasan or "Reset kata sandi oleh Admin",
+                alasan=payload.alasan or default_reason,
                 sebelum=None,
                 sesudah=safe_user_snapshot(row, angkatan_id=mhs.angkatan_id if mhs else None),
             )

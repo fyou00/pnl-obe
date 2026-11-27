@@ -20,7 +20,7 @@ from app.api.v1.endpoints import (
 from app.core.config import Settings
 from app.core.database import Database
 
-SCHEMA_REVISION = "20261126_0002"
+SCHEMA_REVISION = "20261128_0004"
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

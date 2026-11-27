@@ -41,6 +41,7 @@ class User(UUIDPrimaryKey, Base):
     password_hash: Mapped[str] = mapped_column(Text)
     aktif: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
     token_version: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    wajib_ganti_password: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
 
 
 class Angkatan(UUIDPrimaryKey, Base):

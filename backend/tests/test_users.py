@@ -204,6 +204,34 @@ def test_admin_user_crud_filters_linking_activation_and_reset_password(
         ).status_code
         == 422
     )
+    assert (
+        client.post(
+            "/api/v1/pengguna",
+            headers=admin_headers,
+            json={
+                "nim_nidn": "PW-7CHR",
+                "nama": "Pendek 7",
+                "email": "pw7@pnl.ac.id",
+                "role": "Dosen",
+                "password": "1234567",
+            },
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/v1/pengguna",
+            headers=admin_headers,
+            json={
+                "nim_nidn": "PW-8CHR",
+                "nama": "Sandi 8",
+                "email": "pw8@pnl.ac.id",
+                "role": "Dosen",
+                "password": "admin123",
+            },
+        ).status_code
+        == 201
+    )
 
     # Literal '%' search, role/aktif/angkatan filters, pagination
     pct_search = client.get("/api/v1/pengguna?q=%25", headers=admin_headers)

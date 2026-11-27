@@ -79,7 +79,8 @@ function parseErrorMessage(payload, status) {
         .join('; ');
     }
   }
-  if (status === 401) return 'Email atau kata sandi salah, atau sesi telah berakhir.';
+  if (status === 401)
+    return 'NIM/NIDN, email, atau kata sandi salah, atau sesi telah berakhir.';
   if (status === 403) return 'Anda tidak memiliki hak akses untuk tindakan ini.';
   if (status === 404) return 'Data tidak ditemukan.';
   if (status === 503) return 'Layanan database sedang tidak tersedia.';
@@ -105,7 +106,7 @@ function extractFilename(disposition, fallback) {
 
 export async function apiRequest(
   path,
-  { method = 'GET', body, formBody, params, skipAuth = false } = {},
+  { method = 'GET', body, formBody, multipartBody, params, skipAuth = false } = {},
 ) {
   const headers = {};
   const token = skipAuth ? null : getToken();
@@ -114,7 +115,9 @@ export async function apiRequest(
   }
 
   let requestBody;
-  if (formBody instanceof URLSearchParams) {
+  if (multipartBody instanceof FormData) {
+    requestBody = multipartBody;
+  } else if (formBody instanceof URLSearchParams) {
     headers['Content-Type'] = 'application/x-www-form-urlencoded';
     requestBody = formBody.toString();
   } else if (body !== undefined) {

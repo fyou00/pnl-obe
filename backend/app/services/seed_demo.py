@@ -388,8 +388,8 @@ def _ensure_account(
 ) -> User:
     normalized_email = str(TypeAdapter(EmailStr).validate_python(email)).lower()
     raw_password = password.get_secret_value()
-    if not 12 <= len(raw_password.encode()) <= 72:
-        raise ValueError("Password seed harus 12–72 byte UTF-8")
+    if not 8 <= len(raw_password.encode()) <= 72:
+        raise ValueError("Password seed harus 8–72 byte UTF-8")
     users = list(
         db.scalars(
             select(User).where(or_(User.email == normalized_email, User.nim_nidn == nim_nidn))

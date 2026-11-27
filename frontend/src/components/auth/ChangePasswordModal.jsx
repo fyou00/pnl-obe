@@ -49,8 +49,8 @@ export default function ChangePasswordModal({ open, onClose }) {
       return;
     }
     const newBytes = utf8ByteLength(newPassword);
-    if (newBytes < 12 || newBytes > 72) {
-      setError('Kata sandi baru harus terdiri dari 12–72 byte UTF-8.');
+    if (newBytes < 8 || newBytes > 72) {
+      setError('Kata sandi baru harus terdiri dari 8–72 byte UTF-8.');
       return;
     }
     if (newPassword === currentPassword) {
@@ -101,7 +101,7 @@ export default function ChangePasswordModal({ open, onClose }) {
               Ganti Kata Sandi
             </h2>
             <p className="text-[13px] text-[#566B70] mt-1">
-              Minimal 12 karakter (maksimal 72 byte). Sesi lain akan otomatis
+              Minimal 8 karakter (maksimal 72 byte). Sesi lain akan otomatis
               keluar.
             </p>
           </div>
@@ -163,7 +163,7 @@ export default function ChangePasswordModal({ open, onClose }) {
               id="cp-new"
               type={showPasswords ? 'text' : 'password'}
               autoComplete="new-password"
-              placeholder="Minimal 12 karakter"
+              placeholder="Minimal 8 karakter"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               disabled={submitting}

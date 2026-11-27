@@ -49,8 +49,8 @@ def ensure_user(
     if not nama or len(nama) > 100 or not nim_nidn or len(nim_nidn) > 20:
         raise ValueError("Identitas akun seed tidak valid")
     raw_password = password.get_secret_value()
-    if not 12 <= len(raw_password.encode()) <= 72:
-        raise ValueError("Password seed harus 12–72 byte UTF-8")
+    if not 8 <= len(raw_password.encode()) <= 72:
+        raise ValueError("Password seed harus 8–72 byte UTF-8")
     users = list(
         db.scalars(select(User).where(or_(User.email == email, User.nim_nidn == nim_nidn)))
     )

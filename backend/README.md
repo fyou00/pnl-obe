@@ -57,7 +57,7 @@ Seed default membuat prodi dan Admin dari `.env`. `python -m app.services.seed -
 
 ### Seed kurikulum, deskripsi mata kuliah, CPL, dan matriks MK–CPL (JSON)
 
-Data Kurikulum OBE 2024 Teknik Informatika (`TI-2024`, berstatus `Draft`) tersedia dalam berkas JSON berikut:
+Data Kurikulum OBE 2026 Teknik Informatika (`TI-2024`, berstatus `Draft`) tersedia dalam berkas JSON berikut:
 
 - `seeds/kurikulum_ti_2024_mata_kuliah.json`: 61 mata kuliah (144 SKS) dari Bab 7 Subbab 7.2 *Deskripsi Mata Kuliah* (hlm. 64–80).
 - `seeds/kurikulum_ti_2024_cpl.json`: 12 CPL (`CPL-01`–`CPL-12`) dari Bab 3 Subbab 3.4 Tabel 3.5 *Capaian Pembelajaran Lulusan (CPL)* (hlm. 32–33).
@@ -98,10 +98,10 @@ Email demo: Dosen (`dosen.rpl@demo.pnl.ac.id`, `dosen.jarkom@demo.pnl.ac.id`, `d
 | --- | --- | --- |
 | GET | `/health` | Liveness aplikasi tanpa koneksi database. |
 | GET | `/ready` | Koneksi database dan revisi Alembic sesuai; 503 bila belum siap. |
-| POST | `/api/v1/auth/token` | Form OAuth2: `username` = email, `password` = password akun; respons access token. |
-| GET | `/api/v1/auth/me` | Profil pengguna JWT yang masih aktif; tidak memuat hash/password. |
+| POST | `/api/v1/auth/token` | Form OAuth2: `username` = NIM/NIDN atau email, `password` = password akun; respons access token. |
+| GET | `/api/v1/auth/me` | Profil pengguna JWT yang masih aktif (termasuk flag `wajib_ganti_password`); tidak memuat hash/password. |
 | POST | `/api/v1/auth/logout` | Cabut seluruh access token pengguna, termasuk sesi browser lain; 204. |
-| POST | `/api/v1/auth/ganti-password` | Perbarui kata sandi akun sendiri (wajib sandi lama; sandi baru 12–72 byte UTF-8); menerbitkan token baru dan mencabut sesi lain. |
+| POST | `/api/v1/auth/ganti-password` | Perbarui kata sandi akun sendiri (wajib sandi lama; sandi baru 8–72 byte UTF-8 & tidak sama dengan NIM/NIDN); menonaktifkan `wajib_ganti_password`, menerbitkan token baru dan mencabut sesi lain. |
 | GET | `/api/v1/kelas-mk?periode_id=<uuid>` | Daftar kelas sesuai prodi/penugasan/kepesertaan; `offset` ≥ 0, `limit` 1–100. |
 | GET | `/api/v1/kelas-mk/<uuid>` | Detail kelas sesuai cakupan akses; 404 juga untuk resource di luar cakupan. |
 | GET | `/api/v1/kelas-mk/<uuid>/peserta` | ID peserta untuk Admin/Dosen terkait; Mahasiswa ditolak. |
@@ -192,17 +192,20 @@ Mutasi memakai transaksi, audit atomik (termasuk perubahan kepesertaan), lock an
 
 ## Modul Admin: manajemen akun pengguna (`/api/v1/pengguna`)
 
-Prefix `/api/v1`, khusus **Admin** pada prodi sendiri (`403` untuk Dosen/Mahasiswa, `404` lintas prodi). Tidak ada migrasi tambahan; seluruh respons dan payload audit log tidak pernah menyertakan `password_hash`, `token_version`, ataupun kata sandi mentah.
+Prefix `/api/v1`, khusus **Admin** pada prodi sendiri (`403` untuk Dosen/Mahasiswa, `404` lintas prodi). Migrasi `20261126_0003` menambahkan `users.wajib_ganti_password` (dan `20261128_0004` menambahkan `kurikulum_mk.jam_per_minggu`); seluruh respons dan payload audit log tidak pernah menyertakan `password_hash`, `token_version`, ataupun kata sandi mentah.
 
 | Method | Path relatif terhadap /api/v1 | Fungsi |
 | --- | --- | --- |
 | GET | `/pengguna` | Daftar akun prodi sendiri; filter `role`, `aktif`, `angkatan_id`, pencarian literal `q`, `offset`/`limit` (maksimum 100). |
-| POST | `/pengguna` | Buat akun `Dosen` atau `Mahasiswa` baru (sandi 12–72 byte UTF-8; opsi `angkatan_id` khusus `Mahasiswa`). |
+| POST | `/pengguna` | Buat akun `Dosen` atau `Mahasiswa` baru (sandi 8–72 byte UTF-8; opsi `angkatan_id` khusus `Mahasiswa`). |
+| GET | `/pengguna/impor/template` | Unduh template `.xlsx` (kolom NIM/NIDN berformat Teks `@`) atau `.csv` untuk `role=Dosen|Mahasiswa`. |
+| POST | `/pengguna/impor/pratinjau` | Validasi file Excel/CSV (maks. 5 MB / 300 baris) tanpa menulis DB: menampilkan `siap`, `lewati` (NIM/NIDN eksisting), `error`, dan `peringatan`. |
+| POST | `/pengguna/impor` | Impor massal atomik (`Dosen` / `Mahasiswa`) dengan username & sandi awal = NIM/NIDN, `wajib_ganti_password=true`, email opsional otomatis, tautan Angkatan, dan audit `bulk_import`. |
 | GET | `/pengguna/{user_id}` | Detail profil akun prodi sendiri beserta `angkatan_id` dan `tahun_masuk` bila Mahasiswa. |
 | PATCH | `/pengguna/{user_id}` | Perbarui `nim_nidn`, `nama`, `email`, `aktif`, atau tautkan Mahasiswa yang belum berangkatan ke `angkatan_id` (tidak memindah angkatan yang sudah terpasang). |
-| POST | `/pengguna/{user_id}/reset-password` | Reset sandi akun `Dosen`/`Mahasiswa` (alasan opsional ke `audit_log`), langsung mencabut seluruh JWT target. |
+| POST | `/pengguna/{user_id}/reset-password` | Reset sandi ke sandi kustom (8–72 byte) atau langsung ke NIM/NIDN (`reset_ke_nim_nidn=true`), memaksa `wajib_ganti_password` sesuai pilihan dan mencabut seluruh JWT target. |
 
-Aturan perlindungan: Admin tidak dapat menonaktifkan atau mereset sandi akunnya sendiri maupun mengubah/mereset akun Admin lain (`409`), sedangkan penonaktifan `aktif=false` atau reset sandi otomatis menaikkan `token_version` sehingga seluruh sesi target segera dicabut tanpa menghapus riwayat akademik.
+Aturan perlindungan: Admin tidak dapat menonaktifkan atau mereset sandi akunnya sendiri maupun mengubah/mereset akun Admin lain (`409`), sedangkan penonaktifan `aktif=false` atau reset sandi otomatis menaikkan `token_version` sehingga seluruh sesi target segera dicabut tanpa menghapus riwayat akademik. Selama `wajib_ganti_password=true`, backend menolak akses endpoint portal (`403`) hingga pemilik akun mengganti kata sandi melalui `/api/v1/auth/ganti-password`.
 
 ## Modul Admin: paket MK massal dan pengampu
 

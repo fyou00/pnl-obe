@@ -83,13 +83,17 @@ class PaketCreate(Payload):
     mk_id: UUID
     nama_mk: Name
     sks: int = Field(gt=0, le=32767, strict=True)
+    jam_per_minggu: int | None = Field(default=None, gt=0, le=32767, strict=True)
     semester: int = Field(ge=1, le=8, strict=True)
     deskripsi: str | None = None
 
 
 class PaketPatch(PatchPayload):
+    _nullable_fields: ClassVar[set[str]] = {"deskripsi", "jam_per_minggu"}
+
     nama_mk: Name | None = None
     sks: int | None = Field(default=None, gt=0, le=32767, strict=True)
+    jam_per_minggu: int | None = Field(default=None, gt=0, le=32767, strict=True)
     semester: int | None = Field(default=None, ge=1, le=8, strict=True)
     deskripsi: str | None = None
 

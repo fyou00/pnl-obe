@@ -86,9 +86,24 @@ def test_draft_crud_and_atomic_deletion(admin_client, db):
     assert client.patch(base, json={"nama": "Changed"}).json()["nama"] == "Changed"
     assert (
         client.patch(
-            base + "/mata-kuliah/" + paket["id"], json={"semester": 3, "sks": 4}
+            base + "/mata-kuliah/" + paket["id"],
+            json={"semester": 3, "sks": 4, "jam_per_minggu": 6},
+        ).json()["jam_per_minggu"]
+        == 6
+    )
+    assert (
+        client.patch(
+            base + "/mata-kuliah/" + paket["id"],
+            json={"jam_per_minggu": None},
+        ).json()["jam_per_minggu"]
+        is None
+    )
+    assert (
+        client.patch(
+            base + "/mata-kuliah/" + paket["id"],
+            json={"jam_per_minggu": 0},
         ).status_code
-        == 200
+        == 422
     )
     assert client.get(base + "/mata-kuliah?semester=1").json() == []
     assert len(client.get(base + "/mata-kuliah?semester=3&q=Snapshot").json()) == 1

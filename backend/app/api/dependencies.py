@@ -30,7 +30,9 @@ def unauthorized() -> HTTPException:
     )
 
 
-def get_current_user(request: Request, db: DB, token: Annotated[str, Depends(bearer)]) -> User:
+def get_authenticated_user(
+    request: Request, db: DB, token: Annotated[str, Depends(bearer)]
+) -> User:
     try:
         claims = decode_access_token(token, request.app.state.settings)
         user_id = UUID(claims["sub"])
@@ -42,6 +44,18 @@ def get_current_user(request: Request, db: DB, token: Annotated[str, Depends(bea
     prodi = db.get(Prodi, user.prodi_id)
     if prodi is None or not prodi.aktif:
         raise unauthorized()
+    return user
+
+
+AuthSessionUser = Annotated[User, Depends(get_authenticated_user)]
+
+
+def get_current_user(user: AuthSessionUser) -> User:
+    if user.wajib_ganti_password:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Wajib mengganti kata sandi awal sebelum mengakses sistem",
+        )
     return user
 
 

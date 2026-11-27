@@ -105,7 +105,10 @@ export function AuthProvider({ children }) {
     const tokenPayload = await changeMyPassword(passwordLama, passwordBaru);
     setToken(tokenPayload.access_token);
     setSessionExpired(false);
-    return tokenPayload;
+    const profile = await getMe();
+    setUser(profile);
+    setStatus('authenticated');
+    return profile;
   }, []);
 
   return (

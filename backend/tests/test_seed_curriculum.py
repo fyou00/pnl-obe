@@ -42,6 +42,7 @@ def test_ti_2024_seed_json_valid_and_complete():
     payload = load_curriculum_seed(SEED_JSON)
     assert payload.prodi.kode_prodi == "TI"
     assert payload.kurikulum.kode_kurikulum == "TI-2024"
+    assert payload.kurikulum.nama == "Kurikulum OBE 2026 Teknik Informatika"
     assert len(payload.mata_kuliah) == 61
     assert sum(item.sks for item in payload.mata_kuliah) == 144
 
@@ -104,6 +105,8 @@ def test_seed_curriculum_idempotent_and_preserves_manual_edits(db, seed_config):
     assert edited_mk.deskripsi == "Deskripsi ubahan manual"
     assert cleared_mk.deskripsi is not None
     assert "Learning Outcome:" in cleared_mk.deskripsi
+    jam_rows = list(db.scalars(select(KurikulumMK.jam_per_minggu)))
+    assert len(jam_rows) == 61 and all(j is not None and j > 0 for j in jam_rows)
 
 
 def test_seed_curriculum_rollback_on_conflict(db):

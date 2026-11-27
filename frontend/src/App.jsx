@@ -22,6 +22,7 @@ import DosenDashboardPage from './pages/dosen/DosenDashboardPage.jsx';
 import DosenInputNilaiPage from './pages/dosen/DosenInputNilaiPage.jsx';
 import DosenProfilLulusanPage from './pages/dosen/DosenProfilLulusanPage.jsx';
 import DosenRancanganPage from './pages/dosen/DosenRancanganPage.jsx';
+import ForceChangePasswordPage from './pages/ForceChangePasswordPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import MahasiswaCapaianPage from './pages/mahasiswa/MahasiswaCapaianPage.jsx';
@@ -35,6 +36,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/ganti-sandi-awal" element={<ForceChangePasswordPage />} />
       <Route path="/ruang-kerja" element={<Navigate to="/mahasiswa" replace />} />
 
       <Route

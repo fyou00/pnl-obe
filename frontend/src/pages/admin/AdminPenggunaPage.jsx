@@ -2,9 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LoadingSkeleton } from '../../components/states/SystemStates.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import {
+  commitImportPengguna,
   createPengguna,
+  downloadPenggunaImportTemplate,
   listAngkatan,
   listPengguna,
+  previewImportPengguna,
   resetPenggunaPassword,
   updatePengguna,
 } from '../../lib/adminApi.js';
@@ -58,6 +61,14 @@ export default function AdminPenggunaPage() {
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
 
+  const [creationTab, setCreationTab] = useState('import');
+  const [importRole, setImportRole] = useState('Mahasiswa');
+  const [importDefaultAngkatanId, setImportDefaultAngkatanId] = useState('');
+  const [importFile, setImportFile] = useState(null);
+  const [fileInputKey, setFileInputKey] = useState(0);
+  const [importPreview, setImportPreview] = useState(null);
+  const [ignoreImportErrors, setIgnoreImportErrors] = useState(false);
+
   const [createForm, setCreateForm] = useState({
     role: 'Dosen',
     nim_nidn: '',
@@ -78,6 +89,8 @@ export default function AdminPenggunaPage() {
 
   const [resetTarget, setResetTarget] = useState(null);
   const [resetForm, setResetForm] = useState({
+    reset_ke_nim_nidn: false,
+    wajib_ganti_password: true,
     password_baru: '',
     alasan: '',
   });
@@ -150,8 +163,8 @@ export default function AdminPenggunaPage() {
     setFeedback('');
 
     const pwBytes = utf8ByteLength(createForm.password);
-    if (pwBytes < 12 || pwBytes > 72) {
-      setError('Kata sandi awal harus terdiri dari 12–72 byte UTF-8.');
+    if (pwBytes < 8 || pwBytes > 72) {
+      setError('Kata sandi awal harus terdiri dari 8–72 byte UTF-8.');
       return;
     }
 
@@ -248,11 +261,83 @@ export default function AdminPenggunaPage() {
     }
   };
 
+  const handleDownloadTemplate = async (fmt) => {
+    setError('');
+    setBusyKey(`tpl-${fmt}`);
+    try {
+      await downloadPenggunaImportTemplate({ role: importRole, format: fmt });
+    } catch (err) {
+      setError(err.message || 'Gagal mengunduh template impor pengguna.');
+    } finally {
+      setBusyKey('');
+    }
+  };
+
+  const handlePreviewImport = async (e) => {
+    e.preventDefault();
+    setError('');
+    setFeedback('');
+    if (!importFile) {
+      setError('Pilih berkas Excel (.xlsx) atau CSV (.csv) terlebih dahulu.');
+      return;
+    }
+
+    setBusyKey('import-preview');
+    try {
+      const preview = await previewImportPengguna({
+        file: importFile,
+        role: importRole,
+        defaultAngkatanId:
+          importRole === 'Mahasiswa' ? importDefaultAngkatanId : undefined,
+      });
+      setImportPreview(preview);
+      setIgnoreImportErrors(false);
+    } catch (err) {
+      setImportPreview(null);
+      setError(err.message || 'Gagal membaca berkas impor.');
+    } finally {
+      setBusyKey('');
+    }
+  };
+
+  const handleCommitImport = async () => {
+    if (!importFile || !importPreview) return;
+    setError('');
+    setFeedback('');
+    setBusyKey('import-commit');
+    try {
+      const result = await commitImportPengguna({
+        file: importFile,
+        role: importRole,
+        defaultAngkatanId:
+          importRole === 'Mahasiswa' ? importDefaultAngkatanId : undefined,
+        abaikanBarisError: ignoreImportErrors,
+      });
+      setImportFile(null);
+      setImportPreview(null);
+      setIgnoreImportErrors(false);
+      setFileInputKey((k) => k + 1);
+      setFeedback(
+        `Impor ${result.role} selesai: ${result.dibuat} akun dibuat (username & sandi awal = NIM/NIDN), ${result.dilewati} dilewati, ${result.gagal} gagal.`,
+      );
+      await Promise.all([loadMetadata(), loadFilteredUsers()]);
+    } catch (err) {
+      setError(err.message || 'Gagal menyimpan hasil impor pengguna.');
+    } finally {
+      setBusyKey('');
+    }
+  };
+
   const openResetModal = (target) => {
     setError('');
     setFeedback('');
     setResetTarget(target);
-    setResetForm({ password_baru: '', alasan: '' });
+    setResetForm({
+      reset_ke_nim_nidn: false,
+      wajib_ganti_password: true,
+      password_baru: '',
+      alasan: '',
+    });
     setShowResetPassword(false);
   };
 
@@ -262,23 +347,40 @@ export default function AdminPenggunaPage() {
     setError('');
     setFeedback('');
 
-    const pwBytes = utf8ByteLength(resetForm.password_baru);
-    if (pwBytes < 12 || pwBytes > 72) {
-      setError('Kata sandi baru harus terdiri dari 12–72 byte UTF-8.');
-      return;
+    if (!resetForm.reset_ke_nim_nidn) {
+      const pwBytes = utf8ByteLength(resetForm.password_baru);
+      if (pwBytes < 8 || pwBytes > 72) {
+        setError('Kata sandi baru harus terdiri dari 8–72 byte UTF-8.');
+        return;
+      }
     }
 
     setBusyKey(`reset-${resetTarget.id}`);
     try {
       await resetPenggunaPassword(resetTarget.id, {
-        password_baru: resetForm.password_baru,
+        reset_ke_nim_nidn: resetForm.reset_ke_nim_nidn,
+        wajib_ganti_password: resetForm.reset_ke_nim_nidn
+          ? true
+          : resetForm.wajib_ganti_password,
+        ...(resetForm.reset_ke_nim_nidn
+          ? {}
+          : { password_baru: resetForm.password_baru }),
         alasan: resetForm.alasan.trim() || null,
       });
       const targetName = resetTarget.nama;
+      const targetNim = resetTarget.nim_nidn;
+      const usedDefault = resetForm.reset_ke_nim_nidn;
       setResetTarget(null);
-      setResetForm({ password_baru: '', alasan: '' });
+      setResetForm({
+        reset_ke_nim_nidn: false,
+        wajib_ganti_password: true,
+        password_baru: '',
+        alasan: '',
+      });
       setFeedback(
-        `Kata sandi ${targetName} berhasil direset dan seluruh sesi lamanya dicabut.`,
+        usedDefault
+          ? `Kata sandi ${targetName} direset ke NIM/NIDN (${targetNim}) dan wajib diganti pada login berikutnya.`
+          : `Kata sandi ${targetName} berhasil direset dan seluruh sesi lamanya dicabut.`,
       );
       await Promise.all([loadMetadata(), loadFilteredUsers()]);
     } catch (err) {
@@ -369,10 +471,318 @@ export default function AdminPenggunaPage() {
       </div>
 
       <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6">
-        <h2 className="text-[17px] font-semibold text-[#15333A]">
-          Tambah Akun Pengguna
-        </h2>
-        <form onSubmit={handleCreate} className="mt-4 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-[17px] font-semibold text-[#15333A]">
+              {creationTab === 'import'
+                ? 'Impor Akun Massal dari Excel / CSV'
+                : 'Tambah Akun Pengguna Satuan'}
+            </h2>
+            <p className="text-[12.5px] text-[#566B70] mt-0.5">
+              {creationTab === 'import'
+                ? 'Unggah daftar Dosen (NIDN & Nama) atau Mahasiswa (NIM & Nama). Username & sandi awal otomatis memakai NIM/NIDN.'
+                : 'Buat satu akun Dosen atau Mahasiswa secara manual dengan kata sandi kustom.'}
+            </p>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Mode penambahan akun"
+            className="inline-flex items-center p-1 rounded-[9px] bg-[#FAF8F3] border border-[#E4DFD4]"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={creationTab === 'import'}
+              onClick={() => setCreationTab('import')}
+              className={[
+                'h-[32px] px-3 rounded-[7px] text-[12px] font-semibold cursor-pointer transition-colors',
+                creationTab === 'import'
+                  ? 'bg-[#15333A] text-white'
+                  : 'text-[#566B70] hover:text-[#15333A]',
+              ].join(' ')}
+            >
+              Impor Excel / CSV
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={creationTab === 'single'}
+              onClick={() => setCreationTab('single')}
+              className={[
+                'h-[32px] px-3 rounded-[7px] text-[12px] font-semibold cursor-pointer transition-colors',
+                creationTab === 'single'
+                  ? 'bg-[#15333A] text-white'
+                  : 'text-[#566B70] hover:text-[#15333A]',
+              ].join(' ')}
+            >
+              Tambah Satuan
+            </button>
+          </div>
+        </div>
+
+        {creationTab === 'import' ? (
+          <div className="mt-4 flex flex-col gap-4">
+            <div className="rounded-[9px] bg-[#FAF8F3] border border-[#E4DFD4] px-4 py-3 text-[12.5px] leading-[19px] text-[#334B51]">
+              <strong className="text-[#15333A]">Kebijakan keamanan impor:</strong>{' '}
+              Akun baru dapat login dengan <strong>NIM/NIDN</strong> sebagai
+              username &amp; kata sandi awal, lalu <strong>wajib</strong> mengganti
+              kata sandi minimal 8 karakter saat login pertama. Kolom{' '}
+              <code>email</code> bersifat opsional (otomatis dibuat bila kosong)
+              dan NIM/NIDN yang sudah terdaftar dilewati tanpa mengubah sandinya.
+            </div>
+
+            <form
+              onSubmit={handlePreviewImport}
+              className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
+            >
+              <div className="md:col-span-3 flex flex-col gap-1.5">
+                <label
+                  htmlFor="import-role"
+                  className="text-[12px] font-medium text-[#334B51]"
+                >
+                  Peran Akun
+                </label>
+                <select
+                  id="import-role"
+                  value={importRole}
+                  onChange={(e) => {
+                    const nextRole = e.target.value;
+                    setImportRole(nextRole);
+                    setImportPreview(null);
+                    if (nextRole !== 'Mahasiswa') {
+                      setImportDefaultAngkatanId('');
+                    }
+                  }}
+                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
+                >
+                  <option value="Mahasiswa">Mahasiswa (NIM)</option>
+                  <option value="Dosen">Dosen (NIDN)</option>
+                </select>
+              </div>
+
+              {importRole === 'Mahasiswa' ? (
+                <div className="md:col-span-3 flex flex-col gap-1.5">
+                  <label
+                    htmlFor="import-default-angkatan"
+                    className="text-[12px] font-medium text-[#334B51]"
+                  >
+                    Angkatan Default (Opsional)
+                  </label>
+                  <select
+                    id="import-default-angkatan"
+                    value={importDefaultAngkatanId}
+                    onChange={(e) => {
+                      setImportDefaultAngkatanId(e.target.value);
+                      setImportPreview(null);
+                    }}
+                    className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
+                  >
+                    <option value="">— Ikuti kolom Excel / Kosong —</option>
+                    {cohorts.map((cohort) => (
+                      <option key={cohort.id} value={cohort.id}>
+                        Angkatan {cohort.tahun_masuk}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div className="hidden md:block md:col-span-3" />
+              )}
+
+              <div className="md:col-span-4 flex flex-col gap-1.5">
+                <label
+                  htmlFor="import-file-input"
+                  className="text-[12px] font-medium text-[#334B51]"
+                >
+                  Berkas Excel / CSV (.xlsx atau .csv, maks. 300 baris)
+                </label>
+                <input
+                  key={fileInputKey}
+                  id="import-file-input"
+                  type="file"
+                  accept=".xlsx,.csv"
+                  onChange={(e) => {
+                    setImportFile(e.target.files?.[0] || null);
+                    setImportPreview(null);
+                    setIgnoreImportErrors(false);
+                  }}
+                  className="h-[38px] px-2.5 py-1.5 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[12.5px] text-[#15333A] file:mr-2.5 file:px-2.5 file:py-1 file:rounded-[5px] file:border-0 file:bg-[#15333A] file:text-white file:text-[11.5px] file:font-semibold cursor-pointer"
+                />
+              </div>
+
+              <div className="md:col-span-2 flex justify-end">
+                <button
+                  type="submit"
+                  disabled={busyKey === 'import-preview' || !importFile}
+                  className="w-full h-[38px] px-3.5 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-white text-[12.5px] font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {busyKey === 'import-preview'
+                    ? 'Memeriksa...'
+                    : 'Pratinjau Impor'}
+                </button>
+              </div>
+            </form>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#566B70]">
+                <span>Butuh contoh format?</span>
+                <button
+                  type="button"
+                  disabled={busyKey === 'tpl-xlsx'}
+                  onClick={() => handleDownloadTemplate('xlsx')}
+                  className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-white text-[12px] font-medium text-[#15333A] hover:bg-[#FAF8F3] cursor-pointer disabled:opacity-50"
+                >
+                  {busyKey === 'tpl-xlsx'
+                    ? 'Mengunduh...'
+                    : `Unduh Template .xlsx (${importRole})`}
+                </button>
+                <button
+                  type="button"
+                  disabled={busyKey === 'tpl-csv'}
+                  onClick={() => handleDownloadTemplate('csv')}
+                  className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-white text-[12px] font-medium text-[#15333A] hover:bg-[#FAF8F3] cursor-pointer disabled:opacity-50"
+                >
+                  {busyKey === 'tpl-csv'
+                    ? 'Mengunduh...'
+                    : `Unduh Template .csv (${importRole})`}
+                </button>
+              </div>
+            </div>
+
+            {importPreview && (
+              <div className="border border-[#E4DFD4] rounded-[10px] p-4 bg-[#FAF8F3]/60 flex flex-col gap-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold">
+                    <span className="px-2.5 py-1 rounded-full bg-white border border-[#E4DFD4] text-[#15333A]">
+                      Total: {importPreview.total_baris}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-[#E6F2EE] border border-[#C6DFD7] text-[#1A5C4D]">
+                      Siap Diimpor: {importPreview.siap_impor}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-[#EFECE4] border border-[#DDD8CC] text-[#486065]">
+                      Dilewati: {importPreview.dilewati}
+                    </span>
+                    {importPreview.gagal > 0 && (
+                      <span className="px-2.5 py-1 rounded-full bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318]">
+                        Gagal: {importPreview.gagal}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    {importPreview.gagal > 0 && importPreview.siap_impor > 0 && (
+                      <label className="inline-flex items-center gap-2 text-[12px] text-[#334B51] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={ignoreImportErrors}
+                          onChange={(e) =>
+                            setIgnoreImportErrors(e.target.checked)
+                          }
+                          className="accent-[#15333A]"
+                        />
+                        <span>Abaikan baris gagal &amp; impor baris valid</span>
+                      </label>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={
+                        busyKey === 'import-commit' ||
+                        (importPreview.siap_impor === 0 &&
+                          importPreview.dilewati === 0) ||
+                        (importPreview.gagal > 0 && !ignoreImportErrors)
+                      }
+                      onClick={handleCommitImport}
+                      className="h-[36px] px-4 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-white text-[12.5px] font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      {busyKey === 'import-commit'
+                        ? 'Mengimpor...'
+                        : `Konfirmasi Impor (${importPreview.siap_impor} Akun)`}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="max-h-[300px] overflow-auto rounded-[8px] border border-[#E4DFD4] bg-white">
+                  <table className="w-full text-left border-collapse text-[12.5px]">
+                    <thead className="sticky top-0 bg-[#FAF8F3] border-b border-[#E4DFD4] text-[11.5px] font-semibold text-[#566B70]">
+                      <tr>
+                        <th className="py-2.5 px-3">Baris</th>
+                        <th className="py-2.5 px-3 whitespace-nowrap">
+                          NIM / NIDN
+                        </th>
+                        <th className="py-2.5 px-3">Nama</th>
+                        <th className="py-2.5 px-3">Email</th>
+                        {importPreview.role === 'Mahasiswa' && (
+                          <th className="py-2.5 px-3">Angkatan</th>
+                        )}
+                        <th className="py-2.5 px-3">Status</th>
+                        <th className="py-2.5 px-3">Catatan</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EFECE4]">
+                      {importPreview.baris.map((row) => (
+                        <tr key={`${row.nomor_baris}-${row.nim_nidn}`}>
+                          <td className="py-2 px-3 tabular-nums text-[#566B70]">
+                            {row.nomor_baris}
+                          </td>
+                          <td className="py-2 px-3 font-mono text-[12px] text-[#15333A] whitespace-nowrap">
+                            {row.nim_nidn || '—'}
+                          </td>
+                          <td className="py-2 px-3 text-[#15333A] font-medium">
+                            {row.nama || '—'}
+                          </td>
+                          <td className="py-2 px-3 text-[#334B51]">
+                            <span>{row.email || '—'}</span>
+                            {row.email_otomatis && row.email && (
+                              <span className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-[#FAF8F3] border border-[#E4DFD4] text-[10.5px] font-medium text-[#566B70]">
+                                Otomatis
+                              </span>
+                            )}
+                          </td>
+                          {importPreview.role === 'Mahasiswa' && (
+                            <td className="py-2 px-3 text-[#334B51] whitespace-nowrap">
+                              {row.tahun_masuk
+                                ? `Angkatan ${row.tahun_masuk}`
+                                : '—'}
+                            </td>
+                          )}
+                          <td className="py-2 px-3 whitespace-nowrap">
+                            <span
+                              className={[
+                                'inline-flex items-center h-5 px-2 rounded-full text-[11px] font-semibold',
+                                row.status === 'siap'
+                                  ? 'bg-[#E6F2EE] border border-[#C6DFD7] text-[#1A5C4D]'
+                                  : row.status === 'lewati'
+                                    ? 'bg-[#EFECE4] border border-[#DDD8CC] text-[#486065]'
+                                    : 'bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318]',
+                              ].join(' ')}
+                            >
+                              {row.status === 'siap'
+                                ? 'Siap'
+                                : row.status === 'lewati'
+                                  ? 'Dilewati'
+                                  : 'Error'}
+                            </span>
+                          </td>
+                          <td className="py-2 px-3 text-[12px] text-[#566B70]">
+                            <div>{row.pesan || '—'}</div>
+                            {row.peringatan && (
+                              <div className="text-[#9A4213] mt-0.5">
+                                {row.peringatan}
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <form onSubmit={handleCreate} className="mt-4 flex flex-col gap-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="flex flex-col gap-1.5">
               <label
@@ -472,7 +882,7 @@ export default function AdminPenggunaPage() {
                 htmlFor="user-create-password"
                 className="text-[12px] font-medium text-[#334B51]"
               >
-                Kata Sandi Awal (min. 12 karakter)
+                Kata Sandi Awal (min. 8 karakter)
               </label>
               <div className="flex items-center gap-2">
                 <input
@@ -486,7 +896,7 @@ export default function AdminPenggunaPage() {
                       password: e.target.value,
                     }))
                   }
-                  placeholder="Minimal 12 karakter"
+                  placeholder="Minimal 8 karakter"
                   className="flex-1 min-w-0 h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
                 />
                 <button
@@ -541,6 +951,7 @@ export default function AdminPenggunaPage() {
             </button>
           </div>
         </form>
+        )}
       </section>
 
       <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6 flex flex-col gap-4">
@@ -638,16 +1049,23 @@ export default function AdminPenggunaPage() {
                           : '—'}
                       </td>
                       <td className="py-3 pr-4 whitespace-nowrap">
-                        <span
-                          className={[
-                            'inline-flex items-center h-6 px-2.5 rounded-full text-[11.5px] font-semibold',
-                            item.aktif
-                              ? 'bg-[#E6F2EE] border border-[#C6DFD7] text-[#1A5C4D]'
-                              : 'bg-[#F7EAE1] border border-[#E8B899] text-[#B55824]',
-                          ].join(' ')}
-                        >
-                          {item.aktif ? 'Aktif' : 'Nonaktif'}
-                        </span>
+                        <div className="inline-flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={[
+                              'inline-flex items-center h-6 px-2.5 rounded-full text-[11.5px] font-semibold',
+                              item.aktif
+                                ? 'bg-[#E6F2EE] border border-[#C6DFD7] text-[#1A5C4D]'
+                                : 'bg-[#F7EAE1] border border-[#E8B899] text-[#B55824]',
+                            ].join(' ')}
+                          >
+                            {item.aktif ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                          {item.wajib_ganti_password && (
+                            <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-[#FDF6EB] border border-[#ECCD9F] text-[#7A4A0B] text-[11px] font-semibold">
+                              Belum Ganti Sandi
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3 text-right whitespace-nowrap">
                         {isAdminAccount ? (
@@ -872,28 +1290,79 @@ export default function AdminPenggunaPage() {
               onSubmit={handleResetPassword}
               className="flex flex-col gap-3.5"
             >
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="reset-pw-input"
-                  className="text-[12px] font-medium text-[#334B51]"
-                >
-                  Kata sandi baru (minimal 12 karakter)
-                </label>
+              <label className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[#15333A] cursor-pointer">
                 <input
-                  id="reset-pw-input"
-                  type={showResetPassword ? 'text' : 'password'}
-                  required
-                  value={resetForm.password_baru}
+                  type="checkbox"
+                  checked={resetForm.reset_ke_nim_nidn}
                   onChange={(e) =>
                     setResetForm((prev) => ({
                       ...prev,
-                      password_baru: e.target.value,
+                      reset_ke_nim_nidn: e.target.checked,
+                      password_baru: e.target.checked ? '' : prev.password_baru,
+                      wajib_ganti_password: e.target.checked
+                        ? true
+                        : prev.wajib_ganti_password,
                     }))
                   }
-                  placeholder="Minimal 12 karakter"
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
+                  className="accent-[#15333A]"
                 />
-              </div>
+                <span>
+                  Reset ke NIM/NIDN ({resetTarget.nim_nidn}) &amp; wajibkan ganti
+                  sandi
+                </span>
+              </label>
+
+              {!resetForm.reset_ke_nim_nidn && (
+                <>
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="reset-pw-input"
+                      className="text-[12px] font-medium text-[#334B51]"
+                    >
+                      Kata sandi baru (minimal 8 karakter)
+                    </label>
+                    <input
+                      id="reset-pw-input"
+                      type={showResetPassword ? 'text' : 'password'}
+                      required
+                      value={resetForm.password_baru}
+                      onChange={(e) =>
+                        setResetForm((prev) => ({
+                          ...prev,
+                          password_baru: e.target.value,
+                        }))
+                      }
+                      placeholder="Minimal 8 karakter"
+                      className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
+                    />
+                  </div>
+
+                  <label className="inline-flex items-center gap-2 text-[12.5px] text-[#566B70] cursor-pointer w-fit">
+                    <input
+                      type="checkbox"
+                      checked={showResetPassword}
+                      onChange={(e) => setShowResetPassword(e.target.checked)}
+                      className="accent-[#15333A]"
+                    />
+                    <span>Tampilkan kata sandi</span>
+                  </label>
+
+                  <label className="inline-flex items-center gap-2 text-[12.5px] text-[#334B51] cursor-pointer w-fit">
+                    <input
+                      type="checkbox"
+                      checked={resetForm.wajib_ganti_password}
+                      onChange={(e) =>
+                        setResetForm((prev) => ({
+                          ...prev,
+                          wajib_ganti_password: e.target.checked,
+                        }))
+                      }
+                      className="accent-[#15333A]"
+                    />
+                    <span>Wajibkan ganti kata sandi pada login berikutnya</span>
+                  </label>
+                </>
+              )}
 
               <div className="flex flex-col gap-1.5">
                 <label
@@ -913,20 +1382,10 @@ export default function AdminPenggunaPage() {
                       alasan: e.target.value,
                     }))
                   }
-                  placeholder="Misalnya: Pengguna lupa kata sandi"
+                  placeholder="Misalnya: Pengguna lupa kata sandi / akun diambil alih"
                   className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
                 />
               </div>
-
-              <label className="inline-flex items-center gap-2 text-[12.5px] text-[#566B70] cursor-pointer w-fit">
-                <input
-                  type="checkbox"
-                  checked={showResetPassword}
-                  onChange={(e) => setShowResetPassword(e.target.checked)}
-                  className="accent-[#15333A]"
-                />
-                <span>Tampilkan kata sandi</span>
-              </label>
 
               <div className="flex justify-end gap-2.5 pt-2">
                 <button
