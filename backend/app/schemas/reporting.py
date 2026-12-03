@@ -90,7 +90,7 @@ class StudentPeriodResponse(BaseModel):
     tingkat: int | None
     semester_studi: int | None
     kelas: str
-    status_mahasiswa: Literal["Aktif", "Cuti", "Nonaktif"]
+    status_mahasiswa: Literal["Aktif", "Nonaktif"]
     prodi_kode: str
     prodi_nama: str
     kurikulum_id: UUID

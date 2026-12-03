@@ -109,13 +109,13 @@ def test_s1_s2_labels_uuid_uniqueness_and_full_ae_package_with_k_statuses(
     assert c_2024_s5.json()["tingkat"] == 3
 
     classes_2026: dict[str, dict] = {}
-    for code in ["C", "D", "E", "K"]:
+    for code in ["C", "D", "E"]:
         res = client.post(
             f"/api/v1/periode-akademik/{p2026_id}/kelas",
             json={
                 "angkatan_id": a2026_id,
                 "kode_kelas": code,
-                "semester_studi": None if code == "K" else 1,
+                "semester_studi": 1,
             },
             headers=admin_headers,
         )
@@ -129,10 +129,7 @@ def test_s1_s2_labels_uuid_uniqueness_and_full_ae_package_with_k_statuses(
     assert listed_2026.status_code == 200
     for row in listed_2026.json():
         classes_2026[row["kode_kelas"]] = row
-        if row["kode_kelas"] == "K":
-            assert row["label"] == "TI-K" and row["tingkat"] is None
-        else:
-            assert row["label"] == f"TI-1{row['kode_kelas']}" and row["tingkat"] == 1
+        assert row["label"] == f"TI-1{row['kode_kelas']}" and row["tingkat"] == 1
 
     p2027_g = client.post(
         "/api/v1/periode-akademik",
@@ -205,39 +202,39 @@ def test_s1_s2_labels_uuid_uniqueness_and_full_ae_package_with_k_statuses(
             == 201
         )
 
-    k_students: dict[str, User] = {}
-    for idx, status in enumerate(["Cuti", "Nonaktif"], start=1):
-        acc = ensure_user(
-            db,
-            dataset["prodi"],
-            nama=f"Mahasiswa {status}",
-            nim_nidn=f"S12-K{idx}",
-            email=f"s12-k{idx}@example.com",
-            password=seed_config.seed_mahasiswa_password,
-            role="Mahasiswa",
-        )
-        db.commit()
-        assert (
-            client.post(
-                f"/api/v1/angkatan/{a2026_id}/mahasiswa",
-                json={"user_id": str(acc.id)},
-                headers=admin_headers,
-            ).status_code
-            == 201
-        )
-        assert (
-            client.post(
-                f"/api/v1/periode-akademik/{p2026_id}/mahasiswa",
-                json={
-                    "mahasiswa_id": str(acc.id),
-                    "kelas_periode_id": classes_2026["K"]["id"],
-                    "status": status,
-                },
-                headers=admin_headers,
-            ).status_code
-            == 201
-        )
-        k_students[status] = acc
+    # Place Nonaktif students in regular class A without receiving PesertaKelasMK.
+    nonaktif_student: User | None = None
+    acc = ensure_user(
+        db,
+        dataset["prodi"],
+        nama="Mahasiswa Nonaktif",
+        nim_nidn="S12-N1",
+        email="s12-n1@example.com",
+        password=seed_config.seed_mahasiswa_password,
+        role="Mahasiswa",
+    )
+    db.commit()
+    assert (
+        client.post(
+            f"/api/v1/angkatan/{a2026_id}/mahasiswa",
+            json={"user_id": str(acc.id)},
+            headers=admin_headers,
+        ).status_code
+        == 201
+    )
+    assert (
+        client.post(
+            f"/api/v1/periode-akademik/{p2026_id}/mahasiswa",
+            json={
+                "mahasiswa_id": str(acc.id),
+                "kelas_periode_id": classes_2026["A"]["id"],
+                "status": "Nonaktif",
+            },
+            headers=admin_headers,
+        ).status_code
+        == 201
+    )
+    nonaktif_student = acc
 
     preview = client.get(
         f"/api/v1/periode-akademik/{p2026_id}/angkatan/{a2026_id}/paket",
@@ -279,26 +276,22 @@ def test_s1_s2_labels_uuid_uniqueness_and_full_ae_package_with_k_statuses(
         }
         assert kmk_ids == expected_kmks
 
-    # K class never receives KelasMK or PesertaKelasMK, and Cuti vs Nonaktif remain distinct.
+    # Nonaktif students in regular classes never receive PesertaKelasMK.
+    assert nonaktif_student is not None
     assert (
         db.scalar(
-            select(KelasMK.id).where(KelasMK.kelas_periode_id == UUID(classes_2026["K"]["id"]))
+            select(PesertaKelasMK.kelas_mk_id).where(
+                PesertaKelasMK.mahasiswa_id == nonaktif_student.id
+            )
         )
         is None
     )
-    for status, acc in k_students.items():
-        assert (
-            db.scalar(
-                select(PesertaKelasMK.kelas_mk_id).where(PesertaKelasMK.mahasiswa_id == acc.id)
-            )
-            is None
-        )
-        roster_row = client.get(
-            f"/api/v1/periode-akademik/{p2026_id}/mahasiswa/{acc.id}",
-            headers=admin_headers,
-        )
-        assert roster_row.status_code == 200
-        assert roster_row.json()["status"] == status
+    roster_row = client.get(
+        f"/api/v1/periode-akademik/{p2026_id}/mahasiswa/{nonaktif_student.id}",
+        headers=admin_headers,
+    )
+    assert roster_row.status_code == 200
+    assert roster_row.json()["status"] == "Nonaktif"
 
     assert client.get("/api/v1/rancangan-penilaian", headers=dosen_headers).status_code == 200
 
@@ -336,21 +329,21 @@ def test_s3_cross_period_k_reactivation_preserves_history_and_blocks_repeat_mk(
     assert grade_res.status_code == 200, grade_res.text
     student_count_before = db.scalar(select(func.count()).select_from(Mahasiswa))
 
-    # Period 2: move student to TI-K Cuti.
+    # Period 2: move student to Nonaktif in TI-1A.
     p2 = client.post(
         "/api/v1/periode-akademik",
         json={"tahun_mulai": 2026, "semester": "Genap"},
         headers=admin_headers,
     ).json()
-    p2_k = client.post(
+    p2_a = client.post(
         f"/api/v1/periode-akademik/{p2['id']}/kelas",
-        json={"angkatan_id": cohort_id, "kode_kelas": "K", "semester_studi": None},
+        json={"angkatan_id": cohort_id, "kode_kelas": "A", "semester_studi": 2},
         headers=admin_headers,
     ).json()
     assert (
         client.post(
             f"/api/v1/periode-akademik/{p2['id']}/mahasiswa",
-            json={"mahasiswa_id": student_id, "kelas_periode_id": p2_k["id"], "status": "Cuti"},
+            json={"mahasiswa_id": student_id, "kelas_periode_id": p2_a["id"], "status": "Nonaktif"},
             headers=admin_headers,
         ).status_code
         == 201
@@ -393,7 +386,7 @@ def test_s3_cross_period_k_reactivation_preserves_history_and_blocks_repeat_mk(
         client.get(
             f"/api/v1/periode-akademik/{p2['id']}/mahasiswa/{student_id}", headers=admin_headers
         ).json()["status"]
-        == "Cuti"
+        == "Nonaktif"
     )
     assert db.scalar(select(NilaiMahasiswa.nilai_mentah)) == Decimal("85.00")
 

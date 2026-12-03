@@ -343,7 +343,7 @@ def test_seed_demo_end_to_end_apis_all_roles(db, seed_config, client, settings):
     assert uas["nilai_mentah"] is None
     assert uas["status"] == "Belum diinput"
 
-    # Mahasiswa cuti: TI-1A (9 MK) in Genap, TI-K (0 MK) in Ganjil
+    # Mahasiswa 2025573010007 (mhs.cuti@demo.pnl.ac.id): TI-1A (9 MK) in Genap, TI-2A Nonaktif (0 MK) in Ganjil
     cuti_headers = _auth_headers(db, settings, "mhs.cuti@demo.pnl.ac.id")
     cuti_periods = client.get("/api/v1/mahasiswa/periode", headers=cuti_headers)
     assert cuti_periods.status_code == 200
@@ -351,8 +351,8 @@ def test_seed_demo_end_to_end_apis_all_roles(db, seed_config, client, settings):
     assert by_pid[genap_id]["kelas"] == "TI-1A"
     assert by_pid[genap_id]["status_mahasiswa"] == "Aktif"
     assert by_pid[genap_id]["jumlah_kelas_mk"] == 9
-    assert by_pid[ganjil_id]["kelas"] == "TI-K"
-    assert by_pid[ganjil_id]["status_mahasiswa"] == "Cuti"
+    assert by_pid[ganjil_id]["kelas"] == "TI-2A"
+    assert by_pid[ganjil_id]["status_mahasiswa"] == "Nonaktif"
     assert by_pid[ganjil_id]["jumlah_kelas_mk"] == 0
 
     cuti_ganjil_classes = client.get(
@@ -361,11 +361,11 @@ def test_seed_demo_end_to_end_apis_all_roles(db, seed_config, client, settings):
     assert cuti_ganjil_classes.status_code == 200
     assert cuti_ganjil_classes.json() == []
 
-    # Mahasiswa nonaktif: TI-K (Nonaktif, 0 MK) in Ganjil
+    # Mahasiswa nonaktif: TI-2B (Nonaktif, 0 MK) in Ganjil
     nonaktif_headers = _auth_headers(db, settings, "mhs.nonaktif@demo.pnl.ac.id")
     nonaktif_periods = client.get("/api/v1/mahasiswa/periode", headers=nonaktif_headers)
     assert nonaktif_periods.status_code == 200
-    assert nonaktif_periods.json()[0]["kelas"] == "TI-K"
+    assert nonaktif_periods.json()[0]["kelas"] == "TI-2B"
     assert nonaktif_periods.json()[0]["status_mahasiswa"] == "Nonaktif"
     assert nonaktif_periods.json()[0]["jumlah_kelas_mk"] == 0
 

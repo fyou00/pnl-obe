@@ -74,9 +74,8 @@ export default function AdminDashboardPage() {
       }
 
       if (selectedPeriodId && classesData.length > 0 && cohortsData.length > 0) {
-        const regularClasses = classesData.filter((c) => c.kode_kelas !== 'K');
         const cohortIdsWithRegular = [
-          ...new Set(regularClasses.map((c) => c.angkatan_id)),
+          ...new Set(classesData.map((c) => c.angkatan_id)),
         ];
         const cohortById = Object.fromEntries(cohortsData.map((c) => [c.id, c]));
 
@@ -123,11 +122,10 @@ export default function AdminDashboardPage() {
   }, [curriculumCohorts]);
 
   const regularClasses = useMemo(() => {
-    const allRegular = periodClasses.filter((c) => c.kode_kelas !== 'K');
-    if (curriculumCohorts.length === 0) return allRegular;
+    if (curriculumCohorts.length === 0) return periodClasses;
     const cohortIds = new Set(curriculumCohorts.map((c) => c.id));
-    const matching = allRegular.filter((c) => cohortIds.has(c.angkatan_id));
-    return matching.length > 0 ? matching : allRegular;
+    const matching = periodClasses.filter((c) => cohortIds.has(c.angkatan_id));
+    return matching.length > 0 ? matching : periodClasses;
   }, [curriculumCohorts, periodClasses]);
 
   const activeSemesters = useMemo(() => {

@@ -54,7 +54,6 @@ def context(db, user, periode_id, angkatan_id, *, edit=False):
             .where(
                 KelasPeriode.periode_id == periode.id,
                 KelasPeriode.angkatan_id == cohort.id,
-                KelasPeriode.kode_kelas != "K",
             )
             .order_by(KelasPeriode.kode_kelas, KelasPeriode.id)
         )
@@ -160,7 +159,6 @@ def active_roster(db, user, ctx, *, lock=False):
             profile.angkatan_id != ctx.cohort.id
             or klass.angkatan_id != ctx.cohort.id
             or klass.periode_id != ctx.periode.id
-            or (row.status == "Aktif") != (klass.kode_kelas != "K")
         ):
             conflict("Roster tidak sesuai angkatan, kelas, atau status akademik")
         if row.status == "Aktif":

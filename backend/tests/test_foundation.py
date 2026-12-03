@@ -13,6 +13,7 @@ from app.models import (
     InstrumenPenilaian,
     KelasMK,
     KelasPeriode,
+    MahasiswaPeriode,
     NilaiMahasiswa,
     PesertaKelasMK,
     RancanganPenilaian,
@@ -141,7 +142,7 @@ def test_grade_requires_participant_and_history_is_restricted(db, dataset):
         db.execute(delete(User).where(User.id == dataset["mahasiswa"].id))
 
 
-@pytest.mark.parametrize("code,semester", [("K", 1), ("A", None), ("A", 9)])
+@pytest.mark.parametrize("code,semester", [("K", 1), ("K", None), ("A", None), ("A", 9)])
 def test_class_k_and_semester_constraints(db, dataset, code, semester):
     with pytest.raises(IntegrityError), db.begin_nested():
         db.add(
@@ -150,6 +151,19 @@ def test_class_k_and_semester_constraints(db, dataset, code, semester):
                 angkatan_id=dataset["angkatan"].id,
                 kode_kelas=code,
                 semester_studi=semester,
+            )
+        )
+        db.flush()
+
+
+def test_roster_status_rejects_cuti(db, dataset):
+    with pytest.raises(IntegrityError), db.begin_nested():
+        db.add(
+            MahasiswaPeriode(
+                mahasiswa_id=dataset["other_student"].id,
+                periode_id=dataset["period"].id,
+                kelas_periode_id=dataset["course_a"].kelas_periode_id,
+                status="Cuti",
             )
         )
         db.flush()

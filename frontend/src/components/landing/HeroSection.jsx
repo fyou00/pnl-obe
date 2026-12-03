@@ -66,7 +66,7 @@ export default function HeroSection() {
               to="/login"
               className="bg-[#15333A] hover:bg-[#1D434B] transition-colors rounded-[10px] px-6 py-[15px] shadow-[0_6px_16px_rgba(21,51,58,0.15)] inline-flex items-center gap-[10px] text-[15px] font-semibold leading-[18px] text-white"
             >
-              <span>Masuk ke PNL OBE</span>
+              <span>Masuk ke LOKA</span>
               <span className="text-[#F0C3A4]" aria-hidden="true">
                 ↗
               </span>

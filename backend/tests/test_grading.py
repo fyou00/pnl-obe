@@ -174,7 +174,7 @@ def test_grade_requires_readiness_active_roster_and_account(client, dataset, set
     elif invalid == "mapping":
         db.delete(db.scalar(select(CPMKCPL)))
     elif invalid == "roster":
-        db.scalar(select(MahasiswaPeriode)).status = "Cuti"
+        db.scalar(select(MahasiswaPeriode)).status = "Nonaktif"
     else:
         dataset["mahasiswa"].aktif = False
     db.commit()

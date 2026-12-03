@@ -287,7 +287,7 @@ export default function AdminLaporanPage() {
                   : selectedCurriculumId}
               </strong>{' '}
               pada periode {selectedPeriod.tahun_akademik}{' '}
-              {selectedPeriod.semester}. Kelas khusus TI-K dikecualikan otomatis
+              {selectedPeriod.semester}. Mahasiswa berstatus Nonaktif dikecualikan otomatis
               dan nilai kosong tidak pernah diganti menjadi 0.
             </span>
           </div>

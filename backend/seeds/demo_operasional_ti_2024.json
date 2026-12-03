@@ -100,11 +100,6 @@
           "tahun_masuk": 2025,
           "kode_kelas": "B",
           "semester_studi": 2
-        },
-        {
-          "tahun_masuk": 2025,
-          "kode_kelas": "K",
-          "semester_studi": null
         }
       ],
       "roster": [
@@ -1370,11 +1365,6 @@
           "semester_studi": 3
         },
         {
-          "tahun_masuk": 2025,
-          "kode_kelas": "K",
-          "semester_studi": null
-        },
-        {
           "tahun_masuk": 2024,
           "kode_kelas": "C",
           "semester_studi": 5
@@ -1413,12 +1403,12 @@
         },
         {
           "nim_nidn": "2025573010007",
-          "kode_kelas": "K",
-          "status": "Cuti"
+          "kode_kelas": "A",
+          "status": "Nonaktif"
         },
         {
           "nim_nidn": "2025573010008",
-          "kode_kelas": "K",
+          "kode_kelas": "B",
           "status": "Nonaktif"
         },
         {

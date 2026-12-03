@@ -27,6 +27,20 @@ export function changeMyPassword(password_lama, password_baru) {
 }
 
 // --- Manajemen Pengguna (Admin) ---
+export async function fetchAllPages(fetchFn, baseArgs = {}) {
+  const limit = 100;
+  const rows = [];
+  let offset = 0;
+  while (true) {
+    const batch = await fetchFn({ ...baseArgs, offset, limit });
+    if (!Array.isArray(batch) || batch.length === 0) break;
+    rows.push(...batch);
+    if (batch.length < limit) break;
+    offset += limit;
+  }
+  return rows;
+}
+
 export function listPengguna({
   offset = 0,
   limit = 100,
@@ -434,17 +448,14 @@ export function createKelasPeriode(periodeId, payload) {
     method: 'POST',
     body: {
       ...payload,
-      semester_studi:
-        payload.kode_kelas === 'K' ? null : Number(payload.semester_studi),
+      semester_studi: Number(payload.semester_studi),
     },
   });
 }
 
 export function updateKelasPeriode(periodeId, kelasId, payload) {
   const normalized = { ...payload };
-  if (normalized.kode_kelas === 'K') {
-    normalized.semester_studi = null;
-  } else if (
+  if (
     normalized.semester_studi !== undefined &&
     normalized.semester_studi !== null
   ) {
@@ -476,6 +487,13 @@ export function createRoster(periodeId, payload) {
   return apiRequest(`/api/v1/periode-akademik/${periodeId}/mahasiswa`, {
     method: 'POST',
     body: payload,
+  });
+}
+
+export function bulkUpsertRoster(periodeId, penempatan) {
+  return apiRequest(`/api/v1/periode-akademik/${periodeId}/mahasiswa/massal`, {
+    method: 'POST',
+    body: { penempatan },
   });
 }
 

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { navLinks } from '../../data/landingContent.js';
+import LokaBrandMark from '../icons/LokaBrandMark.jsx';
 
 export default function LandingNavbar() {
   return (
@@ -9,11 +10,9 @@ export default function LandingNavbar() {
         className="mx-auto max-w-[1344px] h-16 px-6 rounded-[16px] flex items-center justify-between bg-white/66 border border-white/85 backdrop-blur-[20px] shadow-[0_8px_24px_rgba(21,51,58,0.08)]"
       >
         <Link to="/" className="flex items-center gap-3 shrink-0">
-          <span className="w-8 h-8 rounded-[8px] bg-[#15333A] flex items-center justify-center text-[#FAF8F3] font-bold text-[16px] leading-none">
-            O
-          </span>
+          <LokaBrandMark size={32} />
           <span className="text-[18px] font-bold tracking-[-0.01em] text-[#15333A]">
-            PNL OBE
+            LOKA
           </span>
           <span className="w-px h-[18px] bg-[#B9C5C3]" aria-hidden="true" />
           <span className="text-[13px] font-medium text-[#486065]">

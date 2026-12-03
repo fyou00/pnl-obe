@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import LokaBrandMark from '../icons/LokaBrandMark.jsx';
 
 export default function ClosingFooterSection() {
   return (
@@ -19,7 +20,7 @@ export default function ClosingFooterSection() {
             to="/login"
             className="bg-[#15333A] hover:bg-[#1D434B] transition-colors rounded-[10px] px-[26px] py-[15px] inline-flex items-center gap-[10px] text-[15px] font-semibold leading-[18px] text-white shrink-0"
           >
-            <span>Masuk ke PNL OBE</span>
+            <span>Masuk ke LOKA</span>
             <span className="text-[#F0C3A4]" aria-hidden="true">
               ↗
             </span>
@@ -30,14 +31,12 @@ export default function ClosingFooterSection() {
           <div className="h-px w-full bg-[#E3DDD1]" aria-hidden="true" />
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-[10px]">
-              <span className="w-6 h-6 rounded-[6px] bg-[#15333A] flex items-center justify-center text-[12px] font-bold leading-none text-[#FAF8F3]">
-                O
-              </span>
+              <LokaBrandMark size={24} />
               <span className="text-[17px] font-bold leading-[21px] text-[#15333A]">
-                PNL OBE
+                LOKA
               </span>
               <span className="text-[13.5px] leading-[16px] text-[#5A6F73] whitespace-pre-wrap">
-                ·  Pengukuran Capaian Pembelajaran Lulusan
+                ·  Ruang Capaian Pembelajaran OBE
               </span>
             </div>
 

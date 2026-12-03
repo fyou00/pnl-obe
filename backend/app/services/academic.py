@@ -190,24 +190,19 @@ def class_in_period(db, periode_id, entity_id):
 def validate_class(db, user, cohort, periode, code, semester, entity_id=None):
     if periode.tahun_mulai < cohort.tahun_masuk:
         conflict("Periode tidak boleh mendahului tahun masuk angkatan")
-    if code == "K":
-        if semester is not None:
-            conflict("Kelas K wajib semester studi null")
-    else:
-        if semester is None or not 1 <= semester <= 8:
-            conflict("Kelas reguler membutuhkan semester studi 1–8")
-        if semester % 2 != (1 if periode.semester == "Ganjil" else 0):
-            conflict("Semester studi tidak sesuai Ganjil/Genap periode")
-        query = select(KelasPeriode.id).where(
-            KelasPeriode.periode_id == periode.id,
-            KelasPeriode.angkatan_id == cohort.id,
-            KelasPeriode.kode_kelas != "K",
-            KelasPeriode.semester_studi != semester,
-        )
-        if entity_id:
-            query = query.where(KelasPeriode.id != entity_id)
-        if db.scalar(query.limit(1)):
-            conflict("Kelas reguler satu angkatan/periode harus memiliki semester studi yang sama")
+    if semester is None or not 1 <= semester <= 8:
+        conflict("Kelas reguler membutuhkan semester studi 1–8")
+    if semester % 2 != (1 if periode.semester == "Ganjil" else 0):
+        conflict("Semester studi tidak sesuai Ganjil/Genap periode")
+    query = select(KelasPeriode.id).where(
+        KelasPeriode.periode_id == periode.id,
+        KelasPeriode.angkatan_id == cohort.id,
+        KelasPeriode.semester_studi != semester,
+    )
+    if entity_id:
+        query = query.where(KelasPeriode.id != entity_id)
+    if db.scalar(query.limit(1)):
+        conflict("Kelas reguler satu angkatan/periode harus memiliki semester studi yang sama")
 
 
 def class_response(db, user, row):
@@ -216,11 +211,7 @@ def class_response(db, user, row):
         attr: getattr(row, attr)
         for attr in ["id", "periode_id", "angkatan_id", "kode_kelas", "semester_studi", "tingkat"]
     }
-    values["label"] = (
-        f"{prodi.kode_prodi}-K"
-        if row.kode_kelas == "K"
-        else f"{prodi.kode_prodi}-{row.tingkat}{row.kode_kelas}"
-    )
+    values["label"] = f"{prodi.kode_prodi}-{row.tingkat}{row.kode_kelas}"
     return values
 
 
@@ -266,15 +257,6 @@ def update_class(db, user, periode_id, entity_id, payload):
         if any(getattr(row, key) != value for key, value in changes.items()):
             if db.scalar(select(KelasMK.id).where(KelasMK.kelas_periode_id == row.id).limit(1)):
                 conflict("Identitas kelas yang sudah mempunyai perkuliahan tidak dapat diubah")
-            roster = list(
-                db.scalars(
-                    select(MahasiswaPeriode.status).where(
-                        MahasiswaPeriode.kelas_periode_id == row.id
-                    )
-                )
-            )
-            if any((status == "Aktif") != (code != "K") for status in roster):
-                conflict("Perubahan kelas tidak sesuai status mahasiswa yang masih ditempatkan")
         before = snapshot(row)
         for key, value in changes.items():
             setattr(row, key, value)
@@ -430,6 +412,35 @@ def sync_participants(db, user, periode, profile, target_class, status):
     return {"sebelum": before, "sesudah": [snapshot(row) for row in db.scalars(query)]}
 
 
+def _upsert_roster_row(db, user, periode, cohort, profile, account, current, kelas_id, status):
+    """Validate and apply a single roster assignment or status update within an open transaction."""
+    kelas = class_in_period(db, periode.id, kelas_id)
+    if kelas.angkatan_id != cohort.id:
+        conflict("Angkatan mahasiswa harus sama dengan angkatan kelas")
+    if status == "Aktif" and not account.aktif:
+        conflict("Akun mahasiswa nonaktif tidak dapat menerima penempatan Aktif")
+    validate_class(db, user, cohort, periode, kelas.kode_kelas, kelas.semester_studi, kelas.id)
+    is_new = current is None
+    before = snapshot(current) if current else None
+    row = current or MahasiswaPeriode(mahasiswa_id=profile.id, periode_id=periode.id)
+    participation = None
+    if is_new or row.kelas_periode_id != kelas_id or row.status != status:
+        participation = sync_participants(db, user, periode, profile, kelas, status)
+    row.kelas_periode_id, row.status = kelas_id, status
+    db.add(row)
+    db.flush()
+    record(
+        db,
+        user,
+        "create" if is_new else "update",
+        row,
+        before,
+        periode_id=periode.id,
+        after={**snapshot(row), "kepesertaan": participation},
+    )
+    return row
+
+
 def write_roster(db, user, periode_id, student_id, payload, *, create=False, remove=False):
     with transaction(db):
         period(db, user, periode_id)
@@ -445,8 +456,8 @@ def write_roster(db, user, periode_id, student_id, payload, *, create=False, rem
         ):
             conflict("Mahasiswa sudah ditempatkan pada periode ini")
         current = None if create else roster(db, periode_id, student_id)
-        before = snapshot(current) if current else None
         if remove:
+            before = snapshot(current)
             participation = sync_participants(db, user, periode, profile, None, None)
             record(
                 db,
@@ -458,36 +469,51 @@ def write_roster(db, user, periode_id, student_id, payload, *, create=False, rem
                 after={"kepesertaan": participation},
             )
             db.delete(current)
-        else:
-            changes = payload.model_dump(exclude_unset=not create)
-            kelas_id = changes.get(
-                "kelas_periode_id", current.kelas_periode_id if current else None
+            return None
+        changes = payload.model_dump(exclude_unset=not create)
+        kelas_id = changes.get("kelas_periode_id", current.kelas_periode_id if current else None)
+        status = changes.get("status", current.status if current else None)
+        row = _upsert_roster_row(
+            db, user, periode, cohort, profile, account, current, kelas_id, status
+        )
+    return row
+
+
+def write_roster_bulk(db, user, periode_id, payload):
+    """Atomically place or reassign multiple cohort students into classes for an open period."""
+    with transaction(db):
+        period(db, user, periode_id)
+        pre_profiles = {
+            item.mahasiswa_id: student(db, user, item.mahasiswa_id)[0]
+            for item in payload.penempatan
+        }
+        cohort_ids = sorted({profile.angkatan_id for profile in pre_profiles.values()})
+        locked_cohorts = {cid: owned(db, Angkatan, cid, user, lock=True) for cid in cohort_ids}
+        periode = period(db, user, periode_id, edit=True)
+        locked_students = {sid: student(db, user, sid, lock=True) for sid in sorted(pre_profiles)}
+        results = []
+        for item in payload.penempatan:
+            profile, account = locked_students[item.mahasiswa_id]
+            cohort = locked_cohorts[profile.angkatan_id]
+            current = db.scalar(
+                select(MahasiswaPeriode)
+                .where(
+                    MahasiswaPeriode.periode_id == periode.id,
+                    MahasiswaPeriode.mahasiswa_id == item.mahasiswa_id,
+                )
+                .execution_options(populate_existing=True)
             )
-            status = changes.get("status", current.status if current else None)
-            kelas = class_in_period(db, periode_id, kelas_id)
-            if kelas.angkatan_id != cohort.id:
-                conflict("Angkatan mahasiswa harus sama dengan angkatan kelas")
-            if (status == "Aktif") != (kelas.kode_kelas != "K"):
-                conflict("Aktif harus kelas A–E; Cuti/Nonaktif harus kelas K")
-            if status == "Aktif" and not account.aktif:
-                conflict("Akun mahasiswa nonaktif tidak dapat menerima penempatan Aktif")
-            validate_class(
-                db, user, cohort, periode, kelas.kode_kelas, kelas.semester_studi, kelas.id
+            results.append(
+                _upsert_roster_row(
+                    db,
+                    user,
+                    periode,
+                    cohort,
+                    profile,
+                    account,
+                    current,
+                    item.kelas_periode_id,
+                    item.status,
+                )
             )
-            row = current or MahasiswaPeriode(mahasiswa_id=profile.id, periode_id=periode.id)
-            participation = None
-            if create or row.kelas_periode_id != kelas_id or row.status != status:
-                participation = sync_participants(db, user, periode, profile, kelas, status)
-            row.kelas_periode_id, row.status = kelas_id, status
-            db.add(row)
-            db.flush()
-            record(
-                db,
-                user,
-                "create" if create else "update",
-                row,
-                before,
-                periode_id=periode.id,
-                after={**snapshot(row), "kepesertaan": participation},
-            )
-    return None if remove else row
+    return results

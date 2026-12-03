@@ -17,6 +17,7 @@ from app.schemas.academic_admin import (
     PeriodeCreate,
     PeriodePatch,
     PeriodeResponse,
+    RosterBulkCreate,
     RosterCreate,
     RosterPatch,
     RosterResponse,
@@ -156,6 +157,14 @@ def list_roster(
 )
 def create_roster(db: DB, user: Admin, periode_id: UUID, payload: RosterCreate):
     return service.write_roster(db, user, periode_id, payload.mahasiswa_id, payload, create=True)
+
+
+@router.post(
+    "/periode-akademik/{periode_id}/mahasiswa/massal",
+    response_model=list[RosterResponse],
+)
+def bulk_upsert_roster(db: DB, user: Admin, periode_id: UUID, payload: RosterBulkCreate):
+    return service.write_roster_bulk(db, user, periode_id, payload)
 
 
 @router.get(

@@ -44,11 +44,8 @@ class KelasPeriode(UUIDPrimaryKey, Base):
     __tablename__ = "kelas_periode"
     __table_args__ = (
         UniqueConstraint("periode_id", "angkatan_id", "kode_kelas"),
-        CheckConstraint("kode_kelas IN ('A', 'B', 'C', 'D', 'E', 'K')", name="kode_kelas"),
-        CheckConstraint(
-            "(kode_kelas = 'K' AND semester_studi IS NULL) OR (kode_kelas <> 'K' AND semester_studi IS NOT NULL AND semester_studi BETWEEN 1 AND 8)",
-            name="semester_studi",
-        ),
+        CheckConstraint("kode_kelas IN ('A', 'B', 'C', 'D', 'E')", name="kode_kelas"),
+        CheckConstraint("semester_studi BETWEEN 1 AND 8", name="semester_studi"),
     )
     periode_id: Mapped[UUID] = mapped_column(
         Uuid, ForeignKey("periode_akademik.id", ondelete="RESTRICT"), index=True
@@ -57,18 +54,18 @@ class KelasPeriode(UUIDPrimaryKey, Base):
         Uuid, ForeignKey("angkatan.id", ondelete="RESTRICT"), index=True
     )
     kode_kelas: Mapped[str] = mapped_column(CHAR(1))
-    semester_studi: Mapped[int | None] = mapped_column(SmallInteger)
+    semester_studi: Mapped[int] = mapped_column(SmallInteger)
 
     @property
-    def tingkat(self) -> int | None:
-        return (self.semester_studi + 1) // 2 if self.semester_studi is not None else None
+    def tingkat(self) -> int:
+        return (self.semester_studi + 1) // 2
 
 
 class MahasiswaPeriode(UUIDPrimaryKey, Base):
     __tablename__ = "mahasiswa_periode"
     __table_args__ = (
         UniqueConstraint("mahasiswa_id", "periode_id"),
-        CheckConstraint("status IN ('Aktif', 'Cuti', 'Nonaktif')", name="status"),
+        CheckConstraint("status IN ('Aktif', 'Nonaktif')", name="status"),
     )
     mahasiswa_id: Mapped[UUID] = mapped_column(
         Uuid, ForeignKey("mahasiswa.id", ondelete="RESTRICT"), index=True

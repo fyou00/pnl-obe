@@ -8,8 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.schemas.curriculum import PatchPayload, Payload
 
 Semester = Literal["Ganjil", "Genap"]
-KodeKelas = Literal["A", "B", "C", "D", "E", "K"]
-StatusMahasiswa = Literal["Aktif", "Cuti", "Nonaktif"]
+KodeKelas = Literal["A", "B", "C", "D", "E"]
+StatusMahasiswa = Literal["Aktif", "Nonaktif"]
 
 
 class AngkatanCreate(Payload):
@@ -49,13 +49,7 @@ class PeriodeResponse(PeriodeCreate):
 class KelasCreate(Payload):
     angkatan_id: UUID
     kode_kelas: KodeKelas
-    semester_studi: int | None = Field(default=None, ge=1, le=8, strict=True)
-
-    @model_validator(mode="after")
-    def validate_semester(self):
-        if (self.kode_kelas == "K") != (self.semester_studi is None):
-            raise ValueError("K wajib semester_studi null; A–E wajib semester studi 1–8")
-        return self
+    semester_studi: int = Field(ge=1, le=8, strict=True)
 
 
 class KelasPatch(Payload):
@@ -64,10 +58,11 @@ class KelasPatch(Payload):
 
     @model_validator(mode="after")
     def validate_patch(self):
-        if not self.model_fields_set or (
-            "kode_kelas" in self.model_fields_set and self.kode_kelas is None
-        ):
-            raise ValueError("Isi perubahan yang valid; kode_kelas tidak boleh null")
+        if not self.model_fields_set:
+            raise ValueError("Isi perubahan yang valid")
+        for field in ("kode_kelas", "semester_studi"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} tidak boleh null")
         return self
 
 
@@ -75,7 +70,7 @@ class KelasResponse(KelasCreate):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     periode_id: UUID
-    tingkat: int | None
+    tingkat: int
     label: str
 
 
@@ -106,3 +101,24 @@ class RosterResponse(RosterCreate):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     periode_id: UUID
+
+
+class RosterBulkItem(Payload):
+    mahasiswa_id: UUID
+    kelas_periode_id: UUID
+    status: StatusMahasiswa = "Aktif"
+
+
+class RosterBulkCreate(Payload):
+    penempatan: list[RosterBulkItem] = Field(min_length=1, max_length=200)
+
+    @model_validator(mode="after")
+    def validate_unique_students(self):
+        seen: set[UUID] = set()
+        for item in self.penempatan:
+            if item.mahasiswa_id in seen:
+                raise ValueError(
+                    "Setiap mahasiswa hanya boleh muncul satu kali dalam penempatan massal"
+                )
+            seen.add(item.mahasiswa_id)
+        return self

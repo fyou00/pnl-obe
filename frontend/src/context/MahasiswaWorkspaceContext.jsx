@@ -63,10 +63,7 @@ export function MahasiswaWorkspaceProvider({ children }) {
 
   const isTikOrInactive = useMemo(() => {
     if (!selectedPeriod) return false;
-    return (
-      selectedPeriod.kode_kelas === 'K' ||
-      selectedPeriod.status_mahasiswa !== 'Aktif'
-    );
+    return selectedPeriod.status_mahasiswa !== 'Aktif';
   }, [selectedPeriod]);
 
   const refreshClasses = useCallback(async () => {

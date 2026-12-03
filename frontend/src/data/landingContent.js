@@ -72,7 +72,7 @@ export const academicPrinciples = [
   {
     title: 'Paket per angkatan & versi kurikulum',
     description:
-      'Kelas reguler TI-1A s.d. TI-4E menerima paket seragam; TI-K mencatat Cuti/Nonaktif tanpa paket.',
+      'Kelas reguler TI-1A s.d. TI-4E menerima paket seragam; mahasiswa berstatus Nonaktif tidak menerima paket MK.',
   },
   {
     title: 'Pembekuan struktur & audit periode',
@@ -145,7 +145,7 @@ export const userRoles = [
     number: '01',
     name: 'Admin / Kaprodi',
     description:
-      'Mengelola versi kurikulum, master CPL, matriks pembebanan, angkatan, periode, kelas A–E/K, paket massal, penugasan dosen, dan kunci periode.',
+      'Mengelola versi kurikulum, master CPL, matriks pembebanan, angkatan, periode, kelas A–E, paket massal, penugasan dosen, dan kunci periode.',
     pills: ['Kurikulum berversi', 'Paket massal', 'Kunci & audit periode'],
   },
   {

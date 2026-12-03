@@ -119,7 +119,13 @@ def test_class_labels_parity_and_cohort_consistency(admin_client, dataset):
     a = new_class(client, period["id"], cohort, "C", 5)
     assert a["label"] == "TI-3C" and a["tingkat"] == 3
     assert client.get(base + "/kelas/" + a["id"]).json()["semester_studi"] == 5
-    for code, semester, expected in [("D", 4, 409), ("D", 3, 409), ("K", 5, 422), ("A", None, 422)]:
+    for code, semester, expected in [
+        ("D", 4, 409),
+        ("D", 3, 409),
+        ("K", 5, 422),
+        ("K", None, 422),
+        ("A", None, 422),
+    ]:
         assert (
             client.post(
                 base + "/kelas",
@@ -128,8 +134,6 @@ def test_class_labels_parity_and_cohort_consistency(admin_client, dataset):
             == expected
         )
     b = new_class(client, period["id"], cohort, "D", 5)
-    k = new_class(client, period["id"], cohort, "K", None)
-    assert k["label"] == "TI-K" and k["tingkat"] is None
     assert (
         client.patch(base + "/kelas/" + b["id"], json={"kode_kelas": "E"}).json()["label"]
         == "TI-3E"
@@ -139,7 +143,7 @@ def test_class_labels_parity_and_cohort_consistency(admin_client, dataset):
     assert new_class(client, later["id"], cohort, "A", 7)["label"] == "TI-4A"
     genap = new_period(client, 2029, "Genap")
     assert new_class(client, genap["id"], cohort, "A", 8)["label"] == "TI-4A"
-    assert len(client.get(base + "/kelas?angkatan_id=" + str(cohort)).json()) == 2
+    assert len(client.get(base + "/kelas?angkatan_id=" + str(cohort)).json()) == 1
     before = new_period(client, 2020)
     assert (
         client.post(
@@ -148,7 +152,10 @@ def test_class_labels_parity_and_cohort_consistency(admin_client, dataset):
         ).status_code
         == 409
     )
-    assert client.patch(base + "/kelas/" + k["id"], json={"kode_kelas": "B"}).status_code == 409
+    assert client.patch(base + "/kelas/" + a["id"], json={"kode_kelas": "K"}).status_code == 422
+    assert (
+        client.patch(base + "/kelas/" + a["id"], json={"semester_studi": None}).status_code == 422
+    )
 
 
 def test_link_existing_student_accounts(admin_client, dataset, db, seed_config):
@@ -173,26 +180,36 @@ def test_link_existing_student_accounts(admin_client, dataset, db, seed_config):
     assert db.get(Mahasiswa, account.id).angkatan_id == cohort
 
 
-def test_roster_k_status_and_period_history(admin_client, dataset, db):
+def test_roster_status_and_period_history(admin_client, dataset, db):
     client = admin_client
     cohort, student = dataset["angkatan"].id, str(dataset["mahasiswa"].id)
     old_base = "/api/v1/periode-akademik/" + str(dataset["period"].id)
     period = new_period(client)
     a = new_class(client, period["id"], cohort)
-    k = new_class(client, period["id"], cohort, "K", None)
+    b = new_class(client, period["id"], cohort, "B")
     base = "/api/v1/periode-akademik/" + period["id"]
-    body = {"mahasiswa_id": student, "kelas_periode_id": k["id"], "status": "Cuti"}
+    body = {"mahasiswa_id": student, "kelas_periode_id": a["id"], "status": "Nonaktif"}
     row = post(client, base.removeprefix("/api/v1") + "/mahasiswa", body)
     path = base + "/mahasiswa/" + student
-    assert row["status"] == "Cuti"
+    assert row["status"] == "Nonaktif"
     assert client.post(base + "/mahasiswa", json=body).status_code == 409
-    assert client.patch(path, json={"status": "Nonaktif"}).json()["status"] == "Nonaktif"
-    assert client.patch(path, json={"status": "Aktif"}).status_code == 409
     assert (
-        client.patch(path, json={"kelas_periode_id": a["id"], "status": "Aktif"}).status_code == 200
+        client.post(
+            base + "/mahasiswa",
+            json={
+                "mahasiswa_id": str(dataset["other_student"].id),
+                "kelas_periode_id": a["id"],
+                "status": "Cuti",
+            },
+        ).status_code
+        == 422
+    )
+    assert client.patch(path, json={"status": "Cuti"}).status_code == 422
+    assert (
+        client.patch(path, json={"kelas_periode_id": b["id"], "status": "Aktif"}).status_code == 200
     )
     assert (
-        client.get(base + "/mahasiswa?status=Aktif&kelas_periode_id=" + a["id"]).json()[0][
+        client.get(base + "/mahasiswa?status=Aktif&kelas_periode_id=" + b["id"]).json()[0][
             "mahasiswa_id"
         ]
         == student
@@ -207,13 +224,7 @@ def test_roster_k_status_and_period_history(admin_client, dataset, db):
         )
         == dataset["course_a"].id
     )
-    assert (
-        client.patch(
-            base + "/kelas/" + a["id"], json={"kode_kelas": "K", "semester_studi": None}
-        ).status_code
-        == 409
-    )
-    assert client.delete(base + "/kelas/" + a["id"]).status_code == 409
+    assert client.delete(base + "/kelas/" + b["id"]).status_code == 409
     assert client.delete(path).status_code == 204
     assert client.get(path).status_code == 404
     assert client.get(old_base + "/mahasiswa/" + student).status_code == 200
@@ -236,10 +247,7 @@ def test_roster_transfer_sync_and_grade_freeze(admin_client, dataset, db):
         ).status_code
         == 200
     )
-    k = new_class(client, str(dataset["period"].id), dataset["angkatan"].id, "K", None)
-    assert (
-        client.patch(path, json={"kelas_periode_id": k["id"], "status": "Cuti"}).status_code == 200
-    )
+    assert client.patch(path, json={"status": "Nonaktif"}).status_code == 200
     db.expire_all()
     assert (
         list(
@@ -267,6 +275,7 @@ def test_roster_transfer_sync_and_grade_freeze(admin_client, dataset, db):
     )
     db.commit()
     assert client.patch(path, json={"kelas_periode_id": str(b_class)}).status_code == 409
+    assert client.patch(path, json={"status": "Nonaktif"}).status_code == 409
     assert client.delete(path).status_code == 409
     assert client.patch(path, json={"status": "Aktif"}).status_code == 200  # unchanged, audit only
     db.expire_all()
@@ -297,7 +306,7 @@ def test_closed_period_rejects_all_mutations(admin_client, dataset, db):
         (
             "post",
             base + "/kelas",
-            {"angkatan_id": str(cohort), "kode_kelas": "K", "semester_studi": None},
+            {"angkatan_id": str(cohort), "kode_kelas": "C", "semester_studi": 1},
         ),
         ("patch", base + "/kelas/" + klass, {"kode_kelas": "C"}),
         ("delete", base + "/kelas/" + klass, None),
@@ -308,6 +317,19 @@ def test_closed_period_rejects_all_mutations(admin_client, dataset, db):
                 "mahasiswa_id": str(dataset["other_student"].id),
                 "kelas_periode_id": klass,
                 "status": "Aktif",
+            },
+        ),
+        (
+            "post",
+            base + "/mahasiswa/massal",
+            {
+                "penempatan": [
+                    {
+                        "mahasiswa_id": str(dataset["other_student"].id),
+                        "kelas_periode_id": klass,
+                        "status": "Aktif",
+                    }
+                ]
             },
         ),
         ("patch", base + "/mahasiswa/" + student, {"status": "Aktif"}),
@@ -510,7 +532,6 @@ def test_repeat_mk_rolls_back_new_period_roster(admin_client, dataset, db):
     client = admin_client
     period = new_period(client)
     klass = new_class(client, period["id"], dataset["angkatan"].id, "A", 1)
-    k = new_class(client, period["id"], dataset["angkatan"].id, "K", None)
     design = RancanganPenilaian(
         periode_id=UUID(period["id"]),
         kurikulum_mk_id=dataset["kurikulum_mk"].id,
@@ -536,7 +557,8 @@ def test_repeat_mk_rolls_back_new_period_roster(admin_client, dataset, db):
     assert client.get(base).json() == []
     assert (
         client.post(
-            base, json={"mahasiswa_id": student, "kelas_periode_id": k["id"], "status": "Cuti"}
+            base,
+            json={"mahasiswa_id": student, "kelas_periode_id": klass["id"], "status": "Nonaktif"},
         ).status_code
         == 201
     )
@@ -546,9 +568,162 @@ def test_repeat_mk_rolls_back_new_period_roster(admin_client, dataset, db):
         ).status_code
         == 409
     )
-    assert client.get(base + "/" + student).json()["status"] == "Cuti"
+    assert client.get(base + "/" + student).json()["status"] == "Nonaktif"
     assert list(
         db.scalars(
             select(PesertaKelasMK.kelas_mk_id).where(PesertaKelasMK.mahasiswa_id == UUID(student))
         )
     ) == [dataset["course_a"].id]
+
+
+def test_roster_bulk_upsert_and_atomic_rollback(admin_client, dataset, db, seed_config):
+    client = admin_client
+    cohort = dataset["angkatan"].id
+    period_id = str(dataset["period"].id)
+    class_a = str(dataset["course_a"].kelas_periode_id)
+    class_b = str(dataset["course_b"].kelas_periode_id)
+    bulk_url = f"/api/v1/periode-akademik/{period_id}/mahasiswa/massal"
+
+    extra = ensure_user(
+        db,
+        dataset["prodi"],
+        nama="Bulk Student",
+        nim_nidn="BULK-01",
+        email="bulk-01@example.com",
+        password=seed_config.seed_mahasiswa_password,
+        role="Mahasiswa",
+    )
+    db.add(Mahasiswa(id=extra.id, angkatan_id=cohort))
+    db.commit()
+
+    # Duplicate student in payload -> 422
+    assert (
+        client.post(
+            bulk_url,
+            json={
+                "penempatan": [
+                    {
+                        "mahasiswa_id": str(dataset["other_student"].id),
+                        "kelas_periode_id": class_a,
+                        "status": "Aktif",
+                    },
+                    {
+                        "mahasiswa_id": str(dataset["other_student"].id),
+                        "kelas_periode_id": class_b,
+                        "status": "Aktif",
+                    },
+                ]
+            },
+        ).status_code
+        == 422
+    )
+
+    # Atomic bulk create across classes A & B
+    res = client.post(
+        bulk_url,
+        json={
+            "penempatan": [
+                {
+                    "mahasiswa_id": str(dataset["other_student"].id),
+                    "kelas_periode_id": class_a,
+                    "status": "Aktif",
+                },
+                {
+                    "mahasiswa_id": str(extra.id),
+                    "kelas_periode_id": class_b,
+                    "status": "Nonaktif",
+                },
+            ]
+        },
+    )
+    assert res.status_code == 200, res.text
+    assert len(res.json()) == 2
+    db.expire_all()
+    assert list(
+        db.scalars(
+            select(PesertaKelasMK.kelas_mk_id).where(
+                PesertaKelasMK.mahasiswa_id == dataset["other_student"].id
+            )
+        )
+    ) == [dataset["course_a"].id]
+    assert (
+        list(
+            db.scalars(
+                select(PesertaKelasMK.kelas_mk_id).where(PesertaKelasMK.mahasiswa_id == extra.id)
+            )
+        )
+        == []
+    )
+
+    # Atomic upsert moving both students + toggling status
+    move_res = client.post(
+        bulk_url,
+        json={
+            "penempatan": [
+                {
+                    "mahasiswa_id": str(dataset["other_student"].id),
+                    "kelas_periode_id": class_b,
+                    "status": "Nonaktif",
+                },
+                {
+                    "mahasiswa_id": str(extra.id),
+                    "kelas_periode_id": class_b,
+                    "status": "Aktif",
+                },
+            ]
+        },
+    )
+    assert move_res.status_code == 200, move_res.text
+    db.expire_all()
+    assert (
+        list(
+            db.scalars(
+                select(PesertaKelasMK.kelas_mk_id).where(
+                    PesertaKelasMK.mahasiswa_id == dataset["other_student"].id
+                )
+            )
+        )
+        == []
+    )
+    assert list(
+        db.scalars(
+            select(PesertaKelasMK.kelas_mk_id).where(PesertaKelasMK.mahasiswa_id == extra.id)
+        )
+    ) == [dataset["course_b"].id]
+
+    # Mid-batch failure on graded student rolls back earlier updates cleanly
+    db.add(
+        NilaiMahasiswa(
+            instrumen_id=dataset["instrument"].id,
+            kelas_mk_id=dataset["course_a"].id,
+            mahasiswa_id=dataset["mahasiswa"].id,
+            nilai_mentah=80,
+            diubah_oleh=dataset["dosen"].id,
+        )
+    )
+    db.commit()
+    fail_res = client.post(
+        bulk_url,
+        json={
+            "penempatan": [
+                {
+                    "mahasiswa_id": str(extra.id),
+                    "kelas_periode_id": class_a,
+                    "status": "Aktif",
+                },
+                {
+                    "mahasiswa_id": str(dataset["mahasiswa"].id),
+                    "kelas_periode_id": class_b,
+                    "status": "Aktif",
+                },
+            ]
+        },
+    )
+    assert fail_res.status_code == 409
+    db.expire_all()
+    assert (
+        client.get(f"/api/v1/periode-akademik/{period_id}/mahasiswa/{extra.id}").json()[
+            "kelas_periode_id"
+        ]
+        == class_b
+    )

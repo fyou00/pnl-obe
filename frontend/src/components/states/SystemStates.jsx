@@ -111,8 +111,8 @@ export function LockedPeriodBanner({ period, className = '' }) {
 
 export function EmptyTikState({
   period,
-  classLabel = 'TI-K',
-  studentStatus = 'Cuti',
+  classLabel = '—',
+  studentStatus = 'Nonaktif',
   hasOtherPeriods = false,
 }) {
   return (
@@ -135,10 +135,10 @@ export function EmptyTikState({
               ? `${period.tahun_akademik} ${period.semester}`
               : 'terpilih'}
           </strong>
-          , Anda tercatat pada kelas khusus <strong>{classLabel}</strong> dengan
-          status <strong>{studentStatus}</strong>. Kelas TI-K tidak menerima
-          paket mata kuliah sehingga tidak ada instrumen atau nilai buatan
-          (0,00%) yang ditampilkan.
+          , akun Anda tercatat pada kelas <strong>{classLabel}</strong> dengan
+          status <strong>{studentStatus}</strong>. Mahasiswa berstatus{' '}
+          <strong>Nonaktif</strong> tidak menerima paket mata kuliah sehingga
+          tidak ada instrumen atau nilai buatan (0,00%) yang ditampilkan.
         </p>
       </div>
 
@@ -167,7 +167,7 @@ export function AccessDeniedState({ role, homePath = '/' }) {
           </h1>
           <p className="text-[14px] leading-[22px] text-[#566B70] mt-2">
             Anda masuk sebagai <strong className="text-[#15333A]">{role}</strong>
-            . Pembatasan RBAC PNL OBE memisahkan ruang kerja Admin/Kaprodi,
+            . Pembatasan RBAC LOKA memisahkan ruang kerja Admin/Kaprodi,
             Dosen Pengampu, dan Mahasiswa secara ketat.
           </p>
         </div>

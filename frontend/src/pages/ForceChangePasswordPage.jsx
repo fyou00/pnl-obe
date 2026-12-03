@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { getHomeRouteForRole } from '../components/auth/ProtectedRoute.jsx';
+import LokaBrandMark from '../components/icons/LokaBrandMark.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 function utf8ByteLength(value) {
@@ -77,11 +78,9 @@ export default function ForceChangePasswordPage() {
     <main className="min-h-screen bg-[#FAF8F3] text-[#15333A] flex flex-col justify-between px-[72px] py-12">
       <header className="max-w-[1296px] w-full mx-auto flex items-center justify-between">
         <Link to="/" className="flex items-center gap-3">
-          <span className="w-8 h-8 rounded-[8px] bg-[#15333A] flex items-center justify-center text-[#FAF8F3] font-bold text-[16px] leading-none">
-            O
-          </span>
+          <LokaBrandMark size={32} />
           <span className="text-[18px] font-bold tracking-[-0.01em] text-[#15333A]">
-            PNL OBE
+            LOKA
           </span>
           <span className="w-px h-[18px] bg-[#B9C5C3]" aria-hidden="true" />
           <span className="text-[13px] font-medium text-[#486065]">
@@ -215,7 +214,7 @@ export default function ForceChangePasswordPage() {
       </section>
 
       <footer className="max-w-[1296px] w-full mx-auto border-t border-[#E3DDD1] pt-5 flex items-center justify-between text-[13.5px] text-[#5A6F73]">
-        <span>PNL OBE · Pengukuran Capaian Pembelajaran Lulusan</span>
+        <span>LOKA · Ruang Capaian Pembelajaran OBE</span>
         <span>Program Studi Teknik Informatika · Politeknik Negeri Lhokseumawe</span>
       </footer>
     </main>

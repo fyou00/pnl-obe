@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import ChangePasswordModal from '../auth/ChangePasswordModal.jsx';
 import AnimatedNavIcon from '../icons/AnimatedNavIcon.jsx';
+import LokaBrandMark from '../icons/LokaBrandMark.jsx';
 
 export const ADMIN_NAV_GROUPS = [
   {
@@ -63,15 +64,13 @@ export default function AdminSidebar({ navGroups = ADMIN_NAV_GROUPS }) {
     <aside className="w-[240px] shrink-0 min-h-screen sticky top-0 max-h-screen bg-white border-r border-[#E4DFD4] flex flex-col justify-between">
       <div className="flex flex-col min-h-0 flex-1">
         <div className="px-6 pt-6 pb-5 flex items-center gap-3">
-          <span className="w-8 h-8 rounded-[8px] bg-[#15333A] flex items-center justify-center text-[#FAF8F3] font-bold text-[15px] leading-none shrink-0">
-            O
-          </span>
+          <LokaBrandMark size={32} />
           <div className="min-w-0">
             <p className="text-[17px] font-bold leading-[20px] tracking-[-0.01em] text-[#15333A]">
-              PNL OBE
+              LOKA
             </p>
             <p className="text-[11px] leading-[14px] text-[#566B70] mt-0.5 truncate">
-              Pengukuran Capaian
+              Ruang Capaian OBE
             </p>
           </div>
         </div>

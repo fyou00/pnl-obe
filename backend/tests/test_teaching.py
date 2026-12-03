@@ -61,18 +61,25 @@ def package(admin_client, dataset, db):
     cohort = post(client, "/angkatan", {"tahun_masuk": 2024, "kurikulum_id": cloned["id"]})
     period = post(client, "/periode-akademik", {"tahun_mulai": 2027, "semester": "Ganjil"})
     classes = {}
-    for code in ["A", "B", "C", "K"]:
+    for code in ["A", "B", "C"]:
         classes[code] = post(
             client,
             f"/periode-akademik/{period['id']}/kelas",
             {
                 "angkatan_id": cohort["id"],
                 "kode_kelas": code,
-                "semester_studi": None if code == "K" else 1,
+                "semester_studi": 1,
             },
         )
+    assert (
+        client.post(
+            f"/api/v1/periode-akademik/{period['id']}/kelas",
+            json={"angkatan_id": cohort["id"], "kode_kelas": "K", "semester_studi": None},
+        ).status_code
+        == 422
+    )
     students = {}
-    for code in ["A", "B", "K"]:
+    for code in ["A", "B", "N"]:
         account = User(
             prodi_id=dataset["prodi"].id,
             nama=f"Student {code}",
@@ -91,8 +98,8 @@ def package(admin_client, dataset, db):
             f"/periode-akademik/{period['id']}/mahasiswa",
             {
                 "mahasiswa_id": str(account.id),
-                "kelas_periode_id": classes[code]["id"],
-                "status": "Cuti" if code == "K" else "Aktif",
+                "kelas_periode_id": classes["A" if code == "N" else code]["id"],
+                "status": "Nonaktif" if code == "N" else "Aktif",
             },
         )
     base = f"/api/v1/periode-akademik/{period['id']}/angkatan/{cohort['id']}/paket"
@@ -164,11 +171,8 @@ def test_preview_apply_shared_design_k_exclusion_and_repeat(admin_client, datase
             != rows[package["classes"]["A"]["id"]]["rancangan_id"]
         )
     assert not db.scalar(
-        select(KelasMK.id).where(KelasMK.kelas_periode_id == UUID(package["classes"]["K"]["id"]))
-    )
-    assert not db.scalar(
         select(PesertaKelasMK.kelas_mk_id).where(
-            PesertaKelasMK.mahasiswa_id == package["students"]["K"]
+            PesertaKelasMK.mahasiswa_id == package["students"]["N"]
         )
     )
     before = row_counts(db)
@@ -216,7 +220,7 @@ def test_complete_assignments_duplicates_and_invalid_teacher(admin_client, datas
     body["penugasan"].append(body["penugasan"][0])
     assert apply(admin_client, package, body).status_code == 422
     body = deepcopy(package["payload"])
-    body["penugasan"][0]["kelas_periode_id"] = package["classes"]["K"]["id"]
+    body["penugasan"][0]["kelas_periode_id"] = str(dataset["course_a"].kelas_periode_id)
     assert apply(admin_client, package, body).status_code == 404
     body = deepcopy(package["payload"])
     body["penugasan"][0]["kurikulum_mk_id"] = str(dataset["kurikulum_mk"].id)

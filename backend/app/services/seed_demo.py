@@ -66,11 +66,11 @@ Weight = Annotated[
     Decimal, Field(gt=0, le=100, max_digits=5, decimal_places=2, allow_inf_nan=False)
 ]
 Score = Annotated[Decimal, Field(ge=0, le=100, max_digits=5, decimal_places=2, allow_inf_nan=False)]
-ClassCode = Literal["A", "B", "C", "D", "E", "K"]
+ClassCode = Literal["A", "B", "C", "D", "E"]
 RegularClassCode = Literal["A", "B", "C", "D", "E"]
 SemesterKind = Literal["Ganjil", "Genap"]
 PeriodStatus = Literal["Dibuka", "Ditutup"]
-StudentStatus = Literal["Aktif", "Cuti", "Nonaktif"]
+StudentStatus = Literal["Aktif", "Nonaktif"]
 InstrumentKind = Literal["Tugas", "Kuis", "Praktikum", "UTS", "UAS"]
 
 
@@ -103,29 +103,13 @@ class DemoStudentItem(DemoPayload):
 class DemoClassItem(DemoPayload):
     tahun_masuk: int = Field(ge=2000, le=2100, strict=True)
     kode_kelas: ClassCode
-    semester_studi: int | None = Field(default=None, ge=1, le=8, strict=True)
-
-    @model_validator(mode="after")
-    def validate_class_code(self) -> "DemoClassItem":
-        if self.kode_kelas == "K" and self.semester_studi is not None:
-            raise ValueError("Kelas K wajib memiliki semester_studi null")
-        if self.kode_kelas != "K" and self.semester_studi is None:
-            raise ValueError("Kelas reguler A–E wajib memiliki semester_studi 1–8")
-        return self
+    semester_studi: int = Field(ge=1, le=8, strict=True)
 
 
 class DemoRosterItem(DemoPayload):
     nim_nidn: NimNidn
     kode_kelas: ClassCode
     status: StudentStatus
-
-    @model_validator(mode="after")
-    def validate_status(self) -> "DemoRosterItem":
-        if self.kode_kelas == "K" and self.status not in ("Cuti", "Nonaktif"):
-            raise ValueError("Kelas K hanya untuk status Cuti atau Nonaktif")
-        if self.kode_kelas != "K" and self.status != "Aktif":
-            raise ValueError("Kelas reguler A–E hanya untuk status Aktif")
-        return self
 
 
 class DemoAssignmentItem(DemoPayload):
@@ -254,17 +238,15 @@ class DemoPeriodItem(DemoPayload):
         for klass in self.kelas:
             if klass.tahun_masuk > self.tahun_mulai:
                 raise ValueError("Periode tidak boleh mendahului tahun masuk angkatan")
-            if klass.kode_kelas != "K":
-                assert klass.semester_studi is not None
-                if klass.semester_studi % 2 != parity:
-                    raise ValueError(
-                        f"Semester studi {klass.semester_studi} tidak cocok dengan {self.semester}"
-                    )
-                prev = sem_by_cohort.setdefault(klass.tahun_masuk, klass.semester_studi)
-                if prev != klass.semester_studi:
-                    raise ValueError(
-                        "Seluruh kelas reguler satu angkatan/periode wajib memakai semester studi sama"
-                    )
+            if klass.semester_studi % 2 != parity:
+                raise ValueError(
+                    f"Semester studi {klass.semester_studi} tidak cocok dengan {self.semester}"
+                )
+            prev = sem_by_cohort.setdefault(klass.tahun_masuk, klass.semester_studi)
+            if prev != klass.semester_studi:
+                raise ValueError(
+                    "Seluruh kelas reguler satu angkatan/periode wajib memakai semester studi sama"
+                )
         roster_nims = [r.nim_nidn for r in self.roster]
         if len(set(roster_nims)) != len(roster_nims):
             raise ValueError("Mahasiswa duplikat pada roster periode")

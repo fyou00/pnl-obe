@@ -455,7 +455,7 @@ def export_prodi_report(
         sections=[
             {
                 "title": "Rekap Capaian per Kelas MK",
-                "subtitle": "Kelas TI-K dikecualikan otomatis; rancangan tanpa nilai lengkap mempertahankan status belum lengkap.",
+                "subtitle": "Mahasiswa berstatus Nonaktif dikecualikan otomatis; rancangan tanpa nilai lengkap mempertahankan status belum lengkap.",
                 "headers": [
                     "Kelas",
                     "Mata Kuliah",
@@ -1066,7 +1066,7 @@ def export_personal_report(
                 "headers": ["Kode CPL", "Deskripsi CPL", "Instrumen", "Capaian (%)", "Status"],
                 "widths": [1.0, 3.6, 1.0, 1.0, 1.3],
                 "rows": cpl_pdf_rows,
-                "empty_note": "Tidak ada paket mata kuliah atau CPL pada cakupan periode ini (mis. status Cuti/Nonaktif di TI-K).",
+                "empty_note": "Tidak ada paket mata kuliah atau CPL pada cakupan periode ini (mis. status Nonaktif).",
             },
             {
                 "title": "Rincian Mata Kuliah & CPMK Pribadi",

@@ -401,17 +401,17 @@ def test_prodi_report_curriculum_isolation_semester_filter_and_tik_exclusion(
 ):
     _save(client, dataset, settings, [_grade_item(dataset, "80.00")])
 
-    # Add TI-K student (Cuti) + class K in the same period: MUST be excluded everywhere
-    class_k = KelasPeriode(
-        periode_id=dataset["period"].id,
-        angkatan_id=dataset["angkatan"].id,
-        kode_kelas="K",
-        semester_studi=None,
-    )
-    db.add(class_k)
-    db.flush()
+    # Add Nonaktif student in regular class TI-1A: MUST be excluded everywhere
+    class_a = db.get(KelasPeriode, dataset["course_a"].kelas_periode_id)
+    assert class_a is not None
     _add_student(
-        db, dataset, seed_config, kelas=class_k, status="Cuti", nama="Mahasiswa Cuti", idx=99
+        db,
+        dataset,
+        seed_config,
+        kelas=class_a,
+        status="Nonaktif",
+        nama="Mahasiswa Nonaktif",
+        idx=99,
     )
 
     # Create a second curriculum version + cohort in the SAME prodi & period with matching CPL-01 code
@@ -741,35 +741,29 @@ def test_personal_export_pdf_csv_privacy_cumulative_and_tik(
     assert "90.00" in csv_text
     assert other.nim_nidn not in csv_text
 
-    # TI-K student with 0 courses exports valid empty report without 0.00%
-    class_k = KelasPeriode(
-        periode_id=dataset["period"].id,
-        angkatan_id=dataset["angkatan"].id,
-        kode_kelas="K",
-        semester_studi=None,
-    )
-    db.add(class_k)
-    db.flush()
-    stu_k = _add_student(
-        db, dataset, seed_config, kelas=class_k, status="Cuti", nama="Student Cuti", idx=77
+    # Nonaktif student with 0 courses exports valid empty report without 0.00%
+    class_a = db.get(KelasPeriode, dataset["course_a"].kelas_periode_id)
+    assert class_a is not None
+    stu_nonaktif = _add_student(
+        db, dataset, seed_config, kelas=class_a, status="Nonaktif", nama="Student Nonaktif", idx=77
     )
     db.commit()
-    tik_pdf = client.get(
+    nonaktif_pdf = client.get(
         "/api/v1/capaian/saya/ekspor",
         params={"periode_id": str(dataset["period"].id), "format": "pdf"},
-        headers={"Authorization": "Bearer " + create_access_token(stu_k, settings)},
+        headers={"Authorization": "Bearer " + create_access_token(stu_nonaktif, settings)},
     )
-    assert tik_pdf.status_code == 200
-    tik_bytes = _assert_valid_pdf(tik_pdf.content)
-    assert b"TI-K" in tik_bytes and b"(0.00) Tj" not in tik_bytes
-    tik_csv = client.get(
+    assert nonaktif_pdf.status_code == 200
+    nonaktif_bytes = _assert_valid_pdf(nonaktif_pdf.content)
+    assert b"TI-1A \\(Nonaktif\\)" in nonaktif_bytes and b"(0.00) Tj" not in nonaktif_bytes
+    nonaktif_csv = client.get(
         "/api/v1/capaian/saya/ekspor",
         params={"periode_id": str(dataset["period"].id), "format": "csv"},
-        headers={"Authorization": "Bearer " + create_access_token(stu_k, settings)},
+        headers={"Authorization": "Bearer " + create_access_token(stu_nonaktif, settings)},
     )
-    assert tik_csv.status_code == 200
-    tik_text = tik_csv.content.decode("utf-8-sig")
-    assert "TI-K (Cuti)" in tik_text and "0.00" not in tik_text
+    assert nonaktif_csv.status_code == 200
+    nonaktif_text = nonaktif_csv.content.decode("utf-8-sig")
+    assert "TI-1A (Nonaktif)" in nonaktif_text and "0.00" not in nonaktif_text
 
 
 def test_student_periods_and_course_detail_readonly_endpoints(client, dataset, settings, db):
@@ -798,24 +792,26 @@ def test_student_periods_and_course_detail_readonly_endpoints(client, dataset, s
         == 404
     )
 
-    # Add newer period where the same student is placed on TI-K (Cuti, 0 courses)
-    period_cuti = PeriodeAkademik(prodi_id=dataset["prodi"].id, tahun_mulai=2027, semester="Ganjil")
-    db.add(period_cuti)
-    db.flush()
-    class_cuti = KelasPeriode(
-        periode_id=period_cuti.id,
-        angkatan_id=dataset["angkatan"].id,
-        kode_kelas="K",
-        semester_studi=None,
+    # Add newer period where the same student is placed on TI-2A (Nonaktif, 0 courses)
+    period_nonaktif = PeriodeAkademik(
+        prodi_id=dataset["prodi"].id, tahun_mulai=2027, semester="Ganjil"
     )
-    db.add(class_cuti)
+    db.add(period_nonaktif)
+    db.flush()
+    class_nonaktif = KelasPeriode(
+        periode_id=period_nonaktif.id,
+        angkatan_id=dataset["angkatan"].id,
+        kode_kelas="A",
+        semester_studi=3,
+    )
+    db.add(class_nonaktif)
     db.flush()
     db.add(
         MahasiswaPeriode(
             mahasiswa_id=dataset["mahasiswa"].id,
-            periode_id=period_cuti.id,
-            kelas_periode_id=class_cuti.id,
-            status="Cuti",
+            periode_id=period_nonaktif.id,
+            kelas_periode_id=class_nonaktif.id,
+            status="Nonaktif",
         )
     )
 
@@ -884,10 +880,10 @@ def test_student_periods_and_course_detail_readonly_endpoints(client, dataset, s
     assert periods_resp.status_code == 200
     periods = periods_resp.json()
     assert len(periods) == 2
-    assert periods[0]["periode_id"] == str(period_cuti.id)
-    assert periods[0]["kode_kelas"] == "K"
-    assert periods[0]["kelas"] == "TI-K"
-    assert periods[0]["status_mahasiswa"] == "Cuti"
+    assert periods[0]["periode_id"] == str(period_nonaktif.id)
+    assert periods[0]["kode_kelas"] == "A"
+    assert periods[0]["kelas"] == "TI-2A"
+    assert periods[0]["status_mahasiswa"] == "Nonaktif"
     assert periods[0]["jumlah_kelas_mk"] == 0
     assert periods[1]["periode_id"] == str(dataset["period"].id)
     assert periods[1]["status_mahasiswa"] == "Aktif"
