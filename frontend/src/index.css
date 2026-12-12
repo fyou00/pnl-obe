@@ -46,7 +46,7 @@
   }
 }
 
-/* Micro-interaction ikon navigasi: Duotone Fill + Scale ringan (Board 08/03) */
+/* Micro-interaction ikon navigasi: Stroke monokrom + Scale ringan */
 .obe-nav-icon {
   display: inline-flex;
   align-items: center;
@@ -62,23 +62,12 @@
   color: var(--ink-inverse);
 }
 
-.obe-duotone-fill {
-  fill: rgba(204, 110, 56, 0.24);
-  stroke: none;
-  opacity: 0;
-  transition: opacity var(--motion-hover) ease;
-}
-
-.obe-nav-icon[data-surface="dark"] .obe-duotone-fill {
-  fill: rgba(204, 110, 56, 0.38);
-}
-
 .obe-nav-trigger:hover .obe-nav-icon[data-surface="light"] {
   color: var(--ink-primary);
 }
 
 .obe-nav-trigger:hover .obe-nav-icon[data-surface="dark"] {
-  color: var(--brand-terracotta-500);
+  color: var(--ink-inverse);
 }
 
 .obe-nav-trigger:active .obe-nav-icon,
@@ -96,18 +85,441 @@
 .obe-nav-trigger:active .obe-nav-icon[data-surface="dark"],
 .obe-nav-trigger[data-active="true"] .obe-nav-icon[data-surface="dark"],
 .obe-nav-icon[data-surface="dark"][data-active="true"] {
-  color: var(--brand-terracotta-500);
-}
-
-.obe-nav-trigger:active .obe-duotone-fill,
-.obe-nav-trigger[data-active="true"] .obe-duotone-fill,
-.obe-nav-icon[data-active="true"] .obe-duotone-fill {
-  opacity: 1;
+  color: var(--ink-inverse);
 }
 
 .obe-skeleton {
   background-color: var(--surface-muted);
   animation: obePulse 1.6s ease-in-out infinite;
+}
+
+/* Uji coba tombol Neumorphism pill selaras dengan kanvas hangat LOKA */
+.loka-neu-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #f6f3ec 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  color: #15333a;
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.95),
+    5px 7px 14px rgba(21, 51, 58, 0.11),
+    0 1px 2px rgba(21, 51, 58, 0.06),
+    inset 0 2px 3px rgba(255, 255, 255, 1),
+    inset 0 -2px 5px rgba(21, 51, 58, 0.06);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    background 180ms ease;
+}
+
+.loka-neu-btn:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    -5px -5px 12px rgba(255, 255, 255, 1),
+    6px 9px 18px rgba(21, 51, 58, 0.13),
+    0 2px 4px rgba(21, 51, 58, 0.06),
+    inset 0 2px 3px rgba(255, 255, 255, 1),
+    inset 0 -2px 5px rgba(21, 51, 58, 0.05);
+}
+
+.loka-neu-btn:active {
+  transform: translateY(0.5px);
+  background: linear-gradient(180deg, #f3f0e8 0%, #faf8f3 100%);
+  box-shadow:
+    inset 3px 3px 7px rgba(21, 51, 58, 0.12),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(21, 51, 58, 0.04);
+}
+
+/* Uji coba kartu KPI Glassmorphism di atas kanvas normal LOKA (#FAF8F3) */
+.loka-glass-kpi {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(255, 255, 255, 0.54) 55%,
+    rgba(250, 248, 243, 0.72) 100%
+  );
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 0 0 1px rgba(228, 223, 212, 0.72),
+    0 10px 26px rgba(21, 51, 58, 0.06),
+    0 2px 6px rgba(21, 51, 58, 0.03),
+    inset 0 1.5px 2px rgba(255, 255, 255, 1),
+    inset 0 -2px 5px rgba(21, 51, 58, 0.035);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease;
+}
+
+.loka-glass-kpi::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 92% 10%,
+    rgba(230, 242, 238, 0.55) 0%,
+    rgba(255, 255, 255, 0) 58%
+  );
+}
+
+.loka-glass-kpi:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px rgba(215, 208, 195, 0.85),
+    0 14px 32px rgba(21, 51, 58, 0.085),
+    0 3px 8px rgba(21, 51, 58, 0.04),
+    inset 0 1.5px 2px rgba(255, 255, 255, 1),
+    inset 0 -2px 5px rgba(21, 51, 58, 0.04);
+}
+
+/* SegmentedControl — Subtle Tactile (default light) */
+.loka-seg-track {
+  background: linear-gradient(180deg, #efece4 0%, #f5f2eb 100%);
+  border: 1px solid rgba(21, 51, 58, 0.06);
+  box-shadow:
+    inset 0 1px 2.5px rgba(21, 51, 58, 0.055),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.loka-seg-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfaf7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 1.5px 4px rgba(21, 51, 58, 0.08),
+    0 1px 1px rgba(21, 51, 58, 0.04),
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 1.5px rgba(21, 51, 58, 0.025);
+}
+
+/* SearchInput — Recessed Tactile sepasang dengan SegmentedControl */
+.loka-search-field {
+  background: linear-gradient(180deg, #f3f0e9 0%, #f9f7f2 100%);
+  border: 1px solid rgba(21, 51, 58, 0.07);
+  box-shadow:
+    inset 0 1px 2.5px rgba(21, 51, 58, 0.055),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.82),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.loka-search-field:hover {
+  border-color: rgba(21, 51, 58, 0.16);
+}
+
+.loka-search-field:focus-within {
+  background: #ffffff;
+  border-color: rgba(21, 51, 58, 0.45);
+  box-shadow:
+    0 0 0 3px rgba(21, 51, 58, 0.08),
+    0 1px 2px rgba(21, 51, 58, 0.05);
+}
+
+/* Modal Backdrop — Warm Neutral Dim (tanpa tint hijau) */
+.loka-modal-backdrop {
+  background-color: rgba(28, 25, 23, 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Form Field Modal — Soft Recessed Tactile sepasang dengan SegmentedControl & SearchInput */
+.loka-field {
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f3f0e9 0%, #f9f7f2 100%);
+  border: 1px solid rgba(21, 51, 58, 0.08);
+  box-shadow:
+    inset 0 1px 2.5px rgba(21, 51, 58, 0.055),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.82),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.loka-field:hover:not(:disabled) {
+  border-color: rgba(21, 51, 58, 0.16);
+}
+
+.loka-field:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: rgba(21, 51, 58, 0.45);
+  box-shadow:
+    0 0 0 3px rgba(21, 51, 58, 0.08),
+    0 1px 2px rgba(21, 51, 58, 0.05);
+}
+
+.loka-field:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Tombol Simpan — Deep Forest Satin (Emerald LOKA, teks putih) */
+.loka-glass-btn-green {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1f6b5a 0%, #165143 100%);
+  border: 1px solid rgba(20, 74, 61, 0.9);
+  color: #ffffff;
+  box-shadow:
+    0 2px 8px rgba(22, 81, 67, 0.22),
+    0 1px 2px rgba(21, 51, 58, 0.1),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.24);
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    background 180ms ease,
+    opacity 160ms ease;
+}
+
+.loka-glass-btn-green:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #237563 0%, #185a4a 100%);
+  box-shadow:
+    0 6px 16px rgba(22, 81, 67, 0.28),
+    0 2px 4px rgba(21, 51, 58, 0.1),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.3);
+}
+
+.loka-glass-btn-green:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.985);
+  background: linear-gradient(180deg, #154e40 0%, #1b5e4e 100%);
+  box-shadow:
+    inset 0 1.5px 3px rgba(10, 42, 34, 0.35),
+    0 1px 2px rgba(21, 51, 58, 0.08);
+}
+
+.loka-glass-btn-green:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Matriks Pembebanan Drag & Drop Overlay */
+.loka-dnd-overlay {
+  box-shadow:
+    0 18px 36px rgba(21, 51, 58, 0.16),
+    0 6px 14px rgba(21, 51, 58, 0.08),
+    0 0 0 1.5px rgba(26, 92, 77, 0.35);
+}
+
+/* Landing Page — Highseat-inspired Interactive Range Slider */
+.loka-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.loka-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: #15333a;
+  background-image: linear-gradient(
+    90deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.92) 38%,
+    rgba(255, 255, 255, 0.92) 45%,
+    transparent 45%,
+    transparent 55%,
+    rgba(255, 255, 255, 0.92) 55%,
+    rgba(255, 255, 255, 0.92) 62%,
+    transparent 62%
+  );
+  border: 2px solid #ffffff;
+  box-shadow:
+    0 2px 8px rgba(21, 51, 58, 0.28),
+    0 0 0 1px rgba(21, 51, 58, 0.12);
+  cursor: grab;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
+}
+
+.loka-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.06);
+  background-color: #1a5c4d;
+}
+
+.loka-range-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(0.98);
+}
+
+.loka-range-slider::-moz-range-thumb {
+  width: 34px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: #15333a;
+  background-image: linear-gradient(
+    90deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.92) 38%,
+    rgba(255, 255, 255, 0.92) 45%,
+    transparent 45%,
+    transparent 55%,
+    rgba(255, 255, 255, 0.92) 55%,
+    rgba(255, 255, 255, 0.92) 62%,
+    transparent 62%
+  );
+  border: 2px solid #ffffff;
+  box-shadow:
+    0 2px 8px rgba(21, 51, 58, 0.28),
+    0 0 0 1px rgba(21, 51, 58, 0.12);
+  cursor: grab;
+}
+
+/* Landing Page — Subtle Entrance & Smooth Scroll Offset */
+[data-landing-section] {
+  scroll-margin-top: 84px;
+}
+
+@keyframes lokaHeroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.loka-hero-enter {
+  animation: lokaHeroFadeUp 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.loka-hero-enter-delay-1 {
+  animation: lokaHeroFadeUp 620ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.loka-hero-enter-delay-2 {
+  animation: lokaHeroFadeUp 680ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+}
+
+/* Scroll-Reveal Motion */
+.loka-reveal {
+  opacity: 0;
+  transition:
+    opacity 640ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.loka-reveal-up {
+  transform: translate3d(0, 22px, 0);
+}
+
+.loka-reveal-scale {
+  transform: translate3d(0, 16px, 0) scale(0.98);
+}
+
+.loka-reveal-left {
+  transform: translate3d(-20px, 0, 0);
+}
+
+.loka-reveal-right {
+  transform: translate3d(20px, 0, 0);
+}
+
+.loka-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Smooth Tab Content Swap */
+@keyframes lokaTabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.loka-tab-fade {
+  animation: lokaTabFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Subtle Floating Micro-Toasts */
+@keyframes lokaFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+.loka-float-slow {
+  animation: lokaFloatSlow 5.2s ease-in-out infinite;
+}
+
+.loka-float-delayed {
+  animation: lokaFloatSlow 5.8s ease-in-out 1.4s infinite;
+}
+
+/* Live Pulse Beacon */
+@keyframes lokaBeacon {
+  0% {
+    box-shadow: 0 0 0 0 rgba(26, 92, 77, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(26, 92, 77, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(26, 92, 77, 0);
+  }
+}
+
+.loka-beacon {
+  animation: lokaBeacon 2.2s ease-out infinite;
+}
+
+/* Hover Lift for Landing Cards */
+.loka-card-lift {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.loka-card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(21, 51, 58, 0.075);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loka-hero-enter,
+  .loka-hero-enter-delay-1,
+  .loka-hero-enter-delay-2,
+  .loka-tab-fade,
+  .loka-float-slow,
+  .loka-float-delayed,
+  .loka-beacon {
+    animation: none !important;
+  }
+
+  .loka-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 @keyframes obePulse {
@@ -128,11 +540,60 @@
     transition: color 80ms ease;
   }
 
-  .obe-duotone-fill {
-    transition: opacity 80ms ease;
-  }
-
   .obe-skeleton {
     animation: none;
+  }
+}
+
+/* Format cetak resmi RPS A4 Landscape sesuai dokumen Kurikulum TI 2024 PNL */
+.rps-print-sheet {
+  font-family: 'Times New Roman', Times, serif;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  body.loka-printing-rps * {
+    visibility: hidden !important;
+  }
+
+  body.loka-printing-rps .rps-print-sheet,
+  body.loka-printing-rps .rps-print-sheet * {
+    visibility: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.loka-printing-rps .rps-print-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  body.loka-printing-rps .rps-no-print {
+    display: none !important;
+  }
+
+  body.loka-printing-rps .rps-print-sheet table {
+    page-break-inside: auto;
+  }
+
+  body.loka-printing-rps .rps-print-sheet tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  body.loka-printing-rps .rps-print-sheet thead {
+    display: table-header-group;
   }
 }
