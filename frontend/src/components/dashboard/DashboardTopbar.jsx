@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AnimatedNavIcon from '../icons/AnimatedNavIcon.jsx';
+import NotificationBell from './NotificationBell.jsx';
 
 function formatWibDateTime(date) {
   const timeParts = new Intl.DateTimeFormat('id-ID', {
@@ -107,7 +108,8 @@ export default function DashboardTopbar({
         )}
       </div>
 
-      <div className="flex items-center shrink-0">
+      <div className="flex items-center gap-4 shrink-0">
+        <NotificationBell />
         <div className="min-w-[164px] text-right flex flex-col">
           <span className="text-[15px] font-semibold leading-[19px] tabular-nums text-[#15333A]">
             {timeText}

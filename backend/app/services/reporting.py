@@ -843,7 +843,7 @@ def export_class_report(
                 "" if len(instruments) <= chunk_size else f" (Bagian {start // chunk_size + 1})"
             )
             inst_cols = [
-                f"{inst.nama_instrumen} ({format(inst.bobot_persentase, '.0f')}%)"
+                f"{inst.nama_instrumen} ({format(inst.bobot_persentase, '.2f').rstrip('0').rstrip('.')}%)"
                 for inst, _, _ in chunk
             ]
             inst_rows = []

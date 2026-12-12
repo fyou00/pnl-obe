@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import AnimatedNavIcon from '../../components/icons/AnimatedNavIcon.jsx';
 import RadarCapaianChart, {
   formatIndonesianPercent,
 } from '../../components/dashboard/RadarCapaianChart.jsx';
@@ -7,6 +6,10 @@ import {
   LoadingSkeleton,
   LockedPeriodBanner,
 } from '../../components/states/SystemStates.jsx';
+import { DownloadIcon } from '../../components/ui/ActionIcons.jsx';
+import NeuActionButton from '../../components/ui/NeuActionButton.jsx';
+import SearchInput from '../../components/ui/SearchInput.jsx';
+import UnderlineTabs from '../../components/ui/UnderlineTabs.jsx';
 import { useAdminWorkspace } from '../../context/AdminWorkspaceContext.jsx';
 import {
   exportKelasMkReport,
@@ -18,7 +21,7 @@ import {
 const AUDIT_ACTION_OPTIONS = [
   { value: '', label: 'Semua aksi' },
   { value: 'create', label: 'Tambah (create)' },
-  { value: 'update', label: 'Ubah (update)' },
+  { value: 'update', label: 'Edit (update)' },
   { value: 'delete', label: 'Hapus (delete)' },
   { value: 'close', label: 'Tutup periode (close)' },
   { value: 'reopen', label: 'Buka kembali (reopen)' },
@@ -69,6 +72,7 @@ export default function AdminLaporanPage() {
     curricula,
     selectedCurriculumId,
     setSelectedCurriculumId,
+    selectedCurriculum,
     selectedPeriodId,
     selectedPeriod,
     loadingMeta,
@@ -126,7 +130,7 @@ export default function AdminLaporanPage() {
       });
       setAuditLogs(data);
     } catch (err) {
-      setError(err.message || 'Gagal memuat jejak audit.');
+      setError(err.message || 'Gagal memuat audit log.');
     } finally {
       setLoadingAudit(false);
     }
@@ -152,7 +156,7 @@ export default function AdminLaporanPage() {
         semester: semesterFilter ? Number(semesterFilter) : undefined,
         format,
       });
-      setNotice(`Berkas ${filename} berhasil diunduh.`);
+      setNotice(`File ${filename} berhasil diunduh.`);
     } catch (err) {
       setError(err.message || `Gagal mengekspor laporan prodi (${format}).`);
     } finally {
@@ -166,7 +170,7 @@ export default function AdminLaporanPage() {
     setNotice('');
     try {
       const { filename } = await exportKelasMkReport(kelasMkId, format);
-      setNotice(`Berkas ${filename} berhasil diunduh.`);
+      setNotice(`File ${filename} berhasil diunduh.`);
     } catch (err) {
       setError(err.message || `Gagal mengekspor laporan kelas (${format}).`);
     } finally {
@@ -180,10 +184,18 @@ export default function AdminLaporanPage() {
     [rekapCpl],
   );
 
+  const tabOptions = useMemo(
+    () => [
+      { value: 'rekap', label: 'Rekap Prodi & CPL' },
+      { value: 'audit', label: 'Audit Log', count: auditLogs.length },
+    ],
+    [auditLogs.length],
+  );
+
   const isBusy = loadingMeta || loadingReport;
 
   return (
-    <div className="max-w-[1136px] flex flex-col gap-6">
+    <div className="w-full flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-semibold leading-[34px] text-[#15333A]">
@@ -200,7 +212,7 @@ export default function AdminLaporanPage() {
             value={selectedCurriculumId}
             onChange={(e) => setSelectedCurriculumId(e.target.value)}
             disabled={curricula.length === 0}
-            className="h-[38px] min-w-[200px] px-3 rounded-[8px] bg-white border border-[#E4DFD4] text-[12.5px] font-semibold text-[#15333A] focus:outline-none focus:border-[#15333A]"
+            className="h-[40px] min-w-[200px] px-3 rounded-[10px] bg-white border border-[#E4DFD4] text-[12.5px] font-semibold text-[#15333A] focus:outline-none focus:border-[#15333A]"
           >
             {curricula.length === 0 ? (
               <option value="">Belum ada kurikulum</option>
@@ -217,7 +229,7 @@ export default function AdminLaporanPage() {
             aria-label="Filter semester"
             value={semesterFilter}
             onChange={(e) => setSemesterFilter(e.target.value)}
-            className="h-[38px] px-3 rounded-[8px] bg-white border border-[#E4DFD4] text-[12.5px] font-semibold text-[#15333A] focus:outline-none focus:border-[#15333A]"
+            className="h-[40px] px-3 rounded-[10px] bg-white border border-[#E4DFD4] text-[12.5px] font-semibold text-[#15333A] focus:outline-none focus:border-[#15333A]"
           >
             <option value="">Semua Semester (1–8)</option>
             {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
@@ -231,21 +243,19 @@ export default function AdminLaporanPage() {
             type="button"
             disabled={!selectedPeriodId || !selectedCurriculumId || Boolean(exportingKey)}
             onClick={() => handleExportProdi('csv')}
-            className="obe-nav-trigger h-[38px] px-3.5 rounded-[8px] bg-white border border-[#E4DFD4] hover:border-[#15333A] text-[12.5px] font-semibold text-[#15333A] inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer transition-colors"
+            className="h-[40px] px-3.5 rounded-[10px] bg-white border border-[#E4DFD4] hover:border-[#15333A] hover:bg-[#FAF8F3] text-[12.5px] font-semibold text-[#15333A] inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer transition-colors"
           >
-            <AnimatedNavIcon name="download" size={15} />
+            <DownloadIcon />
             <span>{exportingKey === 'prodi-csv' ? 'Mengunduh...' : 'Unduh CSV Prodi'}</span>
           </button>
 
-          <button
-            type="button"
+          <NeuActionButton
+            icon={<DownloadIcon />}
             disabled={!selectedPeriodId || !selectedCurriculumId || Boolean(exportingKey)}
             onClick={() => handleExportProdi('pdf')}
-            className="obe-nav-trigger h-[38px] px-3.5 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-[12.5px] font-semibold text-white inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer transition-colors"
           >
-            <AnimatedNavIcon name="download" surface="dark" size={15} />
-            <span>{exportingKey === 'prodi-pdf' ? 'Mengunduh...' : 'Unduh PDF Prodi'}</span>
-          </button>
+            {exportingKey === 'prodi-pdf' ? 'Mengunduh...' : 'Unduh PDF Prodi'}
+          </NeuActionButton>
         </div>
       </div>
 
@@ -284,7 +294,7 @@ export default function AdminLaporanPage() {
               <strong>
                 {report
                   ? `${report.kode_kurikulum} (${report.nama_kurikulum})`
-                  : selectedCurriculumId}
+                  : selectedCurriculum?.nama || '—'}
               </strong>{' '}
               pada periode {selectedPeriod.tahun_akademik}{' '}
               {selectedPeriod.semester}. Mahasiswa berstatus Nonaktif dikecualikan otomatis
@@ -293,53 +303,53 @@ export default function AdminLaporanPage() {
           </div>
 
           {report && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="min-h-[116px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-                <span className="text-[12.5px] font-medium text-[#566B70]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="loka-glass-kpi min-h-[116px] p-5 flex flex-col justify-between gap-2">
+                <span className="relative text-[12.5px] font-medium text-[#566B70]">
                   Total Kelas MK
                 </span>
-                <span className="text-[28px] font-semibold text-[#15333A] tabular-nums">
+                <span className="relative text-[28px] font-bold leading-[32px] text-[#15333A] tabular-nums">
                   {report.total_kelas_mk}
                 </span>
-                <span className="text-[11px] text-[#7A8C90]">
+                <span className="relative text-[12px] text-[#566B70]">
                   {semesterFilter
                     ? `Filter Semester ${semesterFilter}`
                     : 'Semua semester paket'}
                 </span>
               </div>
 
-              <div className="min-h-[116px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-                <span className="text-[12.5px] font-medium text-[#566B70]">
+              <div className="loka-glass-kpi min-h-[116px] p-5 flex flex-col justify-between gap-2">
+                <span className="relative text-[12.5px] font-medium text-[#566B70]">
                   Peserta Lengkap
                 </span>
-                <span className="text-[28px] font-semibold text-[#15333A] tabular-nums">
+                <span className="relative text-[28px] font-bold leading-[32px] text-[#15333A] tabular-nums">
                   {report.total_peserta_lengkap} / {report.total_peserta}
                 </span>
-                <span className="text-[11px] text-[#7A8C90]">
+                <span className="relative text-[12px] text-[#566B70]">
                   Akumulasi kursi peserta kelas MK
                 </span>
               </div>
 
-              <div className="min-h-[116px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-                <span className="text-[12.5px] font-medium text-[#566B70]">
+              <div className="loka-glass-kpi min-h-[116px] p-5 flex flex-col justify-between gap-2">
+                <span className="relative text-[12.5px] font-medium text-[#566B70]">
                   CPL Lengkap Terukur
                 </span>
-                <span className="text-[28px] font-semibold text-[#15333A] tabular-nums">
+                <span className="relative text-[28px] font-bold leading-[32px] text-[#15333A] tabular-nums">
                   {completeCplCount} / {rekapCpl.length}
                 </span>
-                <span className="text-[11px] text-[#7A8C90]">
+                <span className="relative text-[12px] text-[#566B70]">
                   {report.kode_kurikulum} (tanpa garis target)
                 </span>
               </div>
 
-              <div className="min-h-[116px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-                <span className="text-[12.5px] font-medium text-[#566B70]">
-                  Jejak Audit Periode
+              <div className="loka-glass-kpi min-h-[116px] p-5 flex flex-col justify-between gap-2">
+                <span className="relative text-[12.5px] font-medium text-[#566B70]">
+                  Audit Log Periode
                 </span>
-                <span className="text-[28px] font-semibold text-[#15333A] tabular-nums">
+                <span className="relative text-[28px] font-bold leading-[32px] text-[#15333A] tabular-nums">
                   {report.total_audit_periode}
                 </span>
-                <span className="text-[11px] text-[#7A8C90]">
+                <span className="relative text-[12px] text-[#566B70]">
                   Tercatat untuk {selectedPeriod.tahun_akademik}{' '}
                   {selectedPeriod.semester}
                 </span>
@@ -347,38 +357,12 @@ export default function AdminLaporanPage() {
             </div>
           )}
 
-          <div className="flex items-center gap-2 border-b border-[#E4DFD4] pb-3">
-            <button
-              type="button"
-              onClick={() => setActiveTab('rekap')}
-              className={[
-                'h-[36px] px-4 rounded-[8px] text-[13px] font-semibold cursor-pointer transition-colors',
-                activeTab === 'rekap'
-                  ? 'bg-[#15333A] text-white'
-                  : 'bg-white border border-[#E4DFD4] text-[#566B70] hover:text-[#15333A]',
-              ].join(' ')}
-            >
-              Rekap Prodi & CPL
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('audit')}
-              className={[
-                'h-[36px] px-4 rounded-[8px] text-[13px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors',
-                activeTab === 'audit'
-                  ? 'bg-[#15333A] text-white'
-                  : 'bg-white border border-[#E4DFD4] text-[#566B70] hover:text-[#15333A]',
-              ].join(' ')}
-            >
-              <AnimatedNavIcon
-                name="audit"
-                active={activeTab === 'audit'}
-                surface={activeTab === 'audit' ? 'dark' : 'light'}
-                size={15}
-              />
-              <span>Jejak Audit Log ({auditLogs.length})</span>
-            </button>
-          </div>
+          <UnderlineTabs
+            ariaLabel="Tampilan laporan dan audit"
+            value={activeTab}
+            onChange={setActiveTab}
+            options={tabOptions}
+          />
 
           {activeTab === 'rekap' ? (
             !report ? (
@@ -469,7 +453,7 @@ export default function AdminLaporanPage() {
                             <th className="py-3 pr-4">Kelengkapan</th>
                             <th className="py-3 pr-4">Status</th>
                             <th className="py-3 pr-4 text-right">Capaian MK</th>
-                            <th className="py-3 text-right">Ekspor</th>
+                            <th className="py-3 text-right">Export</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#EFECE4] text-[13px]">
@@ -543,7 +527,7 @@ export default function AdminLaporanPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-[18px] font-semibold text-[#15333A]">
-                    Riwayat Jejak Audit ({selectedPeriod.tahun_akademik}{' '}
+                    Riwayat Audit Log ({selectedPeriod.tahun_akademik}{' '}
                     {selectedPeriod.semester})
                   </h2>
                   <p className="text-[12.5px] text-[#566B70] mt-0.5">
@@ -571,12 +555,12 @@ export default function AdminLaporanPage() {
                     ))}
                   </select>
 
-                  <input
-                    type="search"
+                  <SearchInput
                     value={auditQuery}
-                    onChange={(e) => setAuditQuery(e.target.value)}
+                    onChange={setAuditQuery}
                     placeholder="Cari aktor, entitas, atau alasan..."
-                    className="h-[36px] w-[220px] px-3 rounded-[8px] bg-[#FAF8F3] border border-[#E4DFD4] text-[12.5px] text-[#15333A] placeholder:text-[#7A8C90] focus:outline-none focus:border-[#15333A] focus:bg-white"
+                    ariaLabel="Cari audit log"
+                    className="w-[230px]"
                   />
 
                   <button

@@ -80,7 +80,7 @@ function parseErrorMessage(payload, status) {
     }
   }
   if (status === 401)
-    return 'NIM/NIDN, email, atau kata sandi salah, atau sesi telah berakhir.';
+    return 'NIM/NIDN, email, atau password salah, atau sesi telah berakhir.';
   if (status === 403) return 'Anda tidak memiliki hak akses untuk tindakan ini.';
   if (status === 404) return 'Data tidak ditemukan.';
   if (status === 503) return 'Layanan database sedang tidak tersedia.';

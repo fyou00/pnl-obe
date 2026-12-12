@@ -20,7 +20,9 @@ from app.models.curriculum import (
     MataKuliah,
     ProfilLulusan,
 )
+from app.models.followup import Notifikasi, TindakLanjutNilai
 from app.models.identity import Angkatan, Mahasiswa, Prodi, User
+from app.models.rps import RpsDokumen, RpsPertemuan
 
 __all__ = [
     "Base",
@@ -46,5 +48,9 @@ __all__ = [
     "SubCPMK",
     "InstrumenPenilaian",
     "NilaiMahasiswa",
+    "TindakLanjutNilai",
+    "Notifikasi",
+    "RpsDokumen",
+    "RpsPertemuan",
     "AuditLog",
 ]

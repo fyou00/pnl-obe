@@ -45,20 +45,20 @@ export default function ChangePasswordModal({ open, onClose }) {
     setSuccessMessage('');
 
     if (!currentPassword) {
-      setError('Masukkan kata sandi saat ini.');
+      setError('Masukkan password saat ini.');
       return;
     }
     const newBytes = utf8ByteLength(newPassword);
     if (newBytes < 8 || newBytes > 72) {
-      setError('Kata sandi baru harus terdiri dari 8–72 byte UTF-8.');
+      setError('Password baru harus terdiri dari 8–72 byte UTF-8.');
       return;
     }
     if (newPassword === currentPassword) {
-      setError('Kata sandi baru harus berbeda dari kata sandi saat ini.');
+      setError('Password baru harus berbeda dari password saat ini.');
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError('Konfirmasi kata sandi baru tidak cocok.');
+      setError('Konfirmasi password baru tidak cocok.');
       return;
     }
 
@@ -69,10 +69,10 @@ export default function ChangePasswordModal({ open, onClose }) {
       setNewPassword('');
       setConfirmPassword('');
       setSuccessMessage(
-        'Kata sandi berhasil diperbarui. Sesi pada perangkat lain telah dicabut.',
+        'Password berhasil diperbarui. Sesi pada perangkat lain telah dicabut.',
       );
     } catch (err) {
-      setError(err.message || 'Gagal memperbarui kata sandi.');
+      setError(err.message || 'Gagal memperbarui password.');
     } finally {
       setSubmitting(false);
     }
@@ -80,7 +80,7 @@ export default function ChangePasswordModal({ open, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#15333A]/40 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 loka-modal-backdrop flex items-center justify-center p-4"
       onClick={() => {
         if (!submitting) onClose();
       }}
@@ -90,7 +90,7 @@ export default function ChangePasswordModal({ open, onClose }) {
         aria-modal="true"
         aria-labelledby="change-pw-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[460px] bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_16px_40px_rgba(21,51,58,0.14)] flex flex-col gap-5"
+        className="w-full max-w-[460px] bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_20px_50px_rgba(28,25,23,0.18)] flex flex-col gap-5"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -98,11 +98,11 @@ export default function ChangePasswordModal({ open, onClose }) {
               id="change-pw-title"
               className="text-[20px] font-semibold text-[#15333A]"
             >
-              Ganti Kata Sandi
+              Ganti Password
             </h2>
             <p className="text-[13px] text-[#566B70] mt-1">
               Minimal 8 karakter (maksimal 72 byte). Sesi lain akan otomatis
-              keluar.
+              logout.
             </p>
           </div>
           <button
@@ -139,7 +139,7 @@ export default function ChangePasswordModal({ open, onClose }) {
               htmlFor="cp-current"
               className="text-[12.5px] font-medium text-[#334B51]"
             >
-              Kata sandi saat ini
+              Password saat ini
             </label>
             <input
               id="cp-current"
@@ -148,7 +148,7 @@ export default function ChangePasswordModal({ open, onClose }) {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               disabled={submitting}
-              className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] text-[#15333A]"
+              className="loka-field h-[40px] px-3 text-[13.5px] text-[#15333A] placeholder:text-[#7A8C90]"
             />
           </div>
 
@@ -157,7 +157,7 @@ export default function ChangePasswordModal({ open, onClose }) {
               htmlFor="cp-new"
               className="text-[12.5px] font-medium text-[#334B51]"
             >
-              Kata sandi baru
+              Password baru
             </label>
             <input
               id="cp-new"
@@ -167,7 +167,7 @@ export default function ChangePasswordModal({ open, onClose }) {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               disabled={submitting}
-              className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] text-[#15333A]"
+              className="loka-field h-[40px] px-3 text-[13.5px] text-[#15333A] placeholder:text-[#7A8C90]"
             />
           </div>
 
@@ -176,17 +176,17 @@ export default function ChangePasswordModal({ open, onClose }) {
               htmlFor="cp-confirm"
               className="text-[12.5px] font-medium text-[#334B51]"
             >
-              Konfirmasi kata sandi baru
+              Konfirmasi password baru
             </label>
             <input
               id="cp-confirm"
               type={showPasswords ? 'text' : 'password'}
               autoComplete="new-password"
-              placeholder="Ulangi kata sandi baru"
+              placeholder="Ulangi password baru"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               disabled={submitting}
-              className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] text-[#15333A]"
+              className="loka-field h-[40px] px-3 text-[13.5px] text-[#15333A] placeholder:text-[#7A8C90]"
             />
           </div>
 
@@ -197,7 +197,7 @@ export default function ChangePasswordModal({ open, onClose }) {
               onChange={(e) => setShowPasswords(e.target.checked)}
               className="accent-[#15333A]"
             />
-            <span>Tampilkan kata sandi</span>
+            <span>Tampilkan password</span>
           </label>
 
           <div className="flex items-center justify-end gap-2.5 pt-2">
@@ -212,9 +212,9 @@ export default function ChangePasswordModal({ open, onClose }) {
             <button
               type="submit"
               disabled={submitting}
-              className="h-[38px] px-4 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-white text-[13px] font-semibold cursor-pointer disabled:opacity-50 transition-colors"
+              className="loka-glass-btn-green h-[38px] px-4 rounded-[9px] text-[13px] font-semibold cursor-pointer"
             >
-              {submitting ? 'Menyimpan...' : 'Simpan Kata Sandi'}
+              {submitting ? 'Menyimpan...' : 'Simpan Password'}
             </button>
           </div>
         </form>

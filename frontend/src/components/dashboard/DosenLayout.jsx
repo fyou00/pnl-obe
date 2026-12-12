@@ -8,7 +8,9 @@ export const DOSEN_NAV_GROUPS = [
     items: [
       { to: '/dosen', label: 'Dashboard', end: true, icon: 'dashboard' },
       { to: '/dosen/rancangan', label: 'Rancangan Penilaian', icon: 'rancangan' },
+      { to: '/dosen/rps', label: 'RPS', icon: 'rps' },
       { to: '/dosen/nilai', label: 'Input Nilai', icon: 'nilai' },
+      { to: '/dosen/mahasiswa', label: 'Capaian Mahasiswa', icon: 'roster' },
       { to: '/dosen/capaian', label: 'Rekap & Laporan', icon: 'laporan' },
       { to: '/dosen/profil-lulusan', label: 'Profil Lulusan', icon: 'profil-lulusan' },
     ],

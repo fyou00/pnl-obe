@@ -7,15 +7,23 @@ from sqlalchemy import func, select
 
 from app.core.security import create_access_token
 from app.models import (
+    CPMK,
+    CPMKCPL,
+    Angkatan,
     AuditLog,
+    InstrumenPenilaian,
     KelasMK,
     KelasPeriode,
     Kurikulum,
     KurikulumMK,
+    Mahasiswa,
+    MahasiswaPeriode,
     MataKuliah,
     NilaiMahasiswa,
     PeriodeAkademik,
     PesertaKelasMK,
+    RancanganPenilaian,
+    SubCPMK,
     User,
 )
 from app.services.seed import seed
@@ -26,6 +34,7 @@ SEED_MK_JSON = BACKEND / "seeds" / "kurikulum_ti_2024_mata_kuliah.json"
 SEED_CPL_JSON = BACKEND / "seeds" / "kurikulum_ti_2024_cpl.json"
 SEED_MK_CPL_JSON = BACKEND / "seeds" / "kurikulum_ti_2024_mk_cpl.json"
 SEED_DEMO_JSON = BACKEND / "seeds" / "demo_operasional_ti_2024.json"
+SEED_DEMO_2026_JSON = BACKEND / "seeds" / "demo_angkatan_2026_ti_2024.json"
 
 
 def _seed_all(db, seed_config) -> dict[str, str]:
@@ -380,3 +389,125 @@ def test_seed_demo_end_to_end_apis_all_roles(db, seed_config, client, settings):
     for item in c1_cpls:
         assert item["status"] == "Belum siap dinilai"
         assert item["capaian"] is None
+
+
+def test_seed_demo_angkatan_2026_randomized_scale_and_idempotency(db, seed_config):
+    result = seed(
+        db,
+        seed_config,
+        kurikulum_file=[SEED_MK_JSON, SEED_CPL_JSON, SEED_MK_CPL_JSON],
+        demo_file=SEED_DEMO_2026_JSON,
+    )
+    db.commit()
+    assert result["kurikulum_id"]
+
+    dosen_rows = list(db.scalars(select(User).where(User.role == "Dosen")))
+    assert len(dosen_rows) == 10
+
+    angkatan = db.scalar(select(Angkatan).where(Angkatan.tahun_masuk == 2026))
+    assert angkatan is not None
+
+    students = db.execute(
+        select(User, Mahasiswa)
+        .join(Mahasiswa, Mahasiswa.id == User.id)
+        .where(Mahasiswa.angkatan_id == angkatan.id)
+        .order_by(User.nim_nidn)
+    ).all()
+    assert len(students) == 150
+
+    classes = list(
+        db.scalars(
+            select(KelasPeriode)
+            .where(KelasPeriode.angkatan_id == angkatan.id)
+            .order_by(KelasPeriode.kode_kelas)
+        )
+    )
+    assert [c.kode_kelas for c in classes] == ["A", "B", "C", "D", "E"]
+    assert all(c.semester_studi == 1 for c in classes)
+
+    class_code_by_id = {c.id: c.kode_kelas for c in classes}
+    roster_rows = list(
+        db.scalars(
+            select(MahasiswaPeriode).where(MahasiswaPeriode.kelas_periode_id.in_(class_code_by_id))
+        )
+    )
+    assert len(roster_rows) == 150
+    assert all(r.status == "Aktif" for r in roster_rows)
+
+    counts_by_code: dict[str, int] = {}
+    code_by_student_id: dict[UUID, str] = {}
+    for row in roster_rows:
+        kode = class_code_by_id[row.kelas_periode_id]
+        counts_by_code[kode] = counts_by_code.get(kode, 0) + 1
+        code_by_student_id[row.mahasiswa_id] = kode
+    assert counts_by_code == {c: 30 for c in ["A", "B", "C", "D", "E"]}
+
+    first_30_classes = {code_by_student_id[user.id] for user, _ in students[:30]}
+    assert len(first_30_classes) > 1
+
+    kelas_mks = list(
+        db.scalars(select(KelasMK).where(KelasMK.kelas_periode_id.in_(class_code_by_id)))
+    )
+    assert len(kelas_mks) == 50
+
+    assigned_dosen_ids = set(
+        db.scalars(
+            select(RancanganPenilaian.dosen_id).where(
+                RancanganPenilaian.id.in_({km.rancangan_id for km in kelas_mks})
+            )
+        )
+    )
+    assert assigned_dosen_ids == {d.id for d in dosen_rows}
+
+    participant_count = db.scalar(
+        select(func.count())
+        .select_from(PesertaKelasMK)
+        .where(PesertaKelasMK.kelas_mk_id.in_({km.id for km in kelas_mks}))
+    )
+    assert participant_count == 1500
+
+    design_ids = {km.rancangan_id for km in kelas_mks}
+    assert len(design_ids) == 42
+    cpmk_rows = list(db.scalars(select(CPMK).where(CPMK.rancangan_id.in_(design_ids))))
+    assert len(cpmk_rows) == 84
+    sub_rows = list(
+        db.scalars(select(SubCPMK).where(SubCPMK.cpmk_id.in_({c.id for c in cpmk_rows})))
+    )
+    assert len(sub_rows) == 126
+    inst_rows = list(
+        db.scalars(
+            select(InstrumenPenilaian).where(
+                InstrumenPenilaian.sub_cpmk_id.in_({s.id for s in sub_rows})
+            )
+        )
+    )
+    assert len(inst_rows) == 168
+    assert (
+        db.scalar(
+            select(func.count())
+            .select_from(CPMKCPL)
+            .where(CPMKCPL.cpmk_id.in_({c.id for c in cpmk_rows}))
+        )
+        >= 84
+    )
+    weight_by_kind = {
+        kind: Decimal(w)
+        for kind, w in [("Tugas", "10.00"), ("Kuis", "15.00"), ("UTS", "35.00"), ("UAS", "40.00")]
+    }
+    for inst in inst_rows:
+        assert inst.bobot_persentase == weight_by_kind[inst.jenis_instrumen]
+
+    # Idempotent rerun leaves counts unchanged
+    seed(db, seed_config, demo_file=SEED_DEMO_2026_JSON)
+    db.commit()
+    assert db.scalar(select(func.count()).select_from(Mahasiswa)) == 150
+    assert db.scalar(select(func.count()).select_from(KelasMK)) == 50
+    assert db.scalar(select(func.count()).select_from(CPMK)) == 84
+    assert db.scalar(select(func.count()).select_from(SubCPMK)) == 126
+    assert db.scalar(select(func.count()).select_from(InstrumenPenilaian)) == 168
+
+    # Coexists cleanly with operational TI-2024 demo seed on overlapping 2026/2027 Ganjil period
+    seed(db, seed_config, demo_file=SEED_DEMO_JSON)
+    db.commit()
+    assert db.scalar(select(func.count()).select_from(User).where(User.role == "Dosen")) == 13
+    assert db.scalar(select(func.count()).select_from(Mahasiswa)) == 159

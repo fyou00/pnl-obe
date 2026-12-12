@@ -12,15 +12,17 @@ from app.api.v1.endpoints import (
     auth,
     classes,
     curriculum,
+    followup,
     grading,
     reporting,
+    rps,
     teaching,
     users,
 )
 from app.core.config import Settings
 from app.core.database import Database
 
-SCHEMA_REVISION = "20261203_0005"
+SCHEMA_REVISION = "20261212_0008"
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -78,6 +80,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(teaching.router, prefix="/api/v1")
     app.include_router(assessment.router, prefix="/api/v1")
     app.include_router(grading.router, prefix="/api/v1")
+    app.include_router(followup.router, prefix="/api/v1")
+    app.include_router(rps.router, prefix="/api/v1")
     app.include_router(reporting.router, prefix="/api/v1")
     app.include_router(users.router, prefix="/api/v1")
     return app

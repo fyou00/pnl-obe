@@ -117,6 +117,20 @@ def test_class_scope_and_readonly_student(client, db, dataset, settings):
         str(dataset["mahasiswa"].id)
     ]
     assert (
+        client.get(f"/api/v1/kelas-mk/{a}/peserta/detail", headers=headers("mahasiswa")).status_code
+        == 403
+    )
+    detail_resp = client.get(f"/api/v1/kelas-mk/{a}/peserta/detail", headers=headers("dosen"))
+    assert detail_resp.status_code == 200
+    assert detail_resp.json() == [
+        {
+            "mahasiswa_id": str(dataset["mahasiswa"].id),
+            "nim_nidn": dataset["mahasiswa"].nim_nidn,
+            "nama": dataset["mahasiswa"].nama,
+        }
+    ]
+    assert "password" not in detail_resp.text.lower()
+    assert (
         client.post(f"/api/v1/kelas-mk/{a}", headers=headers("mahasiswa"), json={}).status_code
         == 405
     )

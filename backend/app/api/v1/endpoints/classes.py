@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from app.api.dependencies import DB, CurrentUser, require_roles
 from app.models import KelasMK, KelasPeriode, PesertaKelasMK, User
-from app.schemas.academic import KelasMKResponse
+from app.schemas.academic import KelasMKPesertaItem, KelasMKResponse
 from app.services.access import accessible_classes, require_class_access
 
 router = APIRouter(prefix="/kelas-mk", tags=["kelas-mk"])
@@ -61,3 +61,19 @@ def class_participants(
             select(PesertaKelasMK.mahasiswa_id).where(PesertaKelasMK.kelas_mk_id == kelas_mk_id)
         )
     )
+
+
+@router.get("/{kelas_mk_id}/peserta/detail", response_model=list[KelasMKPesertaItem])
+def class_participants_detail(
+    db: DB, kelas_mk_id: UUID, user: Annotated[User, Depends(require_roles("Admin", "Dosen"))]
+):
+    require_class_access(db, user, kelas_mk_id)
+    rows = db.execute(
+        select(User.id, User.nim_nidn, User.nama)
+        .join(PesertaKelasMK, PesertaKelasMK.mahasiswa_id == User.id)
+        .where(PesertaKelasMK.kelas_mk_id == kelas_mk_id)
+        .order_by(User.nim_nidn, User.id)
+    ).all()
+    return [
+        KelasMKPesertaItem(mahasiswa_id=uid, nim_nidn=nim, nama=nama) for uid, nim, nama in rows
+    ]

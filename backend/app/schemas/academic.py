@@ -14,3 +14,9 @@ class KelasMKResponse(BaseModel):
     nama_mk: str
     dosen_id: UUID
     rancangan_id: UUID
+
+
+class KelasMKPesertaItem(BaseModel):
+    mahasiswa_id: UUID
+    nim_nidn: str
+    nama: str

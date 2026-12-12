@@ -1,6 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LockedPeriodBanner } from '../../components/states/SystemStates.jsx';
+import {
+  LoadingSkeleton,
+  LockedPeriodBanner,
+} from '../../components/states/SystemStates.jsx';
+import {
+  PencilIcon,
+  PlusIcon,
+  TrashIcon,
+} from '../../components/ui/ActionIcons.jsx';
+import NeuActionButton from '../../components/ui/NeuActionButton.jsx';
+import SearchInput from '../../components/ui/SearchInput.jsx';
+import SegmentedControl from '../../components/ui/SegmentedControl.jsx';
+import UnderlineTabs from '../../components/ui/UnderlineTabs.jsx';
 import { useAdminWorkspace } from '../../context/AdminWorkspaceContext.jsx';
 import {
   bulkUpsertRoster,
@@ -16,11 +28,31 @@ import {
   listKelasPeriode,
   listPengguna,
   listRoster,
+  updateAngkatan,
+  updateKelasPeriode,
   updateRoster,
 } from '../../lib/adminApi.js';
 
+const PAGE_TABS = [
+  { value: 'roster', label: 'Roster & Penempatan' },
+  { value: 'struktur', label: 'Angkatan & Kelas' },
+];
+
 const KODE_KELAS_OPTIONS = ['A', 'B', 'C', 'D', 'E'];
 const STATUS_MAHASISWA_OPTIONS = ['Aktif', 'Nonaktif'];
+const STATUS_SEGMENT_OPTIONS = [
+  { value: 'Aktif', label: 'Aktif' },
+  { value: 'Nonaktif', label: 'Nonaktif' },
+];
+const ROSTER_STATUS_FILTER_OPTIONS = [
+  { value: 'ALL', label: 'Semua' },
+  { value: 'Aktif', label: 'Aktif' },
+  { value: 'Nonaktif', label: 'Nonaktif' },
+];
+const RANDOM_MODE_OPTIONS = [
+  { value: 'random', label: 'Acak merata' },
+  { value: 'nim', label: 'Urut NIM' },
+];
 const BULK_CHUNK_SIZE = 200;
 
 function semesterOptionsForPeriod(period) {
@@ -108,6 +140,7 @@ export default function AdminAngkatanKelasPage() {
   const { curricula, selectedPeriodId, selectedPeriod } = useAdminWorkspace();
   const isPeriodLocked = selectedPeriod?.status === 'Ditutup';
 
+  const [pageTab, setPageTab] = useState('roster');
   const [cohorts, setCohorts] = useState([]);
   const [selectedCohortId, setSelectedCohortId] = useState('');
   const [classes, setClasses] = useState([]);
@@ -115,10 +148,12 @@ export default function AdminAngkatanKelasPage() {
   const [unlinkedUsers, setUnlinkedUsers] = useState([]);
   const [roster, setRoster] = useState([]);
 
-  const [loading, setLoading] = useState(true);
+  const [loadingBase, setLoadingBase] = useState(true);
+  const [loadingStudents, setLoadingStudents] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
   const [busyKey, setBusyKey] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(null); // { type: 'cohort'|'class'|'roster', id }
 
   const activeCurricula = useMemo(
     () => curricula.filter((c) => c.status === 'Aktif'),
@@ -129,15 +164,25 @@ export default function AdminAngkatanKelasPage() {
     [curricula],
   );
 
+  // Modal Angkatan (create / edit)
+  const [cohortModalMode, setCohortModalMode] = useState(''); // '' | 'create' | 'edit'
+  const [editingCohortId, setEditingCohortId] = useState('');
+  const [cohortModalError, setCohortModalError] = useState('');
   const [cohortForm, setCohortForm] = useState({
     tahun_masuk: new Date().getFullYear(),
     kurikulum_id: '',
   });
+
+  // Modal Kelas (create / edit)
+  const [classModalMode, setClassModalMode] = useState(''); // '' | 'create' | 'edit'
+  const [editingClassId, setEditingClassId] = useState('');
+  const [classModalError, setClassModalError] = useState('');
   const [classForm, setClassForm] = useState({
     angkatan_id: '',
     kode_kelas: 'A',
     semester_studi: 1,
   });
+
   const [linkUserId, setLinkUserId] = useState('');
 
   // Quick distribution & manual bulk toolkit state
@@ -157,17 +202,14 @@ export default function AdminAngkatanKelasPage() {
   const [rosterStatusFilter, setRosterStatusFilter] = useState('ALL');
   const [rosterSearch, setRosterSearch] = useState('');
 
-  useEffect(() => {
-    if (!cohortForm.kurikulum_id && activeCurricula[0]?.id) {
-      setCohortForm((prev) => ({
-        ...prev,
-        kurikulum_id: activeCurricula[0].id,
-      }));
-    }
-  }, [activeCurricula, cohortForm.kurikulum_id]);
+  const cohortModalOpen =
+    cohortModalMode === 'create' || cohortModalMode === 'edit';
+  const classModalOpen =
+    classModalMode === 'create' || classModalMode === 'edit';
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  // Fetch period-scoped & prodi-scoped data once per period (no double-fetch on cohort selection)
+  const loadBaseData = useCallback(async () => {
+    setLoadingBase(true);
     setError('');
     try {
       const [cohortsData, classesData, rosterData, activeStudentUsers] =
@@ -187,41 +229,70 @@ export default function AdminAngkatanKelasPage() {
       setCohorts(cohortsData);
       setClasses(classesData);
       setRoster(rosterData);
-      setUnlinkedUsers(
-        activeStudentUsers.filter((u) => !u.angkatan_id),
+      setUnlinkedUsers(activeStudentUsers.filter((u) => !u.angkatan_id));
+
+      setSelectedCohortId((prev) =>
+        prev && cohortsData.some((c) => c.id === prev)
+          ? prev
+          : cohortsData[0]?.id || '',
       );
-
-      const defaultCohort =
-        selectedCohortId && cohortsData.some((c) => c.id === selectedCohortId)
-          ? selectedCohortId
-          : cohortsData[0]?.id || '';
-      setSelectedCohortId(defaultCohort);
-      setClassForm((prev) => ({
-        ...prev,
-        angkatan_id:
-          prev.angkatan_id && cohortsData.some((c) => c.id === prev.angkatan_id)
-            ? prev.angkatan_id
-            : defaultCohort,
-      }));
-
-      if (defaultCohort) {
-        const studentData = await fetchAllPages((args) =>
-          listAngkatanMahasiswa(defaultCohort, args),
-        );
-        setStudents(studentData);
-      } else {
-        setStudents([]);
-      }
     } catch (err) {
       setError(err.message || 'Gagal memuat data angkatan dan kelas.');
     } finally {
-      setLoading(false);
+      setLoadingBase(false);
     }
-  }, [selectedCohortId, selectedPeriodId]);
+  }, [selectedPeriodId]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    loadBaseData();
+  }, [loadBaseData]);
+
+  // Fetch cohort students separately so switching cohort never refetches all 4 base endpoints
+  const loadCohortStudents = useCallback(async (cohortId) => {
+    if (!cohortId) {
+      setStudents([]);
+      setLoadingStudents(false);
+      return;
+    }
+    setLoadingStudents(true);
+    try {
+      const studentData = await fetchAllPages((args) =>
+        listAngkatanMahasiswa(cohortId, args),
+      );
+      setStudents(studentData);
+    } catch (err) {
+      setError(err.message || 'Gagal memuat daftar mahasiswa angkatan.');
+    } finally {
+      setLoadingStudents(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadCohortStudents(selectedCohortId);
+  }, [loadCohortStudents, selectedCohortId]);
+
+  useEffect(() => {
+    setConfirmDelete(null);
+  }, [pageTab, selectedCohortId, selectedPeriodId]);
+
+  useEffect(() => {
+    if (!cohortModalOpen && !classModalOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      if (cohortModalOpen && busyKey !== 'cohort-submit') {
+        setCohortModalMode('');
+        setEditingCohortId('');
+        setCohortModalError('');
+      }
+      if (classModalOpen && busyKey !== 'class-submit') {
+        setClassModalMode('');
+        setEditingClassId('');
+        setClassModalError('');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [busyKey, classModalOpen, cohortModalOpen]);
 
   const cohortById = useMemo(
     () => Object.fromEntries(cohorts.map((c) => [c.id, c])),
@@ -275,6 +346,16 @@ export default function AdminAngkatanKelasPage() {
     return counts;
   }, [classes, roster]);
 
+  const periodRosterSummary = useMemo(() => {
+    let aktif = 0;
+    let nonaktif = 0;
+    for (const entry of roster) {
+      if (entry.status === 'Aktif') aktif += 1;
+      else nonaktif += 1;
+    }
+    return { total: roster.length, aktif, nonaktif };
+  }, [roster]);
+
   const activeCohortStudents = useMemo(
     () => students.filter((s) => s.aktif),
     [students],
@@ -290,31 +371,108 @@ export default function AdminAngkatanKelasPage() {
     [unplacedStudents],
   );
 
-  // Keep class creation form aligned with period parity and existing cohort semester
+  const assignTabOptions = useMemo(
+    () => [
+      { value: 'random', label: 'Bagi Acak ke Kelas' },
+      {
+        value: 'manual',
+        label: `Pilih Manual (${unplacedStudents.length})`,
+      },
+    ],
+    [unplacedStudents.length],
+  );
+
+  const randomScopeOptions = useMemo(
+    () => [
+      {
+        value: 'unplaced',
+        label: `Belum ditempatkan (${unplacedActiveStudents.length})`,
+      },
+      {
+        value: 'all_active',
+        label: `Acak ulang aktif (${activeCohortStudents.length})`,
+      },
+    ],
+    [activeCohortStudents.length, unplacedActiveStudents.length],
+  );
+
+  const rosterClassFilterOptions = useMemo(
+    () => [
+      { value: 'ALL', label: `Semua (${cohortRoster.length})` },
+      ...cohortClasses.map((klass) => ({
+        value: klass.id,
+        label: `${klass.label} (${rosterCountsByClass[klass.id]?.total || 0})`,
+      })),
+    ],
+    [cohortClasses, cohortRoster.length, rosterCountsByClass],
+  );
+
+  // Class modal validation helpers
   const allowedSemesters = useMemo(
     () => semesterOptionsForPeriod(selectedPeriod),
     [selectedPeriod],
   );
 
-  useEffect(() => {
-    const targetCohortId = classForm.angkatan_id || selectedCohortId;
-    if (!targetCohortId) return;
-    const existingForCohort = classes.filter(
-      (k) => k.angkatan_id === targetCohortId,
+  const classModalTargetCohortId = classForm.angkatan_id || selectedCohortId;
+  const classModalTargetCohort = cohortById[classModalTargetCohortId] || null;
+
+  const usedClassCodesForModal = useMemo(() => {
+    const set = new Set();
+    for (const k of classes) {
+      if (k.angkatan_id !== classModalTargetCohortId) continue;
+      if (classModalMode === 'edit' && k.id === editingClassId) continue;
+      set.add(k.kode_kelas);
+    }
+    return set;
+  }, [classModalMode, classModalTargetCohortId, classes, editingClassId]);
+
+  const kodeKelasSegmentOptions = useMemo(
+    () =>
+      KODE_KELAS_OPTIONS.map((k) => {
+        const used = usedClassCodesForModal.has(k);
+        return {
+          value: k,
+          label: k,
+          disabled: used,
+          title: used ? `Kelas ${k} sudah ada pada angkatan ini` : undefined,
+        };
+      }),
+    [usedClassCodesForModal],
+  );
+
+  const allClassCodesUsed =
+    classModalMode === 'create' &&
+    usedClassCodesForModal.size >= KODE_KELAS_OPTIONS.length;
+
+  const periodBeforeCohort = Boolean(
+    selectedPeriod &&
+      classModalTargetCohort &&
+      selectedPeriod.tahun_mulai < classModalTargetCohort.tahun_masuk,
+  );
+
+  const fixedCohortSemester = useMemo(() => {
+    const otherClasses = classes.filter(
+      (k) =>
+        k.angkatan_id === classModalTargetCohortId &&
+        (classModalMode !== 'edit' || k.id !== editingClassId),
     );
-    const usedCodes = new Set(existingForCohort.map((k) => k.kode_kelas));
-    const nextCode =
-      KODE_KELAS_OPTIONS.find((c) => !usedCodes.has(c)) || 'A';
-    const fixedSemester = existingForCohort[0]?.semester_studi;
+    return otherClasses[0]?.semester_studi ?? null;
+  }, [classModalMode, classModalTargetCohortId, classes, editingClassId]);
+
+  // Keep class modal form synced when cohort changes inside the modal
+  useEffect(() => {
+    if (!classModalOpen || !classModalTargetCohortId) return;
+    const nextAvailableCode =
+      KODE_KELAS_OPTIONS.find((c) => !usedClassCodesForModal.has(c)) || 'A';
 
     setClassForm((prev) => {
-      const validSemester = fixedSemester
-        ? fixedSemester
+      const validSemester = fixedCohortSemester
+        ? fixedCohortSemester
         : allowedSemesters.includes(Number(prev.semester_studi))
           ? Number(prev.semester_studi)
           : allowedSemesters[0];
-      const validCode = usedCodes.has(prev.kode_kelas)
-        ? nextCode
+      const validCode = usedClassCodesForModal.has(prev.kode_kelas)
+        ? nextAvailableCode
         : prev.kode_kelas;
       if (
         prev.kode_kelas === validCode &&
@@ -328,7 +486,13 @@ export default function AdminAngkatanKelasPage() {
         semester_studi: validSemester,
       };
     });
-  }, [allowedSemesters, classForm.angkatan_id, classes, selectedCohortId]);
+  }, [
+    allowedSemesters,
+    classModalOpen,
+    classModalTargetCohortId,
+    fixedCohortSemester,
+    usedClassCodesForModal,
+  ]);
 
   // Keep toolkit selections synced to current cohort classes
   useEffect(() => {
@@ -343,36 +507,114 @@ export default function AdminAngkatanKelasPage() {
     setRosterClassFilter('ALL');
   }, [cohortClasses, selectedCohortId, selectedPeriodId]);
 
-  const handleCohortChange = async (cohortId) => {
+  const handleCohortChange = (cohortId) => {
     setSelectedCohortId(cohortId);
     setRandomPreview(null);
     setManualSelectedIds([]);
     setRosterClassFilter('ALL');
-    if (!cohortId) {
-      setStudents([]);
-      return;
-    }
-    try {
-      const data = await fetchAllPages((args) =>
-        listAngkatanMahasiswa(cohortId, args),
-      );
-      setStudents(data);
-    } catch (err) {
-      setError(err.message || 'Gagal memuat mahasiswa angkatan.');
-    }
   };
 
-  const handleCreateCohort = async (e) => {
-    e.preventDefault();
+  const openCohortCreateModal = () => {
     setError('');
     setFeedback('');
-    setBusyKey('create-cohort');
+    setConfirmDelete(null);
+    setCohortModalError('');
+    setEditingCohortId('');
+    setCohortForm({
+      tahun_masuk: new Date().getFullYear(),
+      kurikulum_id: activeCurricula[0]?.id || '',
+    });
+    setCohortModalMode('create');
+  };
+
+  const openCohortEditModal = (cohort) => {
+    setError('');
+    setFeedback('');
+    setConfirmDelete(null);
+    setCohortModalError('');
+    setEditingCohortId(cohort.id);
+    setCohortForm({
+      tahun_masuk: cohort.tahun_masuk,
+      kurikulum_id: cohort.kurikulum_id,
+    });
+    setCohortModalMode('edit');
+  };
+
+  const closeCohortModal = () => {
+    if (busyKey === 'cohort-submit') return;
+    setCohortModalMode('');
+    setEditingCohortId('');
+    setCohortModalError('');
+  };
+
+  const openClassCreateModal = () => {
+    setError('');
+    setFeedback('');
+    setConfirmDelete(null);
+    setClassModalError('');
+    setEditingClassId('');
+    const targetId = selectedCohortId || cohorts[0]?.id || '';
+    const existing = classes.filter((k) => k.angkatan_id === targetId);
+    const used = new Set(existing.map((k) => k.kode_kelas));
+    const nextCode = KODE_KELAS_OPTIONS.find((c) => !used.has(c)) || 'A';
+    const nextSem = existing[0]?.semester_studi ?? allowedSemesters[0];
+    setClassForm({
+      angkatan_id: targetId,
+      kode_kelas: nextCode,
+      semester_studi: nextSem,
+    });
+    setClassModalMode('create');
+  };
+
+  const openClassEditModal = (klass) => {
+    setError('');
+    setFeedback('');
+    setConfirmDelete(null);
+    setClassModalError('');
+    setEditingClassId(klass.id);
+    setClassForm({
+      angkatan_id: klass.angkatan_id,
+      kode_kelas: klass.kode_kelas,
+      semester_studi: klass.semester_studi,
+    });
+    setClassModalMode('edit');
+  };
+
+  const closeClassModal = () => {
+    if (busyKey === 'class-submit') return;
+    setClassModalMode('');
+    setEditingClassId('');
+    setClassModalError('');
+  };
+
+  const handleCohortSubmit = async (e) => {
+    e.preventDefault();
+    setCohortModalError('');
+    setError('');
+    setFeedback('');
+    setBusyKey('cohort-submit');
     try {
-      const created = await createAngkatan(cohortForm);
-      setFeedback(`Angkatan ${created.tahun_masuk} berhasil ditambahkan.`);
-      await loadData();
+      if (cohortModalMode === 'create') {
+        const created = await createAngkatan(cohortForm);
+        setCohortModalMode('');
+        setEditingCohortId('');
+        setFeedback(`Angkatan ${created.tahun_masuk} berhasil ditambahkan.`);
+        await loadBaseData();
+        setSelectedCohortId(created.id);
+      } else {
+        const updated = await updateAngkatan(editingCohortId, cohortForm);
+        setCohortModalMode('');
+        setEditingCohortId('');
+        setFeedback(`Angkatan ${updated.tahun_masuk} berhasil diperbarui.`);
+        await loadBaseData();
+      }
     } catch (err) {
-      setError(err.message || 'Gagal menambah angkatan.');
+      setCohortModalError(
+        err.message ||
+          (cohortModalMode === 'create'
+            ? 'Gagal menambah angkatan.'
+            : 'Gagal memperbarui angkatan.'),
+      );
     } finally {
       setBusyKey('');
     }
@@ -384,8 +626,9 @@ export default function AdminAngkatanKelasPage() {
     setBusyKey(cohort.id);
     try {
       await deleteAngkatan(cohort.id);
+      setConfirmDelete(null);
       setFeedback(`Angkatan ${cohort.tahun_masuk} dihapus.`);
-      await loadData();
+      await loadBaseData();
     } catch (err) {
       setError(err.message || 'Gagal menghapus angkatan.');
     } finally {
@@ -393,18 +636,40 @@ export default function AdminAngkatanKelasPage() {
     }
   };
 
-  const handleCreateClass = async (e) => {
+  const handleClassSubmit = async (e) => {
     e.preventDefault();
     if (!selectedPeriodId) return;
+    setClassModalError('');
     setError('');
     setFeedback('');
-    setBusyKey('create-class');
+    setBusyKey('class-submit');
     try {
-      const created = await createKelasPeriode(selectedPeriodId, classForm);
-      setFeedback(`Kelas ${created.label} berhasil dibuat.`);
-      await loadData();
+      if (classModalMode === 'create') {
+        const created = await createKelasPeriode(selectedPeriodId, classForm);
+        setClassModalMode('');
+        setEditingClassId('');
+        setFeedback(`Kelas ${created.label} berhasil dibuat.`);
+      } else {
+        const updated = await updateKelasPeriode(
+          selectedPeriodId,
+          editingClassId,
+          {
+            kode_kelas: classForm.kode_kelas,
+            semester_studi: Number(classForm.semester_studi),
+          },
+        );
+        setClassModalMode('');
+        setEditingClassId('');
+        setFeedback(`Kelas ${updated.label} berhasil diperbarui.`);
+      }
+      await loadBaseData();
     } catch (err) {
-      setError(err.message || 'Gagal menambah kelas.');
+      setClassModalError(
+        err.message ||
+          (classModalMode === 'create'
+            ? 'Gagal menambah kelas.'
+            : 'Gagal memperbarui kelas.'),
+      );
     } finally {
       setBusyKey('');
     }
@@ -416,8 +681,9 @@ export default function AdminAngkatanKelasPage() {
     setBusyKey(klass.id);
     try {
       await deleteKelasPeriode(selectedPeriodId, klass.id);
+      setConfirmDelete(null);
       setFeedback(`Kelas ${klass.label} dihapus.`);
-      await loadData();
+      await loadBaseData();
     } catch (err) {
       setError(err.message || 'Gagal menghapus kelas.');
     } finally {
@@ -437,7 +703,10 @@ export default function AdminAngkatanKelasPage() {
       setFeedback(
         `Mahasiswa ${linked.nama} (${linked.nim_nidn}) ditautkan ke angkatan.`,
       );
-      await loadData();
+      await Promise.all([
+        loadBaseData(),
+        loadCohortStudents(selectedCohortId),
+      ]);
     } catch (err) {
       setError(err.message || 'Gagal menautkan mahasiswa.');
     } finally {
@@ -458,7 +727,7 @@ export default function AdminAngkatanKelasPage() {
       setRandomPreview(null);
       setManualSelectedIds([]);
       setFeedback(successMessage);
-      await loadData();
+      await loadBaseData();
     } catch (err) {
       setError(err.message || 'Gagal menyimpan penempatan massal.');
     } finally {
@@ -489,9 +758,15 @@ export default function AdminAngkatanKelasPage() {
       return;
     }
 
+    // Account for Nonaktif roster entries even during all_active redistribution
     const existingCountsByClass =
       randomScope === 'all_active'
-        ? {}
+        ? Object.fromEntries(
+            targetClasses.map((k) => [
+              k.id,
+              rosterCountsByClass[k.id]?.Nonaktif || 0,
+            ]),
+          )
         : Object.fromEntries(
             targetClasses.map((k) => [
               k.id,
@@ -519,6 +794,11 @@ export default function AdminAngkatanKelasPage() {
       `${randomPreview.assignments.length} mahasiswa berhasil dibagi ke ${summary}.`,
     );
   };
+
+  const uncheckedClassesDuringRedistribute = useMemo(() => {
+    if (randomScope !== 'all_active') return [];
+    return cohortClasses.filter((k) => !randomClassIds.includes(k.id));
+  }, [cohortClasses, randomClassIds, randomScope]);
 
   const filteredManualStudents = useMemo(() => {
     const q = manualQuery.trim().toLowerCase();
@@ -584,7 +864,7 @@ export default function AdminAngkatanKelasPage() {
       });
       const target = classById[nextClassId];
       setFeedback(`Mahasiswa dipindahkan ke ${target?.label || 'kelas baru'}.`);
-      await loadData();
+      await loadBaseData();
     } catch (err) {
       setError(err.message || 'Gagal memindahkan kelas mahasiswa.');
     } finally {
@@ -601,7 +881,7 @@ export default function AdminAngkatanKelasPage() {
         status: nextStatus,
       });
       setFeedback(`Status mahasiswa pada periode diubah menjadi ${nextStatus}.`);
-      await loadData();
+      await loadBaseData();
     } catch (err) {
       setError(err.message || 'Gagal memperbarui status roster.');
     } finally {
@@ -615,8 +895,9 @@ export default function AdminAngkatanKelasPage() {
     setBusyKey(entry.id);
     try {
       await deleteRoster(selectedPeriodId, entry.mahasiswa_id);
+      setConfirmDelete(null);
       setFeedback('Mahasiswa dikeluarkan dari roster periode.');
-      await loadData();
+      await loadBaseData();
     } catch (err) {
       setError(err.message || 'Gagal mengeluarkan mahasiswa dari roster.');
     } finally {
@@ -642,7 +923,7 @@ export default function AdminAngkatanKelasPage() {
         }
         if (!q) return true;
         const stu = studentById[entry.mahasiswa_id];
-        if (!stu) return entry.mahasiswa_id.toLowerCase().includes(q);
+        if (!stu) return false;
         return (
           stu.nama.toLowerCase().includes(q) ||
           stu.nim_nidn.toLowerCase().includes(q)
@@ -677,25 +958,101 @@ export default function AdminAngkatanKelasPage() {
   );
 
   const selectedCohort = cohortById[selectedCohortId] || null;
-  const fixedCohortSemester = useMemo(() => {
-    const targetCohortId = classForm.angkatan_id || selectedCohortId;
-    return classes.find((k) => k.angkatan_id === targetCohortId)?.semester_studi ?? null;
-  }, [classForm.angkatan_id, classes, selectedCohortId]);
+  const cohortModalCurricula = useMemo(() => {
+    if (cohortModalMode !== 'edit') return activeCurricula;
+    const current = curriculumById[cohortForm.kurikulum_id];
+    if (!current || activeCurricula.some((c) => c.id === current.id)) {
+      return activeCurricula;
+    }
+    return [current, ...activeCurricula];
+  }, [activeCurricula, cohortForm.kurikulum_id, cohortModalMode, curriculumById]);
 
   return (
-    <div className="max-w-[1136px] flex flex-col gap-6">
-      <div>
-        <h1 className="text-[28px] font-semibold leading-[34px] text-[#15333A]">
-          Angkatan &amp; Roster
-        </h1>
-        <p className="text-[14px] text-[#566B70] mt-2">
-          Kelola angkatan beserta versi kurikulumnya, kelas reguler A–E
-          (semester 1–8), serta penempatan acak maupun manual mahasiswa dengan
-          status Aktif atau Nonaktif.
-        </p>
+    <div className="w-full flex flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] font-semibold leading-[34px] text-[#15333A]">
+            Angkatan &amp; Roster
+          </h1>
+          <p className="text-[14px] text-[#566B70] mt-2">
+            Kelola angkatan beserta versi kurikulumnya, kelas reguler A–E
+            (semester 1–8), serta penempatan acak maupun manual mahasiswa dengan
+            status Aktif atau Nonaktif.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <button
+            type="button"
+            disabled={
+              !selectedPeriod || isPeriodLocked || cohorts.length === 0
+            }
+            onClick={openClassCreateModal}
+            className="h-[40px] px-4 rounded-[10px] border border-[#E4DFD4] bg-white hover:border-[#15333A] hover:bg-[#FAF8F3] text-[13px] font-semibold text-[#15333A] inline-flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <PlusIcon />
+            <span>Tambah Kelas</span>
+          </button>
+
+          <NeuActionButton
+            onClick={openCohortCreateModal}
+            disabled={activeCurricula.length === 0}
+          >
+            Tambah Angkatan
+          </NeuActionButton>
+        </div>
       </div>
 
       <LockedPeriodBanner period={selectedPeriod} />
+
+      {/* 3 Kartu Ringkas KPI Glassmorphism — seluruhnya konsisten cakupan prodi/periode */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
+            Total Angkatan
+          </span>
+          <div className="relative text-[28px] font-bold leading-[32px] tabular-nums text-[#15333A]">
+            {loadingBase ? '…' : cohorts.length}
+          </div>
+          <span className="relative text-[12px] text-[#566B70]">
+            Angkatan terdaftar pada prodi
+          </span>
+        </div>
+
+        <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
+            Kelas Periode Ini
+          </span>
+          <div className="relative text-[28px] font-bold leading-[32px] tabular-nums text-[#15333A]">
+            {loadingBase ? '…' : sortedAllClasses.length}
+          </div>
+          <span className="relative text-[12px] text-[#566B70] truncate">
+            {selectedPeriod
+              ? `${selectedPeriod.tahun_akademik} ${selectedPeriod.semester}`
+              : 'Pilih periode di topbar'}
+          </span>
+        </div>
+
+        <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
+            Roster Periode Ini
+          </span>
+          <div className="relative text-[28px] font-bold leading-[32px] tabular-nums text-[#15333A]">
+            {loadingBase ? '…' : periodRosterSummary.total}
+          </div>
+          <span className="relative text-[12px] text-[#566B70] tabular-nums">
+            {periodRosterSummary.aktif} Aktif · {periodRosterSummary.nonaktif}{' '}
+            Nonaktif
+          </span>
+        </div>
+      </div>
+
+      <UnderlineTabs
+        ariaLabel="Bagian Angkatan & Roster"
+        value={pageTab}
+        onChange={setPageTab}
+        options={PAGE_TABS}
+      />
 
       {error && (
         <div
@@ -712,141 +1069,1107 @@ export default function AdminAngkatanKelasPage() {
         </div>
       )}
 
-      {/* Bagian 1: Angkatan & Versi Kurikulum */}
-      <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6 flex flex-col gap-4">
-        <h2 className="text-[17px] font-semibold text-[#15333A]">
-          Angkatan &amp; Versi Kurikulum
-        </h2>
+      {loadingBase ? (
+        <LoadingSkeleton variant="table" />
+      ) : pageTab === 'struktur' ? (
+        /* Tab 2: Angkatan & Kelas (2 kolom responsif) */
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+          {/* Kartu Angkatan & Versi Kurikulum */}
+          <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6 flex flex-col gap-4">
+            <div>
+              <h2 className="text-[17px] font-semibold text-[#15333A]">
+                Angkatan &amp; Versi Kurikulum
+              </h2>
+              <p className="text-[12px] text-[#566B70] mt-0.5">
+                Setiap angkatan tertaut ke versi kurikulum Aktif; kurikulum
+                dibekukan setelah paket MK diterapkan.
+              </p>
+            </div>
 
-        <form
-          onSubmit={handleCreateCohort}
-          className="grid grid-cols-1 md:grid-cols-[180px_1fr_auto] gap-3 items-end"
-        >
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="cohort-year"
-              className="text-[12px] font-medium text-[#334B51]"
-            >
-              Tahun masuk
-            </label>
-            <input
-              id="cohort-year"
-              type="number"
-              required
-              min={1900}
-              max={9998}
-              value={cohortForm.tahun_masuk}
-              onChange={(e) =>
-                setCohortForm((prev) => ({
-                  ...prev,
-                  tahun_masuk: e.target.value,
-                }))
-              }
-              className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="cohort-kurikulum"
-              className="text-[12px] font-medium text-[#334B51]"
-            >
-              Kurikulum Aktif
-            </label>
-            <select
-              id="cohort-kurikulum"
-              required
-              value={cohortForm.kurikulum_id}
-              onChange={(e) =>
-                setCohortForm((prev) => ({
-                  ...prev,
-                  kurikulum_id: e.target.value,
-                }))
-              }
-              className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
-            >
-              {activeCurricula.length === 0 ? (
-                <option value="">Belum ada kurikulum Aktif</option>
+            <div className="divide-y divide-[#EFECE4]">
+              {cohorts.length === 0 ? (
+                <p className="py-4 text-[13px] text-[#566B70]">
+                  Belum ada angkatan. Klik <strong>Tambah Angkatan</strong> di
+                  kanan atas untuk memulai.
+                </p>
               ) : (
-                activeCurricula.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nama} ({c.kode_kurikulum})
-                  </option>
-                ))
+                cohorts.map((cohort) => {
+                  const isConfirming =
+                    confirmDelete?.type === 'cohort' &&
+                    confirmDelete.id === cohort.id;
+                  const classCount = classes.filter(
+                    (k) => k.angkatan_id === cohort.id,
+                  ).length;
+                  return (
+                    <div key={cohort.id} className="py-3 flex flex-col gap-2.5">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex flex-col gap-0.5 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[14px] font-semibold text-[#15333A]">
+                              Angkatan {cohort.tahun_masuk}
+                            </span>
+                            {selectedPeriod && (
+                              <span className="px-2 py-0.5 rounded-full bg-[#FAF8F3] border border-[#E4DFD4] text-[11px] font-medium text-[#566B70]">
+                                {classCount} kelas
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[12.5px] text-[#566B70] truncate">
+                            {curriculumById[cohort.kurikulum_id]?.nama || '—'}
+                          </span>
+                        </div>
+
+                        <div className="inline-flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            title={`Edit Angkatan ${cohort.tahun_masuk}`}
+                            aria-label={`Edit Angkatan ${cohort.tahun_masuk}`}
+                            disabled={busyKey === cohort.id}
+                            onClick={() => openCohortEditModal(cohort)}
+                            className="w-[32px] h-[32px] rounded-[7px] border border-[#E4DFD4] bg-white hover:border-[#15333A] hover:bg-[#FAF8F3] text-[#566B70] hover:text-[#15333A] inline-flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50"
+                          >
+                            <PencilIcon />
+                          </button>
+                          <button
+                            type="button"
+                            title={`Hapus Angkatan ${cohort.tahun_masuk}`}
+                            aria-label={`Hapus Angkatan ${cohort.tahun_masuk}`}
+                            disabled={busyKey === cohort.id}
+                            onClick={() =>
+                              setConfirmDelete(
+                                isConfirming
+                                  ? null
+                                  : { type: 'cohort', id: cohort.id },
+                              )
+                            }
+                            className={[
+                              'w-[32px] h-[32px] rounded-[7px] border inline-flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50',
+                              isConfirming
+                                ? 'border-[#FECDCA] bg-[#FEF3F2] text-[#B42318]'
+                                : 'border-transparent hover:border-[#FECDCA] hover:bg-[#FEF3F2] text-[#7A8C90] hover:text-[#B42318]',
+                            ].join(' ')}
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+                      </div>
+
+                      {isConfirming && (
+                        <div className="rounded-[9px] bg-[#FEF3F2] border border-[#FECDCA] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[12px] text-[#912018]">
+                            Hapus <strong>Angkatan {cohort.tahun_masuk}</strong>?
+                            Angkatan dengan mahasiswa/kelas aktif ditolak sistem.
+                          </span>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              disabled={busyKey === cohort.id}
+                              onClick={() => setConfirmDelete(null)}
+                              className="h-[28px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-white text-[12px] font-medium text-[#334B51] cursor-pointer"
+                            >
+                              Batal
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyKey === cohort.id}
+                              onClick={() => handleDeleteCohort(cohort)}
+                              className="h-[28px] px-2.5 rounded-[7px] bg-[#B42318] hover:bg-[#912018] text-white text-[12px] font-semibold cursor-pointer disabled:opacity-60"
+                            >
+                              {busyKey === cohort.id
+                                ? 'Menghapus...'
+                                : 'Ya, Hapus'}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
               )}
-            </select>
+            </div>
+          </section>
+
+          {/* Kartu Kelas pada Periode Terpilih */}
+          <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6 flex flex-col gap-4">
+            <div>
+              <h2 className="text-[17px] font-semibold text-[#15333A]">
+                Kelas pada Periode Terpilih
+              </h2>
+              <p className="text-[12px] text-[#566B70] mt-0.5">
+                {selectedPeriod
+                  ? `${selectedPeriod.tahun_akademik} ${selectedPeriod.semester} (${selectedPeriod.status})`
+                  : 'Pilih periode akademik di topbar terlebih dahulu.'}
+              </p>
+            </div>
+
+            {selectedPeriod && (
+              <div className="divide-y divide-[#EFECE4]">
+                {sortedAllClasses.length === 0 ? (
+                  <p className="py-4 text-[13px] text-[#566B70]">
+                    Belum ada kelas pada periode ini. Klik{' '}
+                    <strong>Tambah Kelas</strong> di kanan atas.
+                  </p>
+                ) : (
+                  sortedAllClasses.map((klass) => {
+                    const counts = rosterCountsByClass[klass.id] || {
+                      Aktif: 0,
+                      Nonaktif: 0,
+                      total: 0,
+                    };
+                    const isConfirming =
+                      confirmDelete?.type === 'class' &&
+                      confirmDelete.id === klass.id;
+                    return (
+                      <div key={klass.id} className="py-3 flex flex-col gap-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="text-[14px] font-semibold text-[#15333A]">
+                              {klass.label}
+                            </span>
+                            <span className="text-[12.5px] text-[#566B70]">
+                              Angkatan{' '}
+                              {cohortById[klass.angkatan_id]?.tahun_masuk ?? '—'}{' '}
+                              · Smt {klass.semester_studi}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-[#E6F2EE] text-[11px] font-semibold text-[#1A5C4D]">
+                              {counts.Aktif} Aktif
+                            </span>
+                            {counts.Nonaktif > 0 && (
+                              <span className="px-2 py-0.5 rounded-full bg-[#F3EFE6] text-[11px] font-medium text-[#566B70]">
+                                {counts.Nonaktif} Nonaktif
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="inline-flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              title={`Edit kelas ${klass.label}`}
+                              aria-label={`Edit kelas ${klass.label}`}
+                              disabled={isPeriodLocked || busyKey === klass.id}
+                              onClick={() => openClassEditModal(klass)}
+                              className="w-[32px] h-[32px] rounded-[7px] border border-[#E4DFD4] bg-white hover:border-[#15333A] hover:bg-[#FAF8F3] text-[#566B70] hover:text-[#15333A] inline-flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50"
+                            >
+                              <PencilIcon />
+                            </button>
+                            <button
+                              type="button"
+                              title={`Hapus kelas ${klass.label}`}
+                              aria-label={`Hapus kelas ${klass.label}`}
+                              disabled={isPeriodLocked || busyKey === klass.id}
+                              onClick={() =>
+                                setConfirmDelete(
+                                  isConfirming
+                                    ? null
+                                    : { type: 'class', id: klass.id },
+                                )
+                              }
+                              className={[
+                                'w-[32px] h-[32px] rounded-[7px] border inline-flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50',
+                                isConfirming
+                                  ? 'border-[#FECDCA] bg-[#FEF3F2] text-[#B42318]'
+                                  : 'border-transparent hover:border-[#FECDCA] hover:bg-[#FEF3F2] text-[#7A8C90] hover:text-[#B42318]',
+                              ].join(' ')}
+                            >
+                              <TrashIcon />
+                            </button>
+                          </div>
+                        </div>
+
+                        {isConfirming && (
+                          <div className="rounded-[9px] bg-[#FEF3F2] border border-[#FECDCA] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[12px] text-[#912018]">
+                              Hapus kelas <strong>{klass.label}</strong> dari
+                              periode ini?
+                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                disabled={busyKey === klass.id}
+                                onClick={() => setConfirmDelete(null)}
+                                className="h-[28px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-white text-[12px] font-medium text-[#334B51] cursor-pointer"
+                              >
+                                Batal
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyKey === klass.id}
+                                onClick={() => handleDeleteClass(klass)}
+                                className="h-[28px] px-2.5 rounded-[7px] bg-[#B42318] hover:bg-[#912018] text-white text-[12px] font-semibold cursor-pointer disabled:opacity-60"
+                              >
+                                {busyKey === klass.id
+                                  ? 'Menghapus...'
+                                  : 'Ya, Hapus'}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+      ) : (
+        /* Tab 1 (Default): Roster & Penempatan */
+        <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6 flex flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-[17px] font-semibold text-[#15333A]">
+                Mahasiswa &amp; Pembagian Kelas
+              </h2>
+              <p className="text-[12px] text-[#566B70] mt-1">
+                Status mahasiswa pada kelas hanya bernilai{' '}
+                <strong>Aktif</strong> atau <strong>Nonaktif</strong>. Gunakan
+                pembagian acak atau pilih manual untuk menata kelas secara cepat.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center gap-2 text-[12px]">
+                <span className="px-2.5 py-1 rounded-full bg-[#FAF8F3] border border-[#E4DFD4] text-[#334B51] tabular-nums">
+                  {loadingStudents ? '…' : `${students.length} mahasiswa`}
+                </span>
+                {selectedPeriod && unplacedActiveStudents.length > 0 && (
+                  <span className="px-2.5 py-1 rounded-full bg-[#F7EAE1] border border-[#E8B899] text-[#9A4213] tabular-nums">
+                    {unplacedActiveStudents.length} belum ditempatkan
+                  </span>
+                )}
+              </div>
+
+              <select
+                aria-label="Pilih angkatan mahasiswa"
+                value={selectedCohortId}
+                onChange={(e) => handleCohortChange(e.target.value)}
+                disabled={cohorts.length === 0}
+                className="loka-field h-[36px] px-3 text-[12.5px] font-medium text-[#15333A]"
+              >
+                {cohorts.length === 0 ? (
+                  <option value="">Belum ada angkatan</option>
+                ) : (
+                  cohorts.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      Angkatan {c.tahun_masuk}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={busyKey === 'create-cohort' || activeCurricula.length === 0}
-            className="h-[38px] px-4 rounded-[7px] bg-[#15333A] hover:bg-[#193A40] text-white transition-colors text-[12px] font-medium cursor-pointer disabled:opacity-50"
-          >
-            + Tambah Angkatan
-          </button>
-        </form>
-
-        <div className="divide-y divide-[#EFECE4]">
-          {loading ? (
-            <p className="py-4 text-[13px] text-[#566B70]">
-              Memuat angkatan...
-            </p>
-          ) : cohorts.length === 0 ? (
-            <p className="py-4 text-[13px] text-[#566B70]">
-              Belum ada angkatan.
-            </p>
-          ) : (
-            cohorts.map((cohort) => (
-              <div
-                key={cohort.id}
-                className="py-3 flex items-center justify-between gap-4"
+          {/* Tautkan Akun Mahasiswa Belum Terhubung (kompak saat 0) */}
+          {unlinkedUsers.length === 0 ? (
+            <div className="rounded-[9px] bg-[#FAF8F3] border border-[#E4DFD4] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#566B70]">
+              <span>
+                Semua akun Mahasiswa aktif sudah terhubung ke angkatan.
+              </span>
+              <Link
+                to="/admin/pengguna"
+                className="font-semibold text-[#15333A] hover:underline shrink-0"
               >
-                <div className="flex items-center gap-3">
-                  <span className="text-[14px] font-semibold">
-                    Angkatan {cohort.tahun_masuk}
-                  </span>
-                  <span className="text-[12.5px] text-[#566B70]">
-                    {curriculumById[cohort.kurikulum_id]?.nama ||
-                      cohort.kurikulum_id}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  disabled={busyKey === cohort.id}
-                  onClick={() => handleDeleteCohort(cohort)}
-                  className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] text-[#B55824] cursor-pointer hover:bg-[#FAF8F3]"
-                >
-                  Hapus
-                </button>
-              </div>
-            ))
-          )}
-        </div>
-      </section>
-
-      {/* Bagian 2: Kelas pada Periode Terpilih */}
-      <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6 flex flex-col gap-4">
-        <div>
-          <h2 className="text-[17px] font-semibold text-[#15333A]">
-            Kelas pada Periode Terpilih
-          </h2>
-          <p className="text-[12px] text-[#566B70] mt-1">
-            {selectedPeriod
-              ? `${selectedPeriod.tahun_akademik} ${selectedPeriod.semester} (${selectedPeriod.status})`
-              : 'Pilih periode akademik di topbar terlebih dahulu.'}
-          </p>
-        </div>
-
-        {selectedPeriod && (
-          <>
+                Kelola akun di Manajemen Pengguna →
+              </Link>
+            </div>
+          ) : (
             <form
-              onSubmit={handleCreateClass}
-              className="grid grid-cols-1 md:grid-cols-[1fr_140px_180px_auto] gap-3 items-end"
+              onSubmit={handleLinkStudent}
+              className="rounded-[10px] bg-[#FAF8F3] border border-[#E4DFD4] p-4 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-end"
             >
               <div className="flex flex-col gap-1.5">
                 <label
-                  htmlFor="class-cohort"
+                  htmlFor="link-student-select"
                   className="text-[12px] font-medium text-[#334B51]"
+                >
+                  Tautkan akun Mahasiswa yang belum masuk angkatan ke{' '}
+                  {selectedCohort
+                    ? `Angkatan ${selectedCohort.tahun_masuk}`
+                    : 'angkatan terpilih'}
+                </label>
+                <select
+                  id="link-student-select"
+                  value={linkUserId}
+                  onChange={(e) => setLinkUserId(e.target.value)}
+                  className="loka-field h-[38px] px-3 text-[13px] text-[#15333A]"
+                >
+                  <option value="">
+                    Pilih akun Mahasiswa belum berangkatan (
+                    {unlinkedUsers.length})
+                  </option>
+                  {unlinkedUsers.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.nim_nidn} · {u.nama} ({u.email})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                disabled={
+                  busyKey === 'link-student' || !selectedCohortId || !linkUserId
+                }
+                className="h-[38px] px-4 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-white text-[12.5px] font-medium cursor-pointer disabled:opacity-50"
+              >
+                + Tautkan ke Angkatan
+              </button>
+            </form>
+          )}
+
+          {/* Toolkit Pembagian Kelas Cepat */}
+          {selectedPeriod && !isPeriodLocked && (
+            <div className="rounded-[10px] border border-[#E4DFD4] overflow-hidden">
+              <div className="bg-[#FAF8F3] border-b border-[#E4DFD4] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <SegmentedControl
+                  ariaLabel="Mode penempatan kelas"
+                  variant="light"
+                  size="sm"
+                  value={assignTab}
+                  onChange={setAssignTab}
+                  options={assignTabOptions}
+                />
+                <span className="text-[11.5px] text-[#566B70]">
+                  Satu klik simpan untuk banyak mahasiswa sekaligus
+                </span>
+              </div>
+
+              {cohortClasses.length === 0 ? (
+                <div className="p-4 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#566B70]">
+                  <span>
+                    Belum ada kelas reguler (A–E) untuk{' '}
+                    {selectedCohort
+                      ? `Angkatan ${selectedCohort.tahun_masuk}`
+                      : 'angkatan terpilih'}{' '}
+                    pada periode ini.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={openClassCreateModal}
+                    disabled={cohorts.length === 0}
+                    className="h-[32px] px-3 rounded-[8px] border border-[#E4DFD4] bg-white hover:border-[#15333A] text-[12px] font-semibold text-[#15333A] cursor-pointer"
+                  >
+                    + Tambah Kelas
+                  </button>
+                </div>
+              ) : assignTab === 'random' ? (
+                <div className="p-4 flex flex-col gap-4">
+                  <div className="grid grid-cols-1 xl:grid-cols-[1fr_auto_auto] gap-4 items-start">
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-[12px] font-medium text-[#334B51]">
+                        Kelas tujuan pembagian
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {cohortClasses.map((klass) => {
+                          const checked = randomClassIds.includes(klass.id);
+                          return (
+                            <button
+                              key={klass.id}
+                              type="button"
+                              onClick={() => {
+                                setRandomPreview(null);
+                                setRandomClassIds((prev) =>
+                                  prev.includes(klass.id)
+                                    ? prev.filter((id) => id !== klass.id)
+                                    : [...prev, klass.id],
+                                );
+                              }}
+                              className={[
+                                'h-[34px] px-3 rounded-[8px] text-[12px] font-medium border transition-colors cursor-pointer',
+                                checked
+                                  ? 'bg-[#E6F2EE] border-[#1A5C4D]/50 text-[#15333A]'
+                                  : 'bg-white border-[#E4DFD4] text-[#566B70] hover:bg-[#FAF8F3]',
+                              ].join(' ')}
+                            >
+                              {checked ? '✓ ' : ''}
+                              {klass.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-[12px] font-medium text-[#334B51]">
+                        Sumber mahasiswa
+                      </span>
+                      <SegmentedControl
+                        ariaLabel="Sumber mahasiswa pembagian acak"
+                        variant="light"
+                        size="sm"
+                        value={randomScope}
+                        onChange={(val) => {
+                          setRandomPreview(null);
+                          setRandomScope(val);
+                        }}
+                        options={randomScopeOptions}
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-[12px] font-medium text-[#334B51]">
+                        Metode distribusi
+                      </span>
+                      <SegmentedControl
+                        ariaLabel="Metode distribusi"
+                        variant="light"
+                        size="sm"
+                        value={randomMode}
+                        onChange={(val) => {
+                          setRandomPreview(null);
+                          setRandomMode(val);
+                        }}
+                        options={RANDOM_MODE_OPTIONS}
+                      />
+                    </div>
+                  </div>
+
+                  {uncheckedClassesDuringRedistribute.length > 0 && (
+                    <div className="rounded-[9px] bg-[#F7EAE1] border border-[#E8B899] px-3.5 py-2 text-[12px] text-[#9A4213]">
+                      Mode <strong>Acak ulang aktif</strong> akan memindahkan
+                      seluruh mahasiswa aktif ke kelas yang dicentang saja. Kelas{' '}
+                      <strong>
+                        {uncheckedClassesDuringRedistribute
+                          .map((k) => k.label)
+                          .join(', ')}
+                      </strong>{' '}
+                      tidak akan menerima mahasiswa aktif.
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      disabled={busyKey === 'bulk-roster' || loadingStudents}
+                      onClick={handleGenerateRandomPreview}
+                      className="h-[36px] px-4 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-white text-[12px] font-medium cursor-pointer disabled:opacity-50"
+                    >
+                      {randomPreview
+                        ? 'Acak Ulang Preview'
+                        : 'Acak & Preview'}
+                    </button>
+
+                    {randomPreview && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={busyKey === 'bulk-roster'}
+                          onClick={handleApplyRandomPreview}
+                          className="h-[36px] px-4 rounded-[8px] bg-[#CC6E38] hover:bg-[#B85E2B] text-white text-[12px] font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                          {busyKey === 'bulk-roster'
+                            ? 'Menyimpan...'
+                            : `Terapkan Pembagian (${randomPreview.assignments.length} mhs)`}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyKey === 'bulk-roster'}
+                          onClick={() => setRandomPreview(null)}
+                          className="h-[36px] px-3 rounded-[8px] border border-[#E4DFD4] text-[12px] text-[#566B70] hover:bg-[#FAF8F3] cursor-pointer"
+                        >
+                          Batal
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  {randomPreview && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+                      {randomPreview.perClass.map(
+                        ({ klass, items, finalCount }) => (
+                          <div
+                            key={klass.id}
+                            className="rounded-[9px] bg-[#FAF8F3] border border-[#E4DFD4] p-3 flex flex-col gap-2"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[13px] font-semibold text-[#15333A]">
+                                {klass.label}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-[#E6F2EE] text-[11px] font-semibold text-[#1A5C4D] tabular-nums">
+                                +{items.length} (total {finalCount})
+                              </span>
+                            </div>
+                            <div className="max-h-[140px] overflow-y-auto divide-y divide-[#ECE7DC]">
+                              {items.length === 0 ? (
+                                <p className="text-[12px] text-[#7A8C90]">
+                                  Tidak ada tambahan mahasiswa.
+                                </p>
+                              ) : (
+                                items.map((stu) => (
+                                  <div
+                                    key={stu.id}
+                                    className="py-1 text-[12px] text-[#334B51] flex items-center justify-between gap-2"
+                                  >
+                                    <span className="truncate">{stu.nama}</span>
+                                    <span className="font-mono text-[11px] text-[#566B70] shrink-0">
+                                      {stu.nim_nidn}
+                                    </span>
+                                  </div>
+                                ))
+                              )}
+                            </div>
+                          </div>
+                        ),
+                      )}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleApplyManualBulk}
+                  className="p-4 flex flex-col gap-3"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-[1fr_220px_auto] gap-3 items-end">
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-[12px] font-medium text-[#334B51]">
+                        Cari mahasiswa belum ditempatkan
+                      </span>
+                      <SearchInput
+                        value={manualQuery}
+                        onChange={setManualQuery}
+                        placeholder="Filter NIM atau nama..."
+                        ariaLabel="Filter NIM atau nama mahasiswa belum ditempatkan"
+                        className="w-full"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="manual-class"
+                        className="text-[12px] font-medium text-[#334B51]"
+                      >
+                        Kelas tujuan
+                      </label>
+                      <select
+                        id="manual-class"
+                        value={manualClassId}
+                        onChange={(e) => setManualClassId(e.target.value)}
+                        className="loka-field h-[36px] px-3 text-[12.5px] text-[#15333A]"
+                      >
+                        {cohortClasses.map((k) => (
+                          <option key={k.id} value={k.id}>
+                            {k.label} (terisi{' '}
+                            {rosterCountsByClass[k.id]?.total || 0})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-[12px] font-medium text-[#334B51]">
+                        Status
+                      </span>
+                      <SegmentedControl
+                        ariaLabel="Status penempatan manual"
+                        variant="light"
+                        size="sm"
+                        value={manualStatus}
+                        onChange={(val) => {
+                          setManualStatus(val);
+                          setManualSelectedIds([]);
+                        }}
+                        options={STATUS_SEGMENT_OPTIONS}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
+                      <button
+                        type="button"
+                        onClick={() => handleQuickSelectManual('ALL')}
+                        className="h-[28px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-[#FAF8F3] hover:bg-[#EFECE4] text-[#15333A] cursor-pointer"
+                      >
+                        Pilih semua ({filteredManualStudents.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickSelectManual(10)}
+                        className="h-[28px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-[#FAF8F3] hover:bg-[#EFECE4] text-[#15333A] cursor-pointer"
+                      >
+                        10 pertama
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickSelectManual(30)}
+                        className="h-[28px] px-2.5 rounded-[7px] border border-[#E4DFD4] bg-[#FAF8F3] hover:bg-[#EFECE4] text-[#15333A] cursor-pointer"
+                      >
+                        30 pertama
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickSelectManual(0)}
+                        className="h-[28px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[#566B70] hover:bg-[#FAF8F3] cursor-pointer"
+                      >
+                        Kosongkan
+                      </button>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={
+                        busyKey === 'bulk-roster' ||
+                        !manualClassId ||
+                        manualSelectedIds.length === 0
+                      }
+                      className="h-[36px] px-4 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-white text-[12px] font-medium cursor-pointer disabled:opacity-50"
+                    >
+                      {busyKey === 'bulk-roster'
+                        ? 'Menyimpan...'
+                        : `Tempatkan ${manualSelectedIds.length} Mahasiswa ke ${classById[manualClassId]?.label || 'Kelas'}`}
+                    </button>
+                  </div>
+
+                  <div className="max-h-[220px] overflow-y-auto rounded-[8px] border border-[#E4DFD4] divide-y divide-[#EFECE4]">
+                    {filteredManualStudents.length === 0 ? (
+                      <p className="p-3 text-[12.5px] text-[#566B70]">
+                        Tidak ada mahasiswa yang cocok atau semua mahasiswa
+                        sudah ditempatkan.
+                      </p>
+                    ) : (
+                      filteredManualStudents.map((stu) => {
+                        const checked = manualSelectedIds.includes(stu.id);
+                        return (
+                          <label
+                            key={stu.id}
+                            className="px-3 py-2 flex items-center justify-between gap-3 text-[13px] hover:bg-[#FAF8F3] cursor-pointer"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() =>
+                                  handleToggleManualStudent(stu.id)
+                                }
+                                className="accent-[#15333A]"
+                              />
+                              <span className="font-mono text-[12px] text-[#566B70] shrink-0">
+                                {stu.nim_nidn}
+                              </span>
+                              <span className="truncate font-medium text-[#15333A]">
+                                {stu.nama}
+                              </span>
+                            </div>
+                            {!stu.aktif && (
+                              <span className="px-2 py-0.5 rounded-full bg-[#F7EAE1] text-[11px] font-medium text-[#9A4213] shrink-0">
+                                Akun Nonaktif
+                              </span>
+                            )}
+                          </label>
+                        );
+                      })
+                    )}
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
+
+          {/* Daftar Roster Periode (Angkatan Terpilih) */}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="overflow-x-auto max-w-full">
+                <SegmentedControl
+                  ariaLabel="Filter kelas roster"
+                  variant="light"
+                  size="sm"
+                  value={rosterClassFilter}
+                  onChange={setRosterClassFilter}
+                  options={rosterClassFilterOptions}
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <SegmentedControl
+                  ariaLabel="Filter status roster"
+                  variant="light"
+                  size="sm"
+                  value={rosterStatusFilter}
+                  onChange={setRosterStatusFilter}
+                  options={ROSTER_STATUS_FILTER_OPTIONS}
+                />
+                <SearchInput
+                  value={rosterSearch}
+                  onChange={setRosterSearch}
+                  placeholder="Cari NIM / nama..."
+                  ariaLabel="Cari mahasiswa di roster"
+                  className="w-[210px]"
+                />
+              </div>
+            </div>
+
+            {loadingStudents ? (
+              <LoadingSkeleton variant="table" />
+            ) : (
+              <div className="overflow-x-auto border border-[#E4DFD4] rounded-[10px]">
+                <table className="w-full text-left border-collapse text-[13px]">
+                  <thead>
+                    <tr className="bg-[#FAF8F3] border-b border-[#E4DFD4] text-[11.5px] font-semibold text-[#566B70]">
+                      <th className="py-2.5 pl-4 pr-2 w-12">No</th>
+                      <th className="py-2.5 px-3">NIM</th>
+                      <th className="py-2.5 px-3">Nama Mahasiswa</th>
+                      <th className="py-2.5 px-3">Kelas</th>
+                      <th className="py-2.5 px-3">Status</th>
+                      <th className="py-2.5 pl-3 pr-4 text-right w-16">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EFECE4]">
+                    {filteredRoster.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="py-6 px-4 text-center text-[13px] text-[#566B70]"
+                        >
+                          {cohortRoster.length === 0
+                            ? 'Belum ada mahasiswa angkatan ini pada roster periode.'
+                            : 'Tidak ada data roster sesuai filter.'}
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredRoster.map((entry, idx) => {
+                        const student = studentById[entry.mahasiswa_id];
+                        const rowBusy =
+                          isPeriodLocked ||
+                          busyKey === entry.id ||
+                          busyKey === 'bulk-roster';
+                        const isConfirming =
+                          confirmDelete?.type === 'roster' &&
+                          confirmDelete.id === entry.id;
+                        return (
+                          <Fragment key={entry.id}>
+                            <tr className="hover:bg-[#FAF8F3]/60">
+                              <td className="py-2.5 pl-4 pr-2 text-[#566B70] tabular-nums">
+                                {idx + 1}
+                              </td>
+                              <td className="py-2.5 px-3 font-mono text-[12px] text-[#566B70] whitespace-nowrap">
+                                {student?.nim_nidn || '—'}
+                              </td>
+                              <td className="py-2.5 px-3 font-medium text-[#15333A]">
+                                {student?.nama || '—'}
+                              </td>
+                              <td className="py-2.5 px-3">
+                                <select
+                                  aria-label={`Edit kelas ${student?.nama || 'mahasiswa'}`}
+                                  value={entry.kelas_periode_id}
+                                  disabled={rowBusy}
+                                  onChange={(e) =>
+                                    handleRosterClassChange(
+                                      entry,
+                                      e.target.value,
+                                    )
+                                  }
+                                  className="h-[30px] px-2 rounded-[7px] border border-[#E4DFD4] bg-[#FAF8F3] text-[12px] disabled:opacity-60"
+                                >
+                                  {cohortClasses.map((k) => (
+                                    <option key={k.id} value={k.id}>
+                                      {k.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </td>
+                              <td className="py-2.5 px-3">
+                                <select
+                                  aria-label={`Edit status ${student?.nama || 'mahasiswa'}`}
+                                  value={entry.status}
+                                  disabled={rowBusy}
+                                  onChange={(e) =>
+                                    handleRosterStatus(entry, e.target.value)
+                                  }
+                                  className={[
+                                    'h-[30px] px-2.5 rounded-[7px] border text-[12px] font-medium disabled:opacity-60',
+                                    entry.status === 'Aktif'
+                                      ? 'border-[#C6DFD7] bg-[#E6F2EE] text-[#1A5C4D]'
+                                      : 'border-[#E4DFD4] bg-[#F3EFE6] text-[#566B70]',
+                                  ].join(' ')}
+                                >
+                                  {STATUS_MAHASISWA_OPTIONS.map((st) => (
+                                    <option key={st} value={st}>
+                                      {st}
+                                    </option>
+                                  ))}
+                                </select>
+                              </td>
+                              <td className="py-2.5 pl-3 pr-4 text-right">
+                                <button
+                                  type="button"
+                                  title="Keluarkan dari roster"
+                                  aria-label={`Keluarkan ${student?.nama || 'mahasiswa'} dari roster`}
+                                  disabled={rowBusy}
+                                  onClick={() =>
+                                    setConfirmDelete(
+                                      isConfirming
+                                        ? null
+                                        : { type: 'roster', id: entry.id },
+                                    )
+                                  }
+                                  className={[
+                                    'w-[32px] h-[32px] rounded-[7px] border inline-flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50',
+                                    isConfirming
+                                      ? 'border-[#FECDCA] bg-[#FEF3F2] text-[#B42318]'
+                                      : 'border-transparent hover:border-[#FECDCA] hover:bg-[#FEF3F2] text-[#7A8C90] hover:text-[#B42318]',
+                                  ].join(' ')}
+                                >
+                                  <TrashIcon />
+                                </button>
+                              </td>
+                            </tr>
+                            {isConfirming && (
+                              <tr className="bg-[#FEF3F2]/80">
+                                <td colSpan={6} className="py-2.5 px-4">
+                                  <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <span className="text-[12.5px] text-[#912018]">
+                                      Keluarkan{' '}
+                                      <strong>
+                                        {student?.nama || 'mahasiswa ini'}
+                                      </strong>{' '}
+                                      dari roster periode ini?
+                                    </span>
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      <button
+                                        type="button"
+                                        disabled={rowBusy}
+                                        onClick={() => setConfirmDelete(null)}
+                                        className="h-[28px] px-3 rounded-[7px] border border-[#E4DFD4] bg-white text-[12px] font-medium text-[#334B51] cursor-pointer"
+                                      >
+                                        Batal
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={rowBusy}
+                                        onClick={() =>
+                                          handleDeleteRoster(entry)
+                                        }
+                                        className="h-[28px] px-3 rounded-[7px] bg-[#B42318] hover:bg-[#912018] text-white text-[12px] font-semibold cursor-pointer disabled:opacity-60"
+                                      >
+                                        {busyKey === entry.id
+                                          ? 'Mengeluarkan...'
+                                          : 'Ya, Keluarkan'}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </Fragment>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Modal Tambah / Edit Angkatan */}
+      {cohortModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-angkatan-title"
+          onClick={closeCohortModal}
+          className="fixed inset-0 z-50 loka-modal-backdrop flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[440px] max-h-[90vh] overflow-y-auto bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_20px_50px_rgba(28,25,23,0.18)] flex flex-col gap-5"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="modal-angkatan-title"
+                  className="text-[18px] font-semibold text-[#15333A]"
+                >
+                  {cohortModalMode === 'create'
+                    ? 'Tambah Angkatan Baru'
+                    : 'Edit Angkatan'}
+                </h2>
+                <p className="text-[12.5px] text-[#566B70] mt-1">
+                  {cohortModalMode === 'create'
+                    ? 'Tautkan angkatan masuk mahasiswa ke versi kurikulum berstatus Aktif.'
+                    : 'Tahun masuk dibekukan setelah memiliki mahasiswa/kelas; kurikulum dibekukan setelah paket diterapkan.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup popup"
+                disabled={busyKey === 'cohort-submit'}
+                onClick={closeCohortModal}
+                className="w-7 h-7 rounded-[7px] text-[#566B70] hover:bg-[#FAF8F3] hover:text-[#15333A] inline-flex items-center justify-center cursor-pointer shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+
+            {cohortModalError && (
+              <div
+                role="alert"
+                className="rounded-[9px] bg-[#F7EAE1] border border-[#E8B899] px-3.5 py-2.5 text-[12.5px] text-[#9A4213]"
+              >
+                {cohortModalError}
+              </div>
+            )}
+
+            <form onSubmit={handleCohortSubmit} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="cohort-year"
+                  className="text-[12.5px] font-medium text-[#15333A]"
+                >
+                  Tahun masuk
+                </label>
+                <input
+                  id="cohort-year"
+                  type="number"
+                  required
+                  min={1900}
+                  max={9998}
+                  value={cohortForm.tahun_masuk}
+                  onChange={(e) =>
+                    setCohortForm((prev) => ({
+                      ...prev,
+                      tahun_masuk: e.target.value,
+                    }))
+                  }
+                  className="loka-field h-[40px] px-3 text-[13.5px] text-[#15333A]"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="cohort-kurikulum"
+                  className="text-[12.5px] font-medium text-[#15333A]"
+                >
+                  Kurikulum Aktif
+                </label>
+                <select
+                  id="cohort-kurikulum"
+                  required
+                  value={cohortForm.kurikulum_id}
+                  onChange={(e) =>
+                    setCohortForm((prev) => ({
+                      ...prev,
+                      kurikulum_id: e.target.value,
+                    }))
+                  }
+                  className="loka-field h-[40px] px-3 text-[13.5px] text-[#15333A]"
+                >
+                  {cohortModalCurricula.length === 0 ? (
+                    <option value="">Belum ada kurikulum Aktif</option>
+                  ) : (
+                    cohortModalCurricula.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nama} ({c.kode_kurikulum})
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={busyKey === 'cohort-submit'}
+                  onClick={closeCohortModal}
+                  className="h-[38px] px-4 rounded-[8px] border border-[#E4DFD4] bg-white text-[13px] font-medium text-[#334B51] cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={
+                    busyKey === 'cohort-submit' ||
+                    cohortModalCurricula.length === 0
+                  }
+                  className="loka-glass-btn-green h-[38px] px-4 rounded-[9px] text-[13px] font-semibold cursor-pointer"
+                >
+                  {busyKey === 'cohort-submit'
+                    ? 'Menyimpan...'
+                    : cohortModalMode === 'create'
+                      ? 'Simpan Angkatan'
+                      : 'Simpan Perubahan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Tambah / Edit Kelas Periode */}
+      {classModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-kelas-title"
+          onClick={closeClassModal}
+          className="fixed inset-0 z-50 loka-modal-backdrop flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[440px] max-h-[90vh] overflow-y-auto bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_20px_50px_rgba(28,25,23,0.18)] flex flex-col gap-5"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="modal-kelas-title"
+                  className="text-[18px] font-semibold text-[#15333A]"
+                >
+                  {classModalMode === 'create'
+                    ? 'Tambah Kelas Reguler'
+                    : 'Edit Kelas Reguler'}
+                </h2>
+                <p className="text-[12.5px] text-[#566B70] mt-1">
+                  {classModalMode === 'create'
+                    ? 'Tambahkan kelas reguler (A–E) pada periode '
+                    : 'Perbarui huruf atau semester kelas pada periode '}
+                  <strong>
+                    {selectedPeriod?.tahun_akademik} {selectedPeriod?.semester}
+                  </strong>
+                  .
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup popup"
+                disabled={busyKey === 'class-submit'}
+                onClick={closeClassModal}
+                className="w-7 h-7 rounded-[7px] text-[#566B70] hover:bg-[#FAF8F3] hover:text-[#15333A] inline-flex items-center justify-center cursor-pointer shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+
+            {classModalError && (
+              <div
+                role="alert"
+                className="rounded-[9px] bg-[#F7EAE1] border border-[#E8B899] px-3.5 py-2.5 text-[12.5px] text-[#9A4213]"
+              >
+                {classModalError}
+              </div>
+            )}
+
+            {periodBeforeCohort && (
+              <div className="rounded-[9px] bg-[#F7EAE1] border border-[#E8B899] px-3.5 py-2.5 text-[12.5px] text-[#9A4213]">
+                Periode {selectedPeriod?.tahun_akademik} mendahului tahun masuk
+                Angkatan {classModalTargetCohort?.tahun_masuk}. Pilih periode
+                atau angkatan lain.
+              </div>
+            )}
+
+            {allClassCodesUsed && !periodBeforeCohort && (
+              <div className="rounded-[9px] bg-[#FAF8F3] border border-[#E4DFD4] px-3.5 py-2.5 text-[12.5px] text-[#566B70]">
+                Seluruh kelas reguler (A–E) untuk Angkatan{' '}
+                <strong>{classModalTargetCohort?.tahun_masuk}</strong> sudah
+                terbuat pada periode ini.
+              </div>
+            )}
+
+            <form onSubmit={handleClassSubmit} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="class-cohort"
+                  className="text-[12.5px] font-medium text-[#15333A]"
                 >
                   Angkatan
                 </label>
@@ -860,8 +2183,12 @@ export default function AdminAngkatanKelasPage() {
                       angkatan_id: e.target.value,
                     }))
                   }
-                  disabled={isPeriodLocked}
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] disabled:opacity-50"
+                  disabled={
+                    classModalMode === 'edit' ||
+                    isPeriodLocked ||
+                    busyKey === 'class-submit'
+                  }
+                  className="loka-field h-[40px] px-3 text-[13.5px] text-[#15333A] disabled:opacity-60"
                 >
                   {cohorts.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -872,36 +2199,38 @@ export default function AdminAngkatanKelasPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="class-code"
-                  className="text-[12px] font-medium text-[#334B51]"
-                >
+                <span className="text-[12.5px] font-medium text-[#15333A]">
                   Huruf kelas
-                </label>
-                <select
-                  id="class-code"
+                </span>
+                <SegmentedControl
+                  ariaLabel="Pilih huruf kelas"
+                  variant="light"
+                  fullWidth
+                  disabled={
+                    isPeriodLocked ||
+                    busyKey === 'class-submit' ||
+                    allClassCodesUsed
+                  }
                   value={classForm.kode_kelas}
-                  onChange={(e) =>
+                  onChange={(kode) =>
                     setClassForm((prev) => ({
                       ...prev,
-                      kode_kelas: e.target.value,
+                      kode_kelas: kode,
                     }))
                   }
-                  disabled={isPeriodLocked}
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] disabled:opacity-50"
-                >
-                  {KODE_KELAS_OPTIONS.map((k) => (
-                    <option key={k} value={k}>
-                      Kelas {k}
-                    </option>
-                  ))}
-                </select>
+                  options={kodeKelasSegmentOptions}
+                />
+                {usedClassCodesForModal.size > 0 && !allClassCodesUsed && (
+                  <span className="text-[11.5px] text-[#566B70]">
+                    Huruf redup sudah terpakai pada angkatan &amp; periode ini.
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="class-semester"
-                  className="text-[12px] font-medium text-[#334B51]"
+                  className="text-[12.5px] font-medium text-[#15333A]"
                 >
                   Semester studi
                 </label>
@@ -914,8 +2243,12 @@ export default function AdminAngkatanKelasPage() {
                       semester_studi: Number(e.target.value),
                     }))
                   }
-                  disabled={isPeriodLocked || fixedCohortSemester !== null}
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] disabled:opacity-60"
+                  disabled={
+                    isPeriodLocked ||
+                    fixedCohortSemester !== null ||
+                    busyKey === 'class-submit'
+                  }
+                  className="loka-field h-[40px] px-3 text-[13.5px] text-[#15333A] disabled:opacity-60"
                 >
                   {allowedSemesters.map((s) => (
                     <option key={s} value={s}>
@@ -923,685 +2256,45 @@ export default function AdminAngkatanKelasPage() {
                     </option>
                   ))}
                 </select>
+                {fixedCohortSemester !== null && (
+                  <span className="text-[11.5px] text-[#566B70]">
+                    Mengikuti semester studi kelas lain pada angkatan &amp;
+                    periode ini (Semester {fixedCohortSemester}).
+                  </span>
+                )}
               </div>
 
-              <button
-                type="submit"
-                disabled={
-                  isPeriodLocked ||
-                  busyKey === 'create-class' ||
-                  cohorts.length === 0
-                }
-                className="h-[38px] px-4 rounded-[7px] bg-[#15333A] hover:bg-[#193A40] text-white transition-colors text-[12px] font-medium cursor-pointer disabled:opacity-50"
-              >
-                + Tambah Kelas
-              </button>
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={busyKey === 'class-submit'}
+                  onClick={closeClassModal}
+                  className="h-[38px] px-4 rounded-[8px] border border-[#E4DFD4] bg-white text-[13px] font-medium text-[#334B51] cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={
+                    isPeriodLocked ||
+                    busyKey === 'class-submit' ||
+                    cohorts.length === 0 ||
+                    allClassCodesUsed ||
+                    periodBeforeCohort
+                  }
+                  className="loka-glass-btn-green h-[38px] px-4 rounded-[9px] text-[13px] font-semibold cursor-pointer"
+                >
+                  {busyKey === 'class-submit'
+                    ? 'Menyimpan...'
+                    : classModalMode === 'create'
+                      ? 'Tambah Kelas'
+                      : 'Simpan Perubahan'}
+                </button>
+              </div>
             </form>
-
-            <div className="divide-y divide-[#EFECE4]">
-              {sortedAllClasses.length === 0 ? (
-                <p className="py-4 text-[13px] text-[#566B70]">
-                  Belum ada kelas pada periode ini.
-                </p>
-              ) : (
-                sortedAllClasses.map((klass) => {
-                  const counts = rosterCountsByClass[klass.id] || {
-                    Aktif: 0,
-                    Nonaktif: 0,
-                    total: 0,
-                  };
-                  return (
-                    <div
-                      key={klass.id}
-                      className="py-3 flex flex-wrap items-center justify-between gap-4"
-                    >
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className="text-[14px] font-semibold text-[#15333A]">
-                          {klass.label}
-                        </span>
-                        <span className="text-[12.5px] text-[#566B70]">
-                          Angkatan{' '}
-                          {cohortById[klass.angkatan_id]?.tahun_masuk ?? '—'} ·{' '}
-                          Semester {klass.semester_studi}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-[#E6F0EE] text-[11.5px] font-medium text-[#15333A]">
-                          {counts.Aktif} Aktif
-                        </span>
-                        {counts.Nonaktif > 0 && (
-                          <span className="px-2 py-0.5 rounded-full bg-[#F3EFE6] text-[11.5px] font-medium text-[#566B70]">
-                            {counts.Nonaktif} Nonaktif
-                          </span>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        disabled={isPeriodLocked || busyKey === klass.id}
-                        onClick={() => handleDeleteClass(klass)}
-                        className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] text-[#B55824] cursor-pointer hover:bg-[#FAF8F3] disabled:opacity-50"
-                      >
-                        Hapus
-                      </button>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </>
-        )}
-      </section>
-
-      {/* Bagian 3: Mahasiswa & Pembagian Kelas Periode */}
-      <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6 flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-[17px] font-semibold text-[#15333A]">
-              Mahasiswa &amp; Pembagian Kelas
-            </h2>
-            <p className="text-[12px] text-[#566B70] mt-1">
-              Status mahasiswa pada kelas hanya bernilai{' '}
-              <strong>Aktif</strong> atau <strong>Nonaktif</strong>. Gunakan
-              pembagian acak atau pilih manual untuk menata kelas secara cepat.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 text-[12px]">
-              <span className="px-2.5 py-1 rounded-full bg-[#FAF8F3] border border-[#E4DFD4] text-[#334B51]">
-                {students.length} mahasiswa
-              </span>
-              {selectedPeriod && (
-                <span className="px-2.5 py-1 rounded-full bg-[#F7EAE1] border border-[#E8B899] text-[#9A4213]">
-                  {unplacedActiveStudents.length} aktif belum ditempatkan
-                </span>
-              )}
-            </div>
-
-            <select
-              aria-label="Pilih angkatan mahasiswa"
-              value={selectedCohortId}
-              onChange={(e) => handleCohortChange(e.target.value)}
-              className="h-[36px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[12.5px] font-medium"
-            >
-              {cohorts.map((c) => (
-                <option key={c.id} value={c.id}>
-                  Angkatan {c.tahun_masuk}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
-
-        {/* Tautkan Akun Mahasiswa Belum Terhubung */}
-        <form
-          onSubmit={handleLinkStudent}
-          className="rounded-[10px] bg-[#FAF8F3] border border-[#E4DFD4] p-4 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-end"
-        >
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="link-student-select"
-              className="text-[12px] font-medium text-[#334B51]"
-            >
-              Tautkan akun Mahasiswa yang belum masuk angkatan ke{' '}
-              {selectedCohort
-                ? `Angkatan ${selectedCohort.tahun_masuk}`
-                : 'angkatan terpilih'}
-            </label>
-            {unlinkedUsers.length === 0 ? (
-              <p className="text-[12.5px] text-[#566B70] py-1.5">
-                Semua akun Mahasiswa aktif sudah terhubung ke angkatan. Buat
-                atau impor akun baru di{' '}
-                <Link
-                  to="/admin/pengguna"
-                  className="font-medium text-[#15333A] underline"
-                >
-                  Manajemen Pengguna
-                </Link>
-                .
-              </p>
-            ) : (
-              <select
-                id="link-student-select"
-                value={linkUserId}
-                onChange={(e) => setLinkUserId(e.target.value)}
-                className="h-[38px] px-3 rounded-[7px] bg-white border border-[#E4DFD4] text-[13px]"
-              >
-                <option value="">
-                  Pilih akun Mahasiswa belum berangkatan ({unlinkedUsers.length})
-                </option>
-                {unlinkedUsers.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.nim_nidn} · {u.nama} ({u.email})
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            disabled={
-              busyKey === 'link-student' || !selectedCohortId || !linkUserId
-            }
-            className="h-[38px] px-4 rounded-[7px] bg-white hover:bg-[#F3EFE6] border border-[#E4DFD4] text-[12px] font-medium text-[#15333A] cursor-pointer disabled:opacity-50"
-          >
-            + Tautkan ke Angkatan
-          </button>
-        </form>
-
-        {/* Toolkit Pembagian Kelas Cepat */}
-        {selectedPeriod && !isPeriodLocked && (
-          <div className="rounded-[10px] border border-[#E4DFD4] overflow-hidden">
-            <div className="bg-[#FAF8F3] border-b border-[#E4DFD4] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAssignTab('random')}
-                  className={[
-                    'h-[32px] px-3 rounded-[7px] text-[12px] font-medium transition-colors cursor-pointer',
-                    assignTab === 'random'
-                      ? 'bg-[#15333A] text-white'
-                      : 'bg-white border border-[#E4DFD4] text-[#334B51] hover:bg-[#F3EFE6]',
-                  ].join(' ')}
-                >
-                  Bagi Acak ke Kelas
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAssignTab('manual')}
-                  className={[
-                    'h-[32px] px-3 rounded-[7px] text-[12px] font-medium transition-colors cursor-pointer',
-                    assignTab === 'manual'
-                      ? 'bg-[#15333A] text-white'
-                      : 'bg-white border border-[#E4DFD4] text-[#334B51] hover:bg-[#F3EFE6]',
-                  ].join(' ')}
-                >
-                  Pilih Manual Massal ({unplacedStudents.length})
-                </button>
-              </div>
-              <span className="text-[11.5px] text-[#566B70]">
-                Satu klik simpan untuk banyak mahasiswa sekaligus
-              </span>
-            </div>
-
-            {cohortClasses.length === 0 ? (
-              <p className="p-4 text-[13px] text-[#566B70]">
-                Tambahkan minimal satu kelas reguler (A–E) untuk{' '}
-                {selectedCohort
-                  ? `Angkatan ${selectedCohort.tahun_masuk}`
-                  : 'angkatan terpilih'}{' '}
-                di Bagian 2 sebelum menempatkan mahasiswa.
-              </p>
-            ) : assignTab === 'random' ? (
-              <div className="p-4 flex flex-col gap-4">
-                <div className="grid grid-cols-1 lg:grid-cols-[1fr_240px_200px] gap-4 items-start">
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-[12px] font-medium text-[#334B51]">
-                      Kelas tujuan pembagian
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {cohortClasses.map((klass) => {
-                        const checked = randomClassIds.includes(klass.id);
-                        return (
-                          <button
-                            key={klass.id}
-                            type="button"
-                            onClick={() => {
-                              setRandomPreview(null);
-                              setRandomClassIds((prev) =>
-                                prev.includes(klass.id)
-                                  ? prev.filter((id) => id !== klass.id)
-                                  : [...prev, klass.id],
-                              );
-                            }}
-                            className={[
-                              'h-[32px] px-3 rounded-[7px] text-[12px] font-medium border transition-colors cursor-pointer',
-                              checked
-                                ? 'bg-[#E6F0EE] border-[#15333A] text-[#15333A]'
-                                : 'bg-white border-[#E4DFD4] text-[#566B70] hover:bg-[#FAF8F3]',
-                            ].join(' ')}
-                          >
-                            {checked ? '✓ ' : ''}
-                            {klass.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label
-                      htmlFor="random-scope"
-                      className="text-[12px] font-medium text-[#334B51]"
-                    >
-                      Sumber mahasiswa
-                    </label>
-                    <select
-                      id="random-scope"
-                      value={randomScope}
-                      onChange={(e) => {
-                        setRandomPreview(null);
-                        setRandomScope(e.target.value);
-                      }}
-                      className="h-[36px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[12.5px]"
-                    >
-                      <option value="unplaced">
-                        Belum ditempatkan ({unplacedActiveStudents.length} mhs)
-                      </option>
-                      <option value="all_active">
-                        Acak ulang seluruh aktif ({activeCohortStudents.length}{' '}
-                        mhs)
-                      </option>
-                    </select>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label
-                      htmlFor="random-mode"
-                      className="text-[12px] font-medium text-[#334B51]"
-                    >
-                      Metode distribusi
-                    </label>
-                    <select
-                      id="random-mode"
-                      value={randomMode}
-                      onChange={(e) => {
-                        setRandomPreview(null);
-                        setRandomMode(e.target.value);
-                      }}
-                      className="h-[36px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[12.5px]"
-                    >
-                      <option value="random">Acak merata (Random)</option>
-                      <option value="nim">Urut NIM merata</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    disabled={busyKey === 'bulk-roster'}
-                    onClick={handleGenerateRandomPreview}
-                    className="h-[36px] px-4 rounded-[7px] bg-[#15333A] hover:bg-[#193A40] text-white text-[12px] font-medium cursor-pointer disabled:opacity-50"
-                  >
-                    {randomPreview ? 'Acak Ulang Pratinjau' : 'Acak & Pratinjau'}
-                  </button>
-
-                  {randomPreview && (
-                    <>
-                      <button
-                        type="button"
-                        disabled={busyKey === 'bulk-roster'}
-                        onClick={handleApplyRandomPreview}
-                        className="h-[36px] px-4 rounded-[7px] bg-[#CC6E38] hover:bg-[#B85E2B] text-white text-[12px] font-semibold cursor-pointer disabled:opacity-50"
-                      >
-                        {busyKey === 'bulk-roster'
-                          ? 'Menyimpan...'
-                          : `Terapkan Pembagian (${randomPreview.assignments.length} mhs)`}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyKey === 'bulk-roster'}
-                        onClick={() => setRandomPreview(null)}
-                        className="h-[36px] px-3 rounded-[7px] border border-[#E4DFD4] text-[12px] text-[#566B70] hover:bg-[#FAF8F3] cursor-pointer"
-                      >
-                        Batal
-                      </button>
-                    </>
-                  )}
-                </div>
-
-                {randomPreview && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
-                    {randomPreview.perClass.map(({ klass, items, finalCount }) => (
-                      <div
-                        key={klass.id}
-                        className="rounded-[9px] bg-[#FAF8F3] border border-[#E4DFD4] p-3 flex flex-col gap-2"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-semibold text-[#15333A]">
-                            {klass.label}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bg-[#E6F2EE] text-[11px] font-semibold text-[#1A5C4D]">
-                            +{items.length} (total {finalCount})
-                          </span>
-                        </div>
-                        <div className="max-h-[140px] overflow-y-auto divide-y divide-[#ECE7DC]">
-                          {items.length === 0 ? (
-                            <p className="text-[12px] text-[#7A8C90]">
-                              Tidak ada tambahan mahasiswa.
-                            </p>
-                          ) : (
-                            items.map((stu) => (
-                              <div
-                                key={stu.id}
-                                className="py-1 text-[12px] text-[#334B51] flex items-center justify-between gap-2"
-                              >
-                                <span className="truncate">{stu.nama}</span>
-                                <span className="font-mono text-[11px] text-[#566B70] shrink-0">
-                                  {stu.nim_nidn}
-                                </span>
-                              </div>
-                            ))
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <form
-                onSubmit={handleApplyManualBulk}
-                className="p-4 flex flex-col gap-3"
-              >
-                <div className="grid grid-cols-1 md:grid-cols-[1fr_200px_140px] gap-3 items-end">
-                  <div className="flex flex-col gap-1.5">
-                    <label
-                      htmlFor="manual-search"
-                      className="text-[12px] font-medium text-[#334B51]"
-                    >
-                      Cari mahasiswa belum ditempatkan
-                    </label>
-                    <input
-                      id="manual-search"
-                      type="text"
-                      value={manualQuery}
-                      onChange={(e) => setManualQuery(e.target.value)}
-                      placeholder="Filter NIM atau nama..."
-                      className="h-[36px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label
-                      htmlFor="manual-class"
-                      className="text-[12px] font-medium text-[#334B51]"
-                    >
-                      Kelas tujuan
-                    </label>
-                    <select
-                      id="manual-class"
-                      value={manualClassId}
-                      onChange={(e) => setManualClassId(e.target.value)}
-                      className="h-[36px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
-                    >
-                      {cohortClasses.map((k) => (
-                        <option key={k.id} value={k.id}>
-                          {k.label} (terisi {rosterCountsByClass[k.id]?.total || 0})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label
-                      htmlFor="manual-status"
-                      className="text-[12px] font-medium text-[#334B51]"
-                    >
-                      Status
-                    </label>
-                    <select
-                      id="manual-status"
-                      value={manualStatus}
-                      onChange={(e) => {
-                        setManualStatus(e.target.value);
-                        setManualSelectedIds([]);
-                      }}
-                      className="h-[36px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
-                    >
-                      {STATUS_MAHASISWA_OPTIONS.map((st) => (
-                        <option key={st} value={st}>
-                          {st}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
-                    <button
-                      type="button"
-                      onClick={() => handleQuickSelectManual('ALL')}
-                      className="h-[28px] px-2.5 rounded-[6px] border border-[#E4DFD4] bg-[#FAF8F3] hover:bg-[#EFECE4] text-[#15333A] cursor-pointer"
-                    >
-                      Pilih semua ({filteredManualStudents.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleQuickSelectManual(10)}
-                      className="h-[28px] px-2.5 rounded-[6px] border border-[#E4DFD4] bg-[#FAF8F3] hover:bg-[#EFECE4] text-[#15333A] cursor-pointer"
-                    >
-                      10 pertama
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleQuickSelectManual(30)}
-                      className="h-[28px] px-2.5 rounded-[6px] border border-[#E4DFD4] bg-[#FAF8F3] hover:bg-[#EFECE4] text-[#15333A] cursor-pointer"
-                    >
-                      30 pertama
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleQuickSelectManual(0)}
-                      className="h-[28px] px-2.5 rounded-[6px] border border-[#E4DFD4] text-[#566B70] hover:bg-[#FAF8F3] cursor-pointer"
-                    >
-                      Kosongkan
-                    </button>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={
-                      busyKey === 'bulk-roster' ||
-                      !manualClassId ||
-                      manualSelectedIds.length === 0
-                    }
-                    className="h-[36px] px-4 rounded-[7px] bg-[#15333A] hover:bg-[#193A40] text-white text-[12px] font-medium cursor-pointer disabled:opacity-50"
-                  >
-                    {busyKey === 'bulk-roster'
-                      ? 'Menyimpan...'
-                      : `Tempatkan ${manualSelectedIds.length} Mahasiswa ke ${classById[manualClassId]?.label || 'Kelas'}`}
-                  </button>
-                </div>
-
-                <div className="max-h-[220px] overflow-y-auto rounded-[8px] border border-[#E4DFD4] divide-y divide-[#EFECE4]">
-                  {filteredManualStudents.length === 0 ? (
-                    <p className="p-3 text-[12.5px] text-[#566B70]">
-                      Tidak ada mahasiswa yang cocok atau semua mahasiswa sudah
-                      ditempatkan.
-                    </p>
-                  ) : (
-                    filteredManualStudents.map((stu) => {
-                      const checked = manualSelectedIds.includes(stu.id);
-                      return (
-                        <label
-                          key={stu.id}
-                          className="px-3 py-2 flex items-center justify-between gap-3 text-[13px] hover:bg-[#FAF8F3] cursor-pointer"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => handleToggleManualStudent(stu.id)}
-                              className="accent-[#15333A]"
-                            />
-                            <span className="font-mono text-[12px] text-[#566B70] shrink-0">
-                              {stu.nim_nidn}
-                            </span>
-                            <span className="truncate font-medium text-[#15333A]">
-                              {stu.nama}
-                            </span>
-                          </div>
-                          {!stu.aktif && (
-                            <span className="px-2 py-0.5 rounded-full bg-[#F7EAE1] text-[11px] font-medium text-[#9A4213] shrink-0">
-                              Akun Nonaktif
-                            </span>
-                          )}
-                        </label>
-                      );
-                    })
-                  )}
-                </div>
-              </form>
-            )}
-          </div>
-        )}
-
-        {/* Daftar Roster Periode (Angkatan Terpilih) */}
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setRosterClassFilter('ALL')}
-                className={[
-                  'h-[30px] px-3 rounded-full text-[12px] font-medium border cursor-pointer transition-colors',
-                  rosterClassFilter === 'ALL'
-                    ? 'bg-[#15333A] border-[#15333A] text-white'
-                    : 'bg-[#FAF8F3] border-[#E4DFD4] text-[#334B51] hover:bg-[#EFECE4]',
-                ].join(' ')}
-              >
-                Semua ({cohortRoster.length})
-              </button>
-              {cohortClasses.map((klass) => (
-                <button
-                  key={klass.id}
-                  type="button"
-                  onClick={() => setRosterClassFilter(klass.id)}
-                  className={[
-                    'h-[30px] px-3 rounded-full text-[12px] font-medium border cursor-pointer transition-colors',
-                    rosterClassFilter === klass.id
-                      ? 'bg-[#15333A] border-[#15333A] text-white'
-                      : 'bg-[#FAF8F3] border-[#E4DFD4] text-[#334B51] hover:bg-[#EFECE4]',
-                  ].join(' ')}
-                >
-                  {klass.label} ({rosterCountsByClass[klass.id]?.total || 0})
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <select
-                aria-label="Filter status roster"
-                value={rosterStatusFilter}
-                onChange={(e) => setRosterStatusFilter(e.target.value)}
-                className="h-[34px] px-2.5 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[12px]"
-              >
-                <option value="ALL">Semua status</option>
-                {STATUS_MAHASISWA_OPTIONS.map((st) => (
-                  <option key={st} value={st}>
-                    {st}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="text"
-                aria-label="Cari mahasiswa di roster"
-                value={rosterSearch}
-                onChange={(e) => setRosterSearch(e.target.value)}
-                placeholder="Cari NIM / nama..."
-                className="h-[34px] w-[190px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[12px]"
-              />
-            </div>
-          </div>
-
-          <div className="overflow-x-auto border border-[#E4DFD4] rounded-[10px]">
-            <table className="w-full text-left border-collapse text-[13px]">
-              <thead>
-                <tr className="bg-[#FAF8F3] border-b border-[#E4DFD4] text-[11.5px] font-semibold text-[#566B70]">
-                  <th className="py-2.5 px-4">NIM</th>
-                  <th className="py-2.5 px-4">Nama Mahasiswa</th>
-                  <th className="py-2.5 px-4">Kelas</th>
-                  <th className="py-2.5 px-4">Status</th>
-                  <th className="py-2.5 px-4 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFECE4]">
-                {filteredRoster.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="py-6 px-4 text-center text-[13px] text-[#566B70]"
-                    >
-                      {cohortRoster.length === 0
-                        ? 'Belum ada mahasiswa angkatan ini pada roster periode.'
-                        : 'Tidak ada data roster sesuai filter.'}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredRoster.map((entry) => {
-                    const student = studentById[entry.mahasiswa_id];
-                    const rowBusy =
-                      isPeriodLocked ||
-                      busyKey === entry.id ||
-                      busyKey === 'bulk-roster';
-                    return (
-                      <tr key={entry.id} className="hover:bg-[#FAF8F3]/60">
-                        <td className="py-2.5 px-4 font-mono text-[12px] text-[#566B70]">
-                          {student?.nim_nidn || entry.mahasiswa_id}
-                        </td>
-                        <td className="py-2.5 px-4 font-medium text-[#15333A]">
-                          {student?.nama || '—'}
-                        </td>
-                        <td className="py-2.5 px-4">
-                          <select
-                            aria-label={`Ubah kelas ${student?.nama || entry.mahasiswa_id}`}
-                            value={entry.kelas_periode_id}
-                            disabled={rowBusy}
-                            onChange={(e) =>
-                              handleRosterClassChange(entry, e.target.value)
-                            }
-                            className="h-[30px] px-2 rounded-[7px] border border-[#E4DFD4] bg-[#FAF8F3] text-[12px] disabled:opacity-60"
-                          >
-                            {cohortClasses.map((k) => (
-                              <option key={k.id} value={k.id}>
-                                {k.label}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td className="py-2.5 px-4">
-                          <select
-                            aria-label={`Ubah status ${student?.nama || entry.mahasiswa_id}`}
-                            value={entry.status}
-                            disabled={rowBusy}
-                            onChange={(e) =>
-                              handleRosterStatus(entry, e.target.value)
-                            }
-                            className={[
-                              'h-[30px] px-2.5 rounded-[7px] border text-[12px] font-medium disabled:opacity-60',
-                              entry.status === 'Aktif'
-                                ? 'border-[#C6DFD7] bg-[#E6F2EE] text-[#1A5C4D]'
-                                : 'border-[#E4DFD4] bg-[#F3EFE6] text-[#566B70]',
-                            ].join(' ')}
-                          >
-                            {STATUS_MAHASISWA_OPTIONS.map((st) => (
-                              <option key={st} value={st}>
-                                {st}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td className="py-2.5 px-4 text-right">
-                          <button
-                            type="button"
-                            disabled={rowBusy}
-                            onClick={() => handleDeleteRoster(entry)}
-                            className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] text-[#B55824] hover:bg-[#FAF8F3] cursor-pointer disabled:opacity-50"
-                          >
-                            Keluarkan
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+      )}
     </div>
   );
 }

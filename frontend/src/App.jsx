@@ -17,11 +17,13 @@ import AdminPaketPenugasanPage from './pages/admin/AdminPaketPenugasanPage.jsx';
 import AdminPenggunaPage from './pages/admin/AdminPenggunaPage.jsx';
 import AdminPeriodePage from './pages/admin/AdminPeriodePage.jsx';
 import AdminProfilLulusanPage from './pages/admin/AdminProfilLulusanPage.jsx';
+import DosenCapaianMahasiswaPage from './pages/dosen/DosenCapaianMahasiswaPage.jsx';
 import DosenCapaianPage from './pages/dosen/DosenCapaianPage.jsx';
 import DosenDashboardPage from './pages/dosen/DosenDashboardPage.jsx';
 import DosenInputNilaiPage from './pages/dosen/DosenInputNilaiPage.jsx';
 import DosenProfilLulusanPage from './pages/dosen/DosenProfilLulusanPage.jsx';
 import DosenRancanganPage from './pages/dosen/DosenRancanganPage.jsx';
+import DosenRpsPage from './pages/dosen/DosenRpsPage.jsx';
 import ForceChangePasswordPage from './pages/ForceChangePasswordPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -30,6 +32,7 @@ import MahasiswaDashboardPage from './pages/mahasiswa/MahasiswaDashboardPage.jsx
 import MahasiswaMataKuliahPage from './pages/mahasiswa/MahasiswaMataKuliahPage.jsx';
 import MahasiswaProfilLulusanPage from './pages/mahasiswa/MahasiswaProfilLulusanPage.jsx';
 import MahasiswaRincianPage from './pages/mahasiswa/MahasiswaRincianPage.jsx';
+import MahasiswaTugasTambahanPage from './pages/mahasiswa/MahasiswaTugasTambahanPage.jsx';
 
 export default function App() {
   return (
@@ -52,6 +55,7 @@ export default function App() {
         <Route index element={<MahasiswaDashboardPage />} />
         <Route path="mata-kuliah" element={<MahasiswaMataKuliahPage />} />
         <Route path="rincian" element={<MahasiswaRincianPage />} />
+        <Route path="tugas-tambahan" element={<MahasiswaTugasTambahanPage />} />
         <Route path="capaian" element={<MahasiswaCapaianPage />} />
         <Route path="profil-lulusan" element={<MahasiswaProfilLulusanPage />} />
       </Route>
@@ -69,8 +73,23 @@ export default function App() {
         <Route index element={<DosenDashboardPage />} />
         <Route path="rancangan" element={<DosenRancanganPage />} />
         <Route path="rancangan/:rancanganId" element={<DosenRancanganPage />} />
+        <Route path="rps" element={<DosenRpsPage />} />
+        <Route path="rps/:rancanganId" element={<DosenRpsPage />} />
         <Route path="nilai" element={<DosenInputNilaiPage />} />
         <Route path="nilai/:kelasMkId" element={<DosenInputNilaiPage />} />
+        <Route
+          path="nilai/:kelasMkId/:instrumenId"
+          element={<DosenInputNilaiPage />}
+        />
+        <Route path="mahasiswa" element={<DosenCapaianMahasiswaPage />} />
+        <Route
+          path="mahasiswa/:kelasMkId"
+          element={<DosenCapaianMahasiswaPage />}
+        />
+        <Route
+          path="mahasiswa/:kelasMkId/:mahasiswaId"
+          element={<DosenCapaianMahasiswaPage />}
+        />
         <Route path="capaian" element={<DosenCapaianPage />} />
         <Route path="profil-lulusan" element={<DosenProfilLulusanPage />} />
       </Route>

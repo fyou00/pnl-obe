@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ProfilLulusanOverview from '../../components/dashboard/ProfilLulusanOverview.jsx';
 import { LoadingSkeleton } from '../../components/states/SystemStates.jsx';
+import { PencilIcon, TrashIcon } from '../../components/ui/ActionIcons.jsx';
+import NeuActionButton from '../../components/ui/NeuActionButton.jsx';
 import { useAdminWorkspace } from '../../context/AdminWorkspaceContext.jsx';
 import {
   createProfilLulusan,
@@ -36,6 +38,8 @@ export default function AdminProfilLulusanPage() {
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
 
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [createModalError, setCreateModalError] = useState('');
   const [createForm, setCreateForm] = useState({
     kode_pl: '',
     nama_pl: '',
@@ -84,6 +88,31 @@ export default function AdminProfilLulusanPage() {
     loadOverview();
   }, [loadOverview]);
 
+  useEffect(() => {
+    if (!createModalOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape' && busyId !== 'create') {
+        setCreateModalOpen(false);
+        setCreateModalError('');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [busyId, createModalOpen]);
+
+  const openCreateModal = () => {
+    setError('');
+    setFeedback('');
+    setCreateModalError('');
+    setCreateForm({
+      kode_pl: '',
+      nama_pl: '',
+      bidang_kerja: '',
+      deskripsi: '',
+    });
+    setCreateModalOpen(true);
+  };
+
   const dirtyPlIds = useMemo(() => {
     if (!isDraft || !overview?.profil_lulusan) return [];
     return overview.profil_lulusan
@@ -94,6 +123,7 @@ export default function AdminProfilLulusanPage() {
   const handleCreate = async (e) => {
     e.preventDefault();
     if (!selectedCurriculumId || !isDraft) return;
+    setCreateModalError('');
     setError('');
     setFeedback('');
     setBusyId('create');
@@ -104,6 +134,7 @@ export default function AdminProfilLulusanPage() {
         bidang_kerja: createForm.bidang_kerja.trim() || null,
         deskripsi: createForm.deskripsi.trim(),
       });
+      setCreateModalOpen(false);
       setCreateForm({
         kode_pl: '',
         nama_pl: '',
@@ -113,7 +144,7 @@ export default function AdminProfilLulusanPage() {
       setFeedback('Profil Lulusan baru berhasil ditambahkan ke kurikulum Draft.');
       await loadOverview();
     } catch (err) {
-      setError(err.message || 'Gagal menambah Profil Lulusan.');
+      setCreateModalError(err.message || 'Gagal menambah Profil Lulusan.');
     } finally {
       setBusyId('');
     }
@@ -206,123 +237,9 @@ export default function AdminProfilLulusanPage() {
     }
   };
 
-  const createSection = isDraft ? (
-    <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6">
-      <h2 className="text-[17px] font-semibold text-[#15333A]">
-        Tambah Profil Lulusan
-      </h2>
-      <form onSubmit={handleCreate} className="mt-4 flex flex-col gap-4">
-        <div className="grid grid-cols-1 md:grid-cols-[160px_1fr_1fr] gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="pl-create-kode"
-              className="text-[12px] font-medium text-[#334B51]"
-            >
-              Kode PL
-            </label>
-            <input
-              id="pl-create-kode"
-              type="text"
-              required
-              maxLength={10}
-              value={createForm.kode_pl}
-              onChange={(e) =>
-                setCreateForm((prev) => ({
-                  ...prev,
-                  kode_pl: e.target.value,
-                }))
-              }
-              placeholder="PL-01"
-              className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="pl-create-nama"
-              className="text-[12px] font-medium text-[#334B51]"
-            >
-              Nama Profil Lulusan
-            </label>
-            <input
-              id="pl-create-nama"
-              type="text"
-              required
-              maxLength={150}
-              value={createForm.nama_pl}
-              onChange={(e) =>
-                setCreateForm((prev) => ({
-                  ...prev,
-                  nama_pl: e.target.value,
-                }))
-              }
-              placeholder="Rekayasa Aplikasi (Application Engineer)"
-              className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="pl-create-bidang"
-              className="text-[12px] font-medium text-[#334B51]"
-            >
-              Bidang Kerja (pisahkan dengan koma)
-            </label>
-            <input
-              id="pl-create-bidang"
-              type="text"
-              value={createForm.bidang_kerja}
-              onChange={(e) =>
-                setCreateForm((prev) => ({
-                  ...prev,
-                  bidang_kerja: e.target.value,
-                }))
-              }
-              placeholder="Web Developer, Backend Engineer, QA Engineer"
-              className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-end">
-          <div className="flex-1 flex flex-col gap-1.5">
-            <label
-              htmlFor="pl-create-deskripsi"
-              className="text-[12px] font-medium text-[#334B51]"
-            >
-              Deskripsi Profil Lulusan
-            </label>
-            <textarea
-              id="pl-create-deskripsi"
-              required
-              rows={2}
-              value={createForm.deskripsi}
-              onChange={(e) =>
-                setCreateForm((prev) => ({
-                  ...prev,
-                  deskripsi: e.target.value,
-                }))
-              }
-              placeholder="Mampu merancang, mengembangkan, dan menguji perangkat lunak..."
-              className="px-3 py-2 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={busyId === 'create'}
-            className="h-[38px] px-4 rounded-[7px] bg-[#15333A] hover:bg-[#193A40] text-white transition-colors text-[12.5px] font-semibold cursor-pointer disabled:opacity-60 shrink-0"
-          >
-            {busyId === 'create' ? 'Menyimpan...' : '+ Tambah Profil Lulusan'}
-          </button>
-        </div>
-      </form>
-    </section>
-  ) : null;
-
   return (
-    <div className="max-w-[1136px] flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-6">
+    <div className="w-full flex flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-semibold leading-[34px] text-[#15333A]">
             Profil Lulusan &amp; Matriks PL–CPL
@@ -333,27 +250,35 @@ export default function AdminProfilLulusanPage() {
           </p>
         </div>
 
-        <select
-          aria-label="Pilih versi kurikulum"
-          value={selectedCurriculumId}
-          onChange={(e) => {
-            setSelectedCurriculumId(e.target.value);
-            setEditingId('');
-            setFeedback('');
-          }}
-          disabled={curricula.length === 0}
-          className="min-w-[240px] h-[38px] px-3 rounded-[7px] bg-white border border-[#E4DFD4] text-[12px] font-medium"
-        >
-          {curricula.length === 0 ? (
-            <option value="">Belum ada kurikulum</option>
-          ) : (
-            curricula.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.nama} ({item.status})
-              </option>
-            ))
+        <div className="flex flex-wrap items-center gap-2.5">
+          <select
+            aria-label="Pilih versi kurikulum"
+            value={selectedCurriculumId}
+            onChange={(e) => {
+              setSelectedCurriculumId(e.target.value);
+              setEditingId('');
+              setFeedback('');
+            }}
+            disabled={curricula.length === 0}
+            className="min-w-[220px] h-[40px] px-3 rounded-[10px] bg-white border border-[#E4DFD4] text-[12.5px] font-medium text-[#15333A]"
+          >
+            {curricula.length === 0 ? (
+              <option value="">Belum ada kurikulum</option>
+            ) : (
+              curricula.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.nama} ({item.status})
+                </option>
+              ))
+            )}
+          </select>
+
+          {isDraft && (
+            <NeuActionButton onClick={openCreateModal}>
+              Tambah Profil Lulusan
+            </NeuActionButton>
           )}
-        </select>
+        </div>
       </div>
 
       {selectedCurriculum && !isDraft && (
@@ -397,13 +322,14 @@ export default function AdminProfilLulusanPage() {
           onToggleMatrixLink={handleToggleMatrixLink}
           onSaveMatrix={handleSaveMatrix}
           onResetMatrix={handleResetMatrix}
-          listTopContent={createSection}
           renderCardActions={
             isDraft
               ? (pl) => (
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="inline-flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
+                      title={`Edit ${pl.kode_pl}`}
+                      aria-label={`Edit ${pl.kode_pl}`}
                       onClick={() => {
                         setEditingId(pl.id);
                         setEditForm({
@@ -413,17 +339,19 @@ export default function AdminProfilLulusanPage() {
                           deskripsi: pl.deskripsi,
                         });
                       }}
-                      className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] font-medium text-[#15333A] hover:bg-[#FAF8F3] cursor-pointer"
+                      className="w-[32px] h-[32px] rounded-[7px] border border-[#E4DFD4] bg-white hover:border-[#15333A] hover:bg-[#FAF8F3] text-[#566B70] hover:text-[#15333A] inline-flex items-center justify-center cursor-pointer transition-colors"
                     >
-                      Ubah
+                      <PencilIcon />
                     </button>
                     <button
                       type="button"
+                      title={`Hapus ${pl.kode_pl}`}
+                      aria-label={`Hapus ${pl.kode_pl}`}
                       disabled={busyId === pl.id}
                       onClick={() => handleDelete(pl)}
-                      className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] font-medium text-[#B55824] hover:bg-[#F7EAE1] cursor-pointer disabled:opacity-60"
+                      className="w-[32px] h-[32px] rounded-[7px] border border-transparent hover:border-[#FECDCA] hover:bg-[#FEF3F2] text-[#7A8C90] hover:text-[#B42318] inline-flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50"
                     >
-                      {busyId === pl.id ? 'Menghapus...' : 'Hapus'}
+                      <TrashIcon />
                     </button>
                   </div>
                 )
@@ -434,7 +362,7 @@ export default function AdminProfilLulusanPage() {
             return (
               <section className="bg-white border-2 border-[#15333A]/30 rounded-[12px] p-6">
                 <h3 className="text-[15px] font-semibold text-[#15333A] mb-3">
-                  Ubah Profil Lulusan · {pl.kode_pl}
+                  Edit Profil Lulusan · {pl.kode_pl}
                 </h3>
                 <form onSubmit={handleUpdate} className="flex flex-col gap-3.5">
                   <div className="grid grid-cols-1 md:grid-cols-[150px_1fr_1fr] gap-3.5">
@@ -442,7 +370,7 @@ export default function AdminProfilLulusanPage() {
                       type="text"
                       required
                       maxLength={10}
-                      aria-label="Ubah kode PL"
+                      aria-label="Edit kode PL"
                       value={editForm.kode_pl}
                       onChange={(e) =>
                         setEditForm((prev) => ({
@@ -456,7 +384,7 @@ export default function AdminProfilLulusanPage() {
                       type="text"
                       required
                       maxLength={150}
-                      aria-label="Ubah nama PL"
+                      aria-label="Edit nama PL"
                       value={editForm.nama_pl}
                       onChange={(e) =>
                         setEditForm((prev) => ({
@@ -468,7 +396,7 @@ export default function AdminProfilLulusanPage() {
                     />
                     <input
                       type="text"
-                      aria-label="Ubah bidang kerja"
+                      aria-label="Edit bidang kerja"
                       value={editForm.bidang_kerja}
                       onChange={(e) =>
                         setEditForm((prev) => ({
@@ -483,7 +411,7 @@ export default function AdminProfilLulusanPage() {
                   <textarea
                     required
                     rows={2}
-                    aria-label="Ubah deskripsi PL"
+                    aria-label="Edit deskripsi PL"
                     value={editForm.deskripsi}
                     onChange={(e) =>
                       setEditForm((prev) => ({
@@ -504,7 +432,7 @@ export default function AdminProfilLulusanPage() {
                     <button
                       type="submit"
                       disabled={busyId === pl.id}
-                      className="h-[34px] px-4 rounded-[7px] bg-[#15333A] hover:bg-[#193A40] text-white text-[12px] font-semibold cursor-pointer disabled:opacity-60"
+                      className="loka-glass-btn-green h-[34px] px-4 rounded-[8px] text-[12px] font-semibold cursor-pointer"
                     >
                       {busyId === pl.id ? 'Menyimpan...' : 'Simpan'}
                     </button>
@@ -514,6 +442,179 @@ export default function AdminProfilLulusanPage() {
             );
           }}
         />
+      )}
+
+      {/* Modal Tambah Profil Lulusan */}
+      {createModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-tambah-pl-title"
+          onClick={() => {
+            if (busyId !== 'create') {
+              setCreateModalOpen(false);
+              setCreateModalError('');
+            }
+          }}
+          className="fixed inset-0 z-50 loka-modal-backdrop flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[480px] bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_20px_50px_rgba(28,25,23,0.18)] flex flex-col gap-5"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="modal-tambah-pl-title"
+                  className="text-[18px] font-semibold text-[#15333A]"
+                >
+                  Tambah Profil Lulusan
+                </h2>
+                <p className="text-[12.5px] text-[#566B70] mt-1">
+                  Tambahkan profil lulusan pada kurikulum Draft{' '}
+                  <strong>{selectedCurriculum?.kode_kurikulum}</strong>.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup popup"
+                disabled={busyId === 'create'}
+                onClick={() => {
+                  setCreateModalOpen(false);
+                  setCreateModalError('');
+                }}
+                className="w-7 h-7 rounded-[7px] text-[#566B70] hover:bg-[#FAF8F3] hover:text-[#15333A] inline-flex items-center justify-center cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {createModalError && (
+              <div
+                role="alert"
+                className="rounded-[9px] bg-[#F7EAE1] border border-[#E8B899] px-3.5 py-2.5 text-[12.5px] text-[#9A4213]"
+              >
+                {createModalError}
+              </div>
+            )}
+
+            <form onSubmit={handleCreate} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="pl-create-kode"
+                  className="text-[12.5px] font-medium text-[#15333A]"
+                >
+                  Kode PL
+                </label>
+                <input
+                  id="pl-create-kode"
+                  type="text"
+                  required
+                  maxLength={10}
+                  value={createForm.kode_pl}
+                  onChange={(e) =>
+                    setCreateForm((prev) => ({
+                      ...prev,
+                      kode_pl: e.target.value,
+                    }))
+                  }
+                  placeholder="Contoh: PL-01"
+                  className="loka-field h-[40px] px-3 text-[13.5px] text-[#15333A] placeholder:text-[#7A8C90]"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="pl-create-nama"
+                  className="text-[12.5px] font-medium text-[#15333A]"
+                >
+                  Nama Profil Lulusan
+                </label>
+                <input
+                  id="pl-create-nama"
+                  type="text"
+                  required
+                  maxLength={150}
+                  value={createForm.nama_pl}
+                  onChange={(e) =>
+                    setCreateForm((prev) => ({
+                      ...prev,
+                      nama_pl: e.target.value,
+                    }))
+                  }
+                  placeholder="Contoh: Rekayasa Aplikasi (Application Engineer)"
+                  className="loka-field h-[40px] px-3 text-[13.5px] text-[#15333A] placeholder:text-[#7A8C90]"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="pl-create-bidang"
+                  className="text-[12.5px] font-medium text-[#15333A]"
+                >
+                  Bidang Kerja (pisahkan dengan koma)
+                </label>
+                <input
+                  id="pl-create-bidang"
+                  type="text"
+                  value={createForm.bidang_kerja}
+                  onChange={(e) =>
+                    setCreateForm((prev) => ({
+                      ...prev,
+                      bidang_kerja: e.target.value,
+                    }))
+                  }
+                  placeholder="Web Developer, Backend Engineer, QA Engineer"
+                  className="loka-field h-[40px] px-3 text-[13.5px] text-[#15333A] placeholder:text-[#7A8C90]"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="pl-create-deskripsi"
+                  className="text-[12.5px] font-medium text-[#15333A]"
+                >
+                  Deskripsi Profil Lulusan
+                </label>
+                <textarea
+                  id="pl-create-deskripsi"
+                  required
+                  rows={3}
+                  value={createForm.deskripsi}
+                  onChange={(e) =>
+                    setCreateForm((prev) => ({
+                      ...prev,
+                      deskripsi: e.target.value,
+                    }))
+                  }
+                  placeholder="Mampu merancang, mengembangkan, dan menguji perangkat lunak..."
+                  className="loka-field px-3 py-2.5 text-[13.5px] text-[#15333A] placeholder:text-[#7A8C90]"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={busyId === 'create'}
+                  onClick={() => {
+                    setCreateModalOpen(false);
+                    setCreateModalError('');
+                  }}
+                  className="h-[38px] px-4 rounded-[8px] border border-[#E4DFD4] bg-white text-[13px] font-medium text-[#334B51] cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={busyId === 'create'}
+                  className="loka-glass-btn-green h-[38px] px-4 rounded-[9px] text-[13px] font-semibold cursor-pointer"
+                >
+                  {busyId === 'create' ? 'Menyimpan...' : 'Simpan Profil Lulusan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

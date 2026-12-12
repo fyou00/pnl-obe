@@ -51,6 +51,7 @@ from app.models import (
     SubCPMK,
     User,
 )
+from app.services.assessment import split_kind_weight
 
 KodeProdi = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20)]
 KodeKurikulum = Annotated[
@@ -71,7 +72,7 @@ RegularClassCode = Literal["A", "B", "C", "D", "E"]
 SemesterKind = Literal["Ganjil", "Genap"]
 PeriodStatus = Literal["Dibuka", "Ditutup"]
 StudentStatus = Literal["Aktif", "Nonaktif"]
-InstrumentKind = Literal["Tugas", "Kuis", "Praktikum", "UTS", "UAS"]
+InstrumentKind = Literal["Tugas", "Kuis", "UTS", "UAS"]
 
 
 class DemoSeedSettings(DatabaseSettings):
@@ -122,7 +123,7 @@ class DemoAssignmentItem(DemoPayload):
 class DemoInstrumentItem(DemoPayload):
     nama_instrumen: Nama
     jenis_instrumen: InstrumentKind
-    bobot_persentase: Weight
+    bobot_persentase: Weight | None = None
 
 
 class DemoSubCpmkItem(DemoPayload):
@@ -177,21 +178,21 @@ class DemoDesignItem(DemoPayload):
         cpmk_codes = [item.kode_cpmk for item in self.cpmk]
         if len(set(cpmk_codes)) != len(cpmk_codes):
             raise ValueError(f"Kode CPMK duplikat pada rancangan {self.kode_mk}")
-        instrument_names = [
-            inst.nama_instrumen
-            for cpmk in self.cpmk
-            for sub in cpmk.sub_cpmk
-            for inst in sub.instrumen
+        instruments = [
+            inst for cpmk in self.cpmk for sub in cpmk.sub_cpmk for inst in sub.instrumen
         ]
+        instrument_names = [inst.nama_instrumen for inst in instruments]
         if len(set(instrument_names)) != len(instrument_names):
             raise ValueError(f"Nama instrumen duplikat pada rancangan {self.kode_mk}")
+        by_kind: dict[str, list[DemoInstrumentItem]] = {}
+        for inst in instruments:
+            by_kind.setdefault(inst.jenis_instrumen, []).append(inst)
+        for kind, items in by_kind.items():
+            if any(item.bobot_persentase is None for item in items):
+                for item, weight in zip(items, split_kind_weight(kind, len(items)), strict=True):
+                    item.bobot_persentase = weight
         total_weight = sum(
-            (
-                inst.bobot_persentase
-                for cpmk in self.cpmk
-                for sub in cpmk.sub_cpmk
-                for inst in sub.instrumen
-            ),
+            (inst.bobot_persentase or Decimal("0.00") for inst in instruments),
             Decimal("0.00"),
         )
         if total_weight > Decimal("100.00"):

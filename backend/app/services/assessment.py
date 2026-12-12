@@ -26,6 +26,52 @@ from app.services import academic
 from app.services.access import require_class_access
 from app.services.curriculum import conflict, owned, snapshot, transaction
 
+KIND_TOTAL_WEIGHTS: dict[str, Decimal] = {
+    "Tugas": Decimal("10.00"),
+    "Kuis": Decimal("15.00"),
+    "UTS": Decimal("35.00"),
+    "UAS": Decimal("40.00"),
+}
+KIND_LABELS: dict[str, str] = {
+    "Tugas": "Tugas",
+    "Kuis": "Quiz",
+    "UTS": "UTS",
+    "UAS": "UAS",
+}
+
+
+def split_kind_weight(kind: str, count: int) -> list[Decimal]:
+    """Split fixed category weight evenly into exact Decimal(0.01) parts."""
+    if count <= 0:
+        return []
+    total_cents = int(KIND_TOTAL_WEIGHTS[kind] * 100)
+    if count > total_cents:
+        conflict(f"Jumlah instrumen {kind} melebihi batas pembagian bobot")
+    base_cents, rem_cents = divmod(total_cents, count)
+    return [
+        (Decimal(base_cents + (1 if idx < rem_cents else 0)) / Decimal(100)).quantize(
+            Decimal("0.01")
+        )
+        for idx in range(count)
+    ]
+
+
+def rebalance_kind_weights(db, design_id, kinds: set[str] | None = None) -> None:
+    """Recompute bobot_persentase for all instruments of affected kind(s) in a design."""
+    for kind in sorted(kinds or KIND_TOTAL_WEIGHTS.keys()):
+        if kind not in KIND_TOTAL_WEIGHTS:
+            continue
+        rows = list(
+            db.scalars(
+                instrument_query(design_id)
+                .where(InstrumenPenilaian.jenis_instrumen == kind)
+                .order_by(InstrumenPenilaian.id)
+                .execution_options(populate_existing=True)
+            )
+        )
+        for row, weight in zip(rows, split_kind_weight(kind, len(rows)), strict=True):
+            row.bobot_persentase = weight
+
 
 def access_query(user):
     if user.role != "Dosen":
@@ -225,7 +271,22 @@ def summary(db, user, row):
             reasons.append(f"{cpmk.kode_cpmk}: pemetaan CPL belum lengkap/valid")
     weight = total_weight(db, row.id)
     if weight != Decimal("100.00"):
-        reasons.append("Total bobot instrumen belum 100.00%")
+        present_kinds = set(
+            db.scalars(
+                instrument_query(row.id)
+                .with_only_columns(InstrumenPenilaian.jenis_instrumen)
+                .distinct()
+            )
+        )
+        missing = [
+            KIND_LABELS[k] for k in ("Tugas", "Kuis", "UTS", "UAS") if k not in present_kinds
+        ]
+        if missing:
+            reasons.append(
+                f"Total bobot instrumen belum 100.00% (belum ada komponen: {', '.join(missing)})"
+            )
+        else:
+            reasons.append("Total bobot instrumen belum 100.00%")
     grades = has_grades(db, row.id)
     closed = periode.status == "Ditutup"
     prodi = db.get(Prodi, user.prodi_id)
@@ -366,8 +427,18 @@ def delete_cpmk(db, user, design_id, cpmk_id):
     with transaction(db):
         parent = editable(db, user, design_id)
         row = cpmk_row(db, design_id, cpmk_id)
+        affected_kinds = set(
+            db.scalars(
+                select(InstrumenPenilaian.jenis_instrumen)
+                .join(SubCPMK, InstrumenPenilaian.sub_cpmk_id == SubCPMK.id)
+                .where(SubCPMK.cpmk_id == row.id)
+            )
+        )
         academic.record(db, user, "delete", row, cpmk_view(db, row), periode_id=parent.periode_id)
         db.delete(row)
+        db.flush()
+        if affected_kinds:
+            rebalance_kind_weights(db, parent.id, affected_kinds)
 
 
 def create_sub(db, user, design_id, cpmk_id, payload):
@@ -400,22 +471,33 @@ def delete_sub(db, user, design_id, cpmk_id, sub_id):
     with transaction(db):
         parent = editable(db, user, design_id)
         row = sub_row(db, design_id, cpmk_id, sub_id)
+        affected_kinds = set(
+            db.scalars(
+                select(InstrumenPenilaian.jenis_instrumen).where(
+                    InstrumenPenilaian.sub_cpmk_id == row.id
+                )
+            )
+        )
         academic.record(db, user, "delete", row, sub_view(db, row), periode_id=parent.periode_id)
         db.delete(row)
-
-
-def check_weight(db, design_id, new_weight, old_weight=Decimal("0")):
-    if total_weight(db, design_id) - old_weight + new_weight > Decimal("100.00"):
-        conflict("Total bobot seluruh instrumen rancangan tidak boleh melebihi 100.00%")
+        db.flush()
+        if affected_kinds:
+            rebalance_kind_weights(db, parent.id, affected_kinds)
 
 
 def create_instrument(db, user, design_id, cpmk_id, sub_id, payload):
     with transaction(db):
         parent = editable(db, user, design_id)
         sub_row(db, design_id, cpmk_id, sub_id)
-        check_weight(db, design_id, payload.bobot_persentase)
-        row = InstrumenPenilaian(sub_cpmk_id=sub_id, **payload.model_dump())
+        row = InstrumenPenilaian(
+            sub_cpmk_id=sub_id,
+            nama_instrumen=payload.nama_instrumen,
+            jenis_instrumen=payload.jenis_instrumen,
+            bobot_persentase=KIND_TOTAL_WEIGHTS[payload.jenis_instrumen],
+        )
         db.add(row)
+        db.flush()
+        rebalance_kind_weights(db, parent.id, {payload.jenis_instrumen})
         db.flush()
         academic.record(
             db, user, "create", row, periode_id=parent.periode_id, after=row_snapshot(row)
@@ -428,15 +510,13 @@ def update_instrument(db, user, design_id, cpmk_id, sub_id, instrument_id, paylo
         parent = editable(db, user, design_id)
         row = instrument_row(db, design_id, cpmk_id, sub_id, instrument_id)
         changes = payload.model_dump(exclude_unset=True)
-        check_weight(
-            db,
-            design_id,
-            changes.get("bobot_persentase", row.bobot_persentase),
-            row.bobot_persentase,
-        )
+        old_kind = row.jenis_instrumen
         before = row_snapshot(row)
         for key, value in changes.items():
             setattr(row, key, value)
+        db.flush()
+        rebalance_kind_weights(db, parent.id, {old_kind, row.jenis_instrumen})
+        db.flush()
         academic.record(
             db, user, "update", row, before, periode_id=parent.periode_id, after=row_snapshot(row)
         )
@@ -447,8 +527,11 @@ def delete_instrument(db, user, design_id, cpmk_id, sub_id, instrument_id):
     with transaction(db):
         parent = editable(db, user, design_id)
         row = instrument_row(db, design_id, cpmk_id, sub_id, instrument_id)
+        kind = row.jenis_instrumen
         academic.record(db, user, "delete", row, row_snapshot(row), periode_id=parent.periode_id)
         db.delete(row)
+        db.flush()
+        rebalance_kind_weights(db, parent.id, {kind})
 
 
 def copy_design(db, user, target_id, payload):
@@ -476,6 +559,7 @@ def copy_design(db, user, target_id, payload):
         if total_weight(db, source.id) > Decimal("100.00"):
             conflict("Total bobot sumber tidak valid")
         before = snapshot(target)
+        sub_id_map = {}
         for cpmk in db.scalars(
             select(CPMK).where(CPMK.rancangan_id == source.id).order_by(CPMK.id)
         ):
@@ -495,6 +579,7 @@ def copy_design(db, user, target_id, payload):
                 )
                 db.add(copied_sub)
                 db.flush()
+                sub_id_map[sub.id] = copied_sub.id
                 for instrument in db.scalars(
                     select(InstrumenPenilaian)
                     .where(InstrumenPenilaian.sub_cpmk_id == sub.id)
@@ -508,6 +593,9 @@ def copy_design(db, user, target_id, payload):
                             bobot_persentase=instrument.bobot_persentase,
                         )
                     )
+        from app.services.rps import copy_rps_for_design
+
+        copy_rps_for_design(db, source.id, target.id, sub_id_map)
         target.sumber_rancangan_id = source.id
         db.flush()
         academic.record(

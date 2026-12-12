@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import AnimatedNavIcon from '../../components/icons/AnimatedNavIcon.jsx';
 import RadarCapaianChart, {
   formatIndonesianPercent,
 } from '../../components/dashboard/RadarCapaianChart.jsx';
@@ -9,12 +8,20 @@ import {
   LoadingSkeleton,
   LockedPeriodBanner,
 } from '../../components/states/SystemStates.jsx';
+import { DownloadIcon } from '../../components/ui/ActionIcons.jsx';
+import NeuActionButton from '../../components/ui/NeuActionButton.jsx';
+import SegmentedControl from '../../components/ui/SegmentedControl.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useMahasiswaWorkspace } from '../../context/MahasiswaWorkspaceContext.jsx';
 import {
   exportMahasiswaCapaianSaya,
   getMahasiswaCapaianSaya,
 } from '../../lib/mahasiswaApi.js';
+
+const SCOPE_OPTIONS = [
+  { value: 'periode', label: 'Periode Terpilih' },
+  { value: 'kumulatif', label: 'Kumulatif' },
+];
 
 export default function MahasiswaDashboardPage() {
   const { user } = useAuth();
@@ -70,7 +77,7 @@ export default function MahasiswaDashboardPage() {
         kumulatif,
         format,
       });
-      setNotice(`Berkas ${filename} berhasil diunduh.`);
+      setNotice(`File ${filename} berhasil diunduh.`);
     } catch (err) {
       setError(err.message || `Gagal mengunduh laporan pribadi (${format}).`);
     } finally {
@@ -87,7 +94,7 @@ export default function MahasiswaDashboardPage() {
   const isBusy = loadingWorkspace || loadingAttainment;
 
   return (
-    <div className="max-w-[1136px] flex flex-col gap-6">
+    <div className="w-full flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#E6F0EE] border border-[#D4E3E0] text-[11.5px] font-semibold text-[#15333A]">
@@ -104,26 +111,24 @@ export default function MahasiswaDashboardPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
           <button
             type="button"
             disabled={!selectedPeriodId || Boolean(exporting)}
             onClick={() => handleExport('csv')}
-            className="obe-nav-trigger h-[38px] px-3.5 rounded-[8px] bg-white border border-[#E4DFD4] hover:border-[#15333A] text-[12.5px] font-semibold text-[#15333A] inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer transition-colors"
+            className="h-[40px] px-3.5 rounded-[10px] bg-white border border-[#E4DFD4] hover:border-[#15333A] hover:bg-[#FAF8F3] text-[12.5px] font-semibold text-[#15333A] inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer transition-colors"
           >
-            <AnimatedNavIcon name="download" size={15} />
+            <DownloadIcon />
             <span>{exporting === 'csv' ? 'Mengunduh...' : 'Unduh CSV'}</span>
           </button>
 
-          <button
-            type="button"
+          <NeuActionButton
+            icon={<DownloadIcon />}
             disabled={!selectedPeriodId || Boolean(exporting)}
             onClick={() => handleExport('pdf')}
-            className="obe-nav-trigger h-[38px] px-3.5 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-[12.5px] font-semibold text-white inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer transition-colors"
           >
-            <AnimatedNavIcon name="download" surface="dark" size={15} />
-            <span>{exporting === 'pdf' ? 'Mengunduh...' : 'Unduh PDF'}</span>
-          </button>
+            {exporting === 'pdf' ? 'Mengunduh...' : 'Unduh PDF'}
+          </NeuActionButton>
         </div>
       </div>
 
@@ -140,7 +145,7 @@ export default function MahasiswaDashboardPage() {
             onClick={refreshMahasiswaWorkspace}
             className="h-8 px-3 rounded-[7px] bg-white border border-[#FECDCA] text-[12px] font-semibold cursor-pointer"
           >
-            Muat ulang
+            Refresh
           </button>
         </div>
       )}
@@ -167,7 +172,8 @@ export default function MahasiswaDashboardPage() {
         <LoadingSkeleton variant="dashboard" />
       ) : !selectedPeriod ? (
         <div className="bg-white border border-[#E4DFD4] rounded-[12px] p-6 text-[13px] text-[#566B70]">
-          Belum ada penempatan periode akademik untuk akun Anda. Hubungi Admin Prodi apabila roster periode belum ditetapkan.
+          Belum ada penempatan periode akademik untuk akun Anda. Hubungi Admin
+          Prodi apabila roster periode belum ditetapkan.
         </div>
       ) : isTikOrInactive && !kumulatif ? (
         <EmptyTikState
@@ -178,54 +184,66 @@ export default function MahasiswaDashboardPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="min-h-[118px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-              <span className="text-[12.5px] font-medium text-[#566B70]">
-                Mata Kuliah Paket
+          {/* 4 Kartu KPI Glassmorphism */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="loka-glass-kpi min-h-[118px] p-5 flex flex-col justify-between gap-2">
+              <span className="relative text-[12.5px] font-medium text-[#566B70]">
+                Mata Kuliah Periode Ini
               </span>
-              <span className="text-[28px] font-semibold text-[#15333A] tabular-nums">
+              <span className="relative text-[28px] font-bold leading-[32px] text-[#15333A] tabular-nums">
                 {classes.length}
               </span>
-              <span className="text-[11px] text-[#7A8C90]">
-                Ditetapkan kampus (tanpa KRS mandiri)
+              <span className="relative text-[12px] text-[#566B70]">
+                Paket ditetapkan kampus
               </span>
             </div>
 
-            <div className="min-h-[118px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-              <span className="text-[12.5px] font-medium text-[#566B70]">
+            <div className="loka-glass-kpi min-h-[118px] p-5 flex flex-col justify-between gap-2">
+              <span className="relative text-[12.5px] font-medium text-[#566B70]">
                 CPL Lengkap
               </span>
-              <span className="text-[28px] font-semibold text-[#15333A] tabular-nums">
+              <span className="relative text-[28px] font-bold leading-[32px] text-[#15333A] tabular-nums">
                 {completeCplCount} / {cplResults.length}
               </span>
-              <span className="text-[11px] text-[#7A8C90]">
+              <span className="relative text-[12px] text-[#566B70]">
                 {kumulatif ? 'Kumulatif hingga periode ini' : 'Periode terpilih'}
               </span>
             </div>
 
-            <div className="min-h-[118px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-              <span className="text-[12.5px] font-medium text-[#566B70]">
-                Kelas & Status
+            <div className="loka-glass-kpi min-h-[118px] p-5 flex flex-col justify-between gap-2">
+              <span className="relative text-[12.5px] font-medium text-[#566B70]">
+                Kelas &amp; Status
               </span>
-              <span className="text-[22px] font-semibold text-[#15333A]">
-                {selectedPeriod.kelas}
-              </span>
-              <span className="text-[11px] text-[#7A8C90]">
-                Status: {selectedPeriod.status_mahasiswa}
+              <div className="relative flex items-center gap-2">
+                <span className="text-[22px] font-bold leading-[28px] text-[#15333A]">
+                  {selectedPeriod.kelas}
+                </span>
+                <span
+                  className={[
+                    'inline-flex items-center h-6 px-2.5 rounded-full text-[11px] font-semibold',
+                    selectedPeriod.status_mahasiswa === 'Aktif'
+                      ? 'bg-[#E6F2EE] text-[#1A5C4D]'
+                      : 'bg-[#F7EAE1] text-[#B55824]',
+                  ].join(' ')}
+                >
+                  {selectedPeriod.status_mahasiswa}
+                </span>
+              </div>
+              <span className="relative text-[12px] text-[#566B70]">
                 {selectedPeriod.semester_studi
-                  ? ` · Semester ${selectedPeriod.semester_studi}`
-                  : ''}
+                  ? `Semester studi ${selectedPeriod.semester_studi}`
+                  : selectedPeriod.tahun_akademik}
               </span>
             </div>
 
-            <div className="min-h-[118px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-              <span className="text-[12.5px] font-medium text-[#566B70]">
+            <div className="loka-glass-kpi min-h-[118px] p-5 flex flex-col justify-between gap-2">
+              <span className="relative text-[12.5px] font-medium text-[#566B70]">
                 Kurikulum Angkatan
               </span>
-              <span className="text-[20px] font-semibold text-[#15333A] truncate">
+              <span className="relative text-[20px] font-bold leading-[28px] text-[#15333A] truncate">
                 {selectedPeriod.kode_kurikulum}
               </span>
-              <span className="text-[11px] text-[#7A8C90]">
+              <span className="relative text-[12px] text-[#566B70]">
                 Angkatan {selectedPeriod.tahun_masuk}
               </span>
             </div>
@@ -238,36 +256,19 @@ export default function MahasiswaDashboardPage() {
                   Radar Capaian CPL Pribadi
                 </h2>
                 <p className="text-[12.5px] text-[#566B70] mt-1">
-                  Capaian aktual murni tanpa garis target dan tanpa data peserta lain.
+                  Capaian aktual murni tanpa garis target dan tanpa data peserta
+                  lain.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setKumulatif(false)}
-                  className={[
-                    'h-[32px] px-3 rounded-[7px] text-[12px] font-semibold cursor-pointer transition-colors',
-                    !kumulatif
-                      ? 'bg-[#15333A] text-white'
-                      : 'border border-[#E4DFD4] bg-white text-[#566B70] hover:text-[#15333A]',
-                  ].join(' ')}
-                >
-                  Periode Terpilih
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setKumulatif(true)}
-                  className={[
-                    'h-[32px] px-3 rounded-[7px] text-[12px] font-semibold cursor-pointer transition-colors',
-                    kumulatif
-                      ? 'bg-[#15333A] text-white'
-                      : 'border border-[#E4DFD4] bg-white text-[#566B70] hover:text-[#15333A]',
-                  ].join(' ')}
-                >
-                  Kumulatif
-                </button>
-              </div>
+              <SegmentedControl
+                ariaLabel="Cakupan capaian CPL"
+                variant="light"
+                size="sm"
+                value={kumulatif ? 'kumulatif' : 'periode'}
+                onChange={(val) => setKumulatif(val === 'kumulatif')}
+                options={SCOPE_OPTIONS}
+              />
             </div>
 
             <RadarCapaianChart
@@ -319,20 +320,21 @@ export default function MahasiswaDashboardPage() {
           </section>
 
           <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6 flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-[18px] font-semibold text-[#15333A]">
-                  Mata Kuliah Paket ({selectedPeriod.tahun_akademik}{' '}
+                  Mata Kuliah Periode ({selectedPeriod.tahun_akademik}{' '}
                   {selectedPeriod.semester})
                 </h2>
                 <p className="text-[12.5px] text-[#566B70] mt-0.5">
-                  Pilih salah satu mata kuliah untuk meninjau rincian nilai setiap instrumen dan CPMK.
+                  Pilih salah satu mata kuliah untuk melihat detail nilai
+                  setiap instrumen dan CPMK.
                 </p>
               </div>
 
               <Link
                 to="/mahasiswa/mata-kuliah"
-                className="text-[12.5px] font-semibold text-[#15333A] hover:text-[#CC6E38] transition-colors"
+                className="text-[12.5px] font-semibold text-[#15333A] hover:underline shrink-0"
               >
                 Lihat semua →
               </Link>
@@ -351,7 +353,7 @@ export default function MahasiswaDashboardPage() {
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#566B70]">
-                        <span className="font-semibold text-[#CC6E38]">
+                        <span className="font-mono font-semibold text-[#CC6E38]">
                           {cls.kode_mk}
                         </span>
                         <span>{cls.kelas}</span>
@@ -363,9 +365,9 @@ export default function MahasiswaDashboardPage() {
 
                     <Link
                       to={`/mahasiswa/rincian?kelas=${cls.id}`}
-                      className="h-8 px-3 rounded-[7px] bg-white border border-[#E4DFD4] hover:border-[#15333A] text-[12px] font-semibold text-[#15333A] inline-flex items-center justify-center transition-colors"
+                      className="h-[34px] px-3 rounded-[8px] bg-white border border-[#E4DFD4] hover:border-[#15333A] text-[12px] font-semibold text-[#15333A] inline-flex items-center justify-center transition-colors"
                     >
-                      Lihat Rincian Nilai →
+                      Lihat Detail Nilai →
                     </Link>
                   </div>
                 ))}

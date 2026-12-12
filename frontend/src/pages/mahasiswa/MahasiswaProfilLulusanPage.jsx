@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import ProfilLulusanOverview from '../../components/dashboard/ProfilLulusanOverview.jsx';
 import {
   LoadingSkeleton,
   LockedPeriodBanner,
 } from '../../components/states/SystemStates.jsx';
+import NeuActionButton from '../../components/ui/NeuActionButton.jsx';
 import { useMahasiswaWorkspace } from '../../context/MahasiswaWorkspaceContext.jsx';
 import { getProfilLulusanRingkasan } from '../../lib/adminApi.js';
 
 export default function MahasiswaProfilLulusanPage() {
+  const navigate = useNavigate();
   const { selectedPeriod } = useMahasiswaWorkspace();
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -35,7 +37,7 @@ export default function MahasiswaProfilLulusanPage() {
   }, [loadOverview]);
 
   return (
-    <div className="max-w-[1136px] flex flex-col gap-6">
+    <div className="w-full flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#E6F0EE] border border-[#D4E3E0] text-[11.5px] font-semibold text-[#15333A]">
@@ -50,12 +52,12 @@ export default function MahasiswaProfilLulusanPage() {
           </p>
         </div>
 
-        <Link
-          to="/mahasiswa/capaian"
-          className="h-[38px] px-4 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-white text-[12.5px] font-semibold inline-flex items-center transition-colors shrink-0"
+        <NeuActionButton
+          icon={null}
+          onClick={() => navigate('/mahasiswa/capaian')}
         >
-          Lihat Capaian CPL Saya →
-        </Link>
+          Lihat Capaian CPL Saya
+        </NeuActionButton>
       </div>
 
       <LockedPeriodBanner period={selectedPeriod} />

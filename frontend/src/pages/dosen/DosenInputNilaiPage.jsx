@@ -1,19 +1,52 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { LockedPeriodBanner } from '../../components/states/SystemStates.jsx';
-import { useDosenWorkspace } from '../../context/DosenWorkspaceContext.jsx';
 import {
-  getKelasMkCapaian,
-  getKelasMkNilai,
-  getKelasMkPeserta,
-} from '../../lib/adminApi.js';
-import { getKelasRancangan, saveKelasMkNilai } from '../../lib/dosenApi.js';
+  LoadingSkeleton,
+  LockedPeriodBanner,
+} from '../../components/states/SystemStates.jsx';
+import { RotateCcwIcon } from '../../components/ui/ActionIcons.jsx';
+import SearchInput from '../../components/ui/SearchInput.jsx';
+import SegmentedControl from '../../components/ui/SegmentedControl.jsx';
+import { useDosenWorkspace } from '../../context/DosenWorkspaceContext.jsx';
+import { getKelasMkNilai } from '../../lib/adminApi.js';
+import {
+  getKelasMkPesertaDetail,
+  getKelasRancangan,
+  saveKelasMkNilai,
+} from '../../lib/dosenApi.js';
+import {
+  GRADE_SCALE_LEGEND,
+  STANDARD_INSTRUMENT_KINDS,
+  getGradeBadgeClass,
+  getGradeLetter,
+  getInstrumentKindMeta,
+} from '../../lib/gradeScale.js';
+
+const KIND_ORDER = {
+  Tugas: 0,
+  Kuis: 1,
+  UTS: 2,
+  UAS: 3,
+};
+
+const ROW_FILTER_OPTIONS = [
+  { value: 'ALL', label: 'Semua' },
+  { value: 'INCOMPLETE', label: 'Belum Lengkap' },
+  { value: 'COMPLETE', label: 'Lengkap' },
+];
 
 function formatSavedScore(val) {
   if (val === null || val === undefined || val === '') return '';
   const num = Number(val);
   if (Number.isNaN(num)) return String(val);
-  return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, '');
+  return Number.isInteger(num)
+    ? String(num)
+    : num.toFixed(2).replace(/\.?0+$/, '');
+}
+
+function formatFinalScore(val) {
+  if (val === null || val === undefined || Number.isNaN(val)) return '—';
+  return Number(val).toFixed(2).replace('.', ',');
 }
 
 function validateScoreInput(rawValue, hasSavedServerValue) {
@@ -32,6 +65,77 @@ function validateScoreInput(rawValue, hasSavedServerValue) {
   return '';
 }
 
+function StatusCellIcon({ state, partialLabel = '' }) {
+  if (state === 'saved') {
+    return (
+      <span
+        title="Seluruh komponen tersimpan"
+        aria-label="Seluruh komponen tersimpan"
+        className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#E6F2EE] text-[#1A5C4D]"
+      >
+        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" fill="none" aria-hidden="true">
+          <path
+            d="M3.5 8.2L6.6 11.2L12.5 4.8"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+    );
+  }
+  if (state === 'dirty') {
+    return (
+      <span
+        title="Ada perubahan belum disimpan"
+        aria-label="Ada perubahan belum disimpan"
+        className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F7EAE1] border border-[#E8B899] text-[#CC6E38]"
+      >
+        <span className="w-2 h-2 rounded-full bg-[#CC6E38]" />
+      </span>
+    );
+  }
+  if (state === 'error') {
+    return (
+      <span
+        title="Ada nilai tidak valid"
+        aria-label="Ada nilai tidak valid"
+        className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318]"
+      >
+        <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" fill="none" aria-hidden="true">
+          <path
+            d="M8 4.5V8.5M8 11.3H8.01"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+      </span>
+    );
+  }
+  if (state === 'partial') {
+    return (
+      <span
+        title={`Terisi sebagian (${partialLabel})`}
+        aria-label={`Terisi sebagian (${partialLabel})`}
+        className="inline-flex items-center justify-center h-6 px-2 rounded-full bg-[#FAF8F3] border border-[#E4DFD4] text-[11px] font-medium tabular-nums text-[#566B70]"
+      >
+        {partialLabel}
+      </span>
+    );
+  }
+  return (
+    <span
+      title="Belum diisi"
+      aria-label="Belum diisi"
+      className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#FAF8F3] border border-[#E4DFD4] text-[#7A8C90] text-[12px]"
+    >
+      —
+    </span>
+  );
+}
+
 export default function DosenInputNilaiPage() {
   const { kelasMkId } = useParams();
   const navigate = useNavigate();
@@ -45,12 +149,20 @@ export default function DosenInputNilaiPage() {
   const [participants, setParticipants] = useState([]);
   const [serverScores, setServerScores] = useState({});
   const [draftScores, setDraftScores] = useState({});
-  const [attainment, setAttainment] = useState(null);
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [rowFilter, setRowFilter] = useState('ALL');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
+
+  useEffect(() => {
+    setFeedback('');
+    setError('');
+    setSearchQuery('');
+    setRowFilter('ALL');
+  }, [activeClassId]);
 
   const loadGradeSheet = useCallback(async () => {
     if (!activeClassId) {
@@ -58,19 +170,16 @@ export default function DosenInputNilaiPage() {
       setParticipants([]);
       setServerScores({});
       setDraftScores({});
-      setAttainment(null);
       return;
     }
     setLoading(true);
     setError('');
     try {
-      const [designData, participantIds, gradeRows, attainmentData] =
-        await Promise.all([
-          getKelasRancangan(activeClassId),
-          getKelasMkPeserta(activeClassId),
-          getKelasMkNilai(activeClassId),
-          getKelasMkCapaian(activeClassId),
-        ]);
+      const [designData, participantRows, gradeRows] = await Promise.all([
+        getKelasRancangan(activeClassId),
+        getKelasMkPesertaDetail(activeClassId),
+        getKelasMkNilai(activeClassId),
+      ]);
 
       const scoreMap = {};
       for (const row of gradeRows) {
@@ -80,10 +189,9 @@ export default function DosenInputNilaiPage() {
       }
 
       setDesign(designData);
-      setParticipants(participantIds);
+      setParticipants(participantRows);
       setServerScores(scoreMap);
       setDraftScores(scoreMap);
-      setAttainment(attainmentData);
     } catch (err) {
       setError(err.message || 'Gagal memuat lembar input nilai.');
     } finally {
@@ -109,14 +217,42 @@ export default function DosenInputNilaiPage() {
         }
       }
     }
-    return list;
+    list.sort((a, b) => {
+      const oa = KIND_ORDER[a.jenis_instrumen] ?? 99;
+      const ob = KIND_ORDER[b.jenis_instrumen] ?? 99;
+      if (oa !== ob) return oa - ob;
+      return a.nama_instrumen.localeCompare(b.nama_instrumen, 'id');
+    });
+
+    const countByKind = {};
+    for (const inst of list) {
+      countByKind[inst.jenis_instrumen] =
+        (countByKind[inst.jenis_instrumen] || 0) + 1;
+    }
+
+    return list.map((inst) => {
+      const meta = getInstrumentKindMeta(inst.jenis_instrumen);
+      const shortLabel =
+        countByKind[inst.jenis_instrumen] > 1 ? inst.nama_instrumen : meta.label;
+      return {
+        ...inst,
+        shortLabel,
+        weightNum: Number(inst.bobot_persentase ?? 0),
+      };
+    });
   }, [design]);
 
+  const coveredKinds = useMemo(
+    () => new Set(instruments.map((inst) => inst.jenis_instrumen)),
+    [instruments],
+  );
+
   const cellErrors = useMemo(() => {
+    if (instruments.length === 0) return {};
     const errors = {};
-    for (const studentId of participants) {
+    for (const student of participants) {
       for (const inst of instruments) {
-        const key = `${studentId}:${inst.id}`;
+        const key = `${student.mahasiswa_id}:${inst.id}`;
         const raw = draftScores[key] ?? '';
         const hasSaved = key in serverScores && serverScores[key] !== '';
         const msg = validateScoreInput(raw, hasSaved);
@@ -129,10 +265,11 @@ export default function DosenInputNilaiPage() {
   }, [draftScores, instruments, participants, serverScores]);
 
   const dirtyItems = useMemo(() => {
+    if (instruments.length === 0) return [];
     const changes = [];
-    for (const studentId of participants) {
+    for (const student of participants) {
       for (const inst of instruments) {
-        const key = `${studentId}:${inst.id}`;
+        const key = `${student.mahasiswa_id}:${inst.id}`;
         const raw = (draftScores[key] ?? '').trim();
         const saved = (serverScores[key] ?? '').trim();
         if (raw === '' || cellErrors[key]) continue;
@@ -143,9 +280,8 @@ export default function DosenInputNilaiPage() {
         if (numDraft !== numSaved) {
           changes.push({
             instrumen_id: inst.id,
-            mahasiswa_id: studentId,
+            mahasiswa_id: student.mahasiswa_id,
             nilai_mentah: numDraft,
-            instrumenNama: inst.nama_instrumen,
           });
         }
       }
@@ -153,10 +289,126 @@ export default function DosenInputNilaiPage() {
     return changes;
   }, [cellErrors, draftScores, instruments, participants, serverScores]);
 
+  const dirtyKeys = useMemo(
+    () =>
+      new Set(
+        dirtyItems.map((item) => `${item.mahasiswa_id}:${item.instrumen_id}`),
+      ),
+    [dirtyItems],
+  );
+
+  const studentRows = useMemo(() => {
+    return participants.map((student, idx) => {
+      let filledCount = 0;
+      let savedCount = 0;
+      let hasRowError = false;
+      let hasRowDirty = false;
+      let weightedSum = 0;
+      let weightTotal = 0;
+
+      for (const inst of instruments) {
+        const key = `${student.mahasiswa_id}:${inst.id}`;
+        const raw = (draftScores[key] ?? '').trim();
+        const saved = (serverScores[key] ?? '').trim();
+
+        if (cellErrors[key]) {
+          hasRowError = true;
+        }
+        if (dirtyKeys.has(key)) {
+          hasRowDirty = true;
+        }
+        if (saved !== '') {
+          savedCount += 1;
+        }
+        if (raw !== '' && !cellErrors[key]) {
+          const num = Number(raw.replace(',', '.'));
+          if (!Number.isNaN(num)) {
+            filledCount += 1;
+            weightedSum += num * inst.weightNum;
+            weightTotal += inst.weightNum;
+          }
+        }
+      }
+
+      const isComplete =
+        instruments.length > 0 &&
+        filledCount === instruments.length &&
+        !hasRowError &&
+        weightTotal > 0;
+      const finalScore = isComplete ? weightedSum / weightTotal : null;
+      const grade = finalScore !== null ? getGradeLetter(finalScore) : null;
+
+      let status = 'empty';
+      if (hasRowError) {
+        status = 'error';
+      } else if (hasRowDirty) {
+        status = 'dirty';
+      } else if (instruments.length > 0 && savedCount === instruments.length) {
+        status = 'saved';
+      } else if (filledCount > 0) {
+        status = 'partial';
+      }
+
+      return {
+        rowNumber: idx + 1,
+        student,
+        filledCount,
+        isComplete,
+        finalScore,
+        grade,
+        status,
+      };
+    });
+  }, [cellErrors, dirtyKeys, draftScores, instruments, participants, serverScores]);
+
+  const visibleStudentRows = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return studentRows.filter((row) => {
+      if (rowFilter === 'COMPLETE' && !row.isComplete) return false;
+      if (rowFilter === 'INCOMPLETE' && row.isComplete) return false;
+      if (!q) return true;
+      return (
+        (row.student.nama || '').toLowerCase().includes(q) ||
+        (row.student.nim_nidn || '').toLowerCase().includes(q)
+      );
+    });
+  }, [rowFilter, searchQuery, studentRows]);
+
+  const summaryMetrics = useMemo(() => {
+    const totalStudents = participants.length;
+    const totalCells = totalStudents * instruments.length;
+    let filledCells = 0;
+    const completeFinals = [];
+
+    for (const row of studentRows) {
+      filledCells += row.filledCount;
+      if (row.finalScore !== null) {
+        completeFinals.push(row.finalScore);
+      }
+    }
+
+    const completeStudentsCount = completeFinals.length;
+    const progressPct =
+      totalStudents > 0 ? (completeStudentsCount / totalStudents) * 100 : 0;
+    const averageFinal =
+      completeStudentsCount > 0
+        ? completeFinals.reduce((acc, v) => acc + v, 0) / completeStudentsCount
+        : null;
+    const averageGrade =
+      averageFinal !== null ? getGradeLetter(averageFinal) : null;
+
+    return {
+      totalStudents,
+      totalCells,
+      filledCells,
+      completeStudentsCount,
+      progressPct,
+      averageFinal,
+      averageGrade,
+    };
+  }, [instruments.length, participants.length, studentRows]);
+
   const errorCount = Object.keys(cellErrors).length;
-  const mkNode = attainment?.rekap?.find((r) => r.jenis === 'Mata kuliah');
-  const completeParticipants = mkNode?.mahasiswa_lengkap ?? 0;
-  const totalParticipants = mkNode?.total_mahasiswa ?? participants.length;
 
   const handleSave = async () => {
     if (errorCount > 0 || dirtyItems.length === 0 || !activeClassId) return;
@@ -164,18 +416,14 @@ export default function DosenInputNilaiPage() {
     setFeedback('');
     setSaving(true);
     try {
-      await saveKelasMkNilai(
-        activeClassId,
-        dirtyItems.map(({ instrumen_id, mahasiswa_id, nilai_mentah }) => ({
-          instrumen_id,
-          mahasiswa_id,
-          nilai_mentah,
-        })),
-      );
-      setFeedback(`${dirtyItems.length} nilai berhasil disimpan secara atomik.`);
+      await saveKelasMkNilai(activeClassId, dirtyItems);
+      setFeedback(`${dirtyItems.length} nilai berhasil disimpan.`);
       await loadGradeSheet();
     } catch (err) {
-      setError(err.message || 'Gagal menyimpan nilai. Tidak ada perubahan sebagian yang disimpan.');
+      setError(
+        err.message ||
+          'Gagal menyimpan nilai. Tidak ada perubahan sebagian yang disimpan.',
+      );
     } finally {
       setSaving(false);
     }
@@ -187,74 +435,98 @@ export default function DosenInputNilaiPage() {
     setError('');
   };
 
+  const readinessBanner = design && !design.boleh_input_nilai && (
+    <div className="rounded-[10px] bg-white border border-[#E4DFD4] px-4 py-3 flex flex-wrap items-center justify-between gap-4 text-[13px]">
+      <span className="text-[#B55824]">
+        {design.periode_ditutup
+          ? 'Periode akademik ditutup — nilai bersifat read-only.'
+          : `Rancangan belum siap dinilai: ${design.alasan_belum_siap.join('; ')}`}
+      </span>
+      {!design.siap_dinilai && (
+        <Link
+          to={`/dosen/rancangan/${design.id}`}
+          className="font-semibold underline shrink-0 text-[#15333A]"
+        >
+          Lengkapi rancangan →
+        </Link>
+      )}
+    </div>
+  );
+
   return (
-    <div className="max-w-[1136px] flex flex-col gap-6">
-      <div className="flex items-start justify-between gap-6">
-        <div className="flex flex-col gap-2">
+    <div className="w-full flex flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-4">
           <Link
             to="/dosen"
-            className="text-[13px] font-medium text-[#15333A] hover:underline w-fit"
+            className="mt-1 h-[36px] px-3 rounded-[9px] border border-[#E4DFD4] bg-white hover:border-[#15333A] hover:bg-[#FAF8F3] text-[13px] font-medium text-[#15333A] inline-flex items-center gap-1.5 shrink-0 transition-colors"
           >
-            ‹ Dashboard Dosen
+            <span aria-hidden="true">←</span>
+            <span>Kembali</span>
           </Link>
-          <h1 className="text-[34px] font-bold leading-[41px] text-[#15333A]">
-            Input Nilai
-          </h1>
-          {activeClass && (
-            <p className="text-[16px] text-[#334B51]">
-              {activeClass.nama_mk} / {activeClass.kelas} /{' '}
-              {selectedPeriod
-                ? `${selectedPeriod.tahun_akademik} ${selectedPeriod.semester}`
-                : ''}
+
+          <div className="flex flex-col gap-1">
+            <h1 className="text-[28px] font-semibold leading-[34px] text-[#15333A]">
+              Input Nilai
+            </h1>
+            <p className="text-[14px] text-[#566B70]">
+              {activeClass
+                ? `${activeClass.kode_mk} - ${activeClass.nama_mk} | ${activeClass.kelas}`
+                : 'Belum ada kelas penugasan pada periode ini.'}
             </p>
-          )}
+          </div>
         </div>
 
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0 pt-1">
           {classes.length > 1 && (
             <select
-              aria-label="Pilih kelas MK"
+              aria-label="Pilih kelas mata kuliah"
               value={activeClassId}
               onChange={(e) => navigate(`/dosen/nilai/${e.target.value}`)}
-              className="min-w-[230px] h-[38px] px-3 rounded-[7px] bg-white border border-[#E4DFD4] text-[12px] font-medium"
+              className="min-w-[260px] h-[40px] px-3 rounded-[10px] bg-white border border-[#E4DFD4] text-[12.5px] font-semibold text-[#15333A]"
             >
               {classes.map((cls) => (
                 <option key={cls.id} value={cls.id}>
-                  {cls.nama_mk} · {cls.kelas}
+                  {cls.kelas} · {cls.kode_mk} - {cls.nama_mk}
                 </option>
               ))}
             </select>
           )}
-          <div className="text-right">
-            <p className="text-[20px] font-semibold leading-[24px] tabular-nums">
-              {completeParticipants} dari {totalParticipants} peserta lengkap
-            </p>
-            <p className="text-[13px] text-[#566B70] mt-1">
-              Berdasarkan nilai yang sudah disimpan
-            </p>
-          </div>
+
+          {(dirtyItems.length > 0 || errorCount > 0) && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleReset}
+              className="h-[40px] px-3.5 rounded-[10px] border border-[#E4DFD4] bg-white hover:border-[#15333A] hover:bg-[#FAF8F3] text-[13px] font-medium text-[#334B51] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+            >
+              <RotateCcwIcon />
+              <span>Reset</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            disabled={
+              !design?.boleh_input_nilai ||
+              saving ||
+              errorCount > 0 ||
+              dirtyItems.length === 0
+            }
+            onClick={handleSave}
+            className="loka-glass-btn-green h-[40px] px-4 rounded-[10px] text-[13px] font-semibold cursor-pointer inline-flex items-center gap-2"
+          >
+            {saving
+              ? 'Menyimpan...'
+              : dirtyItems.length > 0
+                ? `Simpan Perubahan (${dirtyItems.length})`
+                : 'Simpan Perubahan'}
+          </button>
         </div>
       </div>
 
       <LockedPeriodBanner period={selectedPeriod} />
-
-      {design && !design.boleh_input_nilai && (
-        <div className="rounded-[10px] bg-white border border-[#E4DFD4] px-4 py-3 flex items-center justify-between gap-4 text-[13px]">
-          <span className="text-[#B55824]">
-            {design.periode_ditutup
-              ? 'Periode akademik ditutup — nilai bersifat read-only.'
-              : `Rancangan belum siap dinilai: ${design.alasan_belum_siap.join('; ')}`}
-          </span>
-          {!design.siap_dinilai && (
-            <Link
-              to={`/dosen/rancangan/${design.id}`}
-              className="font-medium underline shrink-0"
-            >
-              Lengkapi rancangan →
-            </Link>
-          )}
-        </div>
-      )}
+      {readinessBanner}
 
       {error && (
         <div
@@ -266,174 +538,359 @@ export default function DosenInputNilaiPage() {
       )}
 
       {feedback && (
-        <div className="rounded-[10px] bg-[#E6F2EE] border border-[#B8DCD0] px-4 py-3 text-[13px] text-[#1A5C4D]">
+        <div
+          role="status"
+          className="rounded-[10px] bg-[#E6F2EE] border border-[#B8DCD0] px-4 py-3 text-[13px] text-[#1A5C4D]"
+        >
           {feedback}
         </div>
       )}
 
-      <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6 flex flex-col gap-5">
-        <div>
-          <h2 className="text-[22px] font-semibold leading-[27px] text-[#15333A]">
-            Nilai per instrumen
-          </h2>
-          <p className="text-[14px] text-[#566B70] mt-1">
-            Skor 0–100. Tanda — berarti nilai belum diinput; angka 0 adalah skor
-            sah.
-          </p>
-          <p className="text-[11.5px] text-[#566B70] mt-1">
-            Catatan backend: endpoint peserta kelas saat ini mengembalikan ID
-            (UUID) mahasiswa sehingga nama &amp; NIM menunggu pembaruan API
-            peserta.
-          </p>
+      {classes.length === 0 ? (
+        <div className="bg-white border border-[#E4DFD4] rounded-[12px] p-8 text-[13px] text-[#566B70]">
+          Anda belum memiliki penugasan kelas MK pada periode ini.
         </div>
+      ) : loading ? (
+        <LoadingSkeleton variant="table" />
+      ) : (
+        <>
+          {/* 4 KPI Summary Cards (Glassmorphism) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="loka-glass-kpi min-h-[124px] p-5 flex flex-col justify-between gap-2.5">
+              <div className="relative flex items-center justify-between gap-2">
+                <span className="text-[12.5px] font-medium text-[#566B70]">
+                  Komponen Penilaian
+                </span>
+                {design && (
+                  <Link
+                    to={`/dosen/rancangan/${design.id}`}
+                    className="text-[11.5px] font-semibold text-[#15333A] hover:underline shrink-0"
+                  >
+                    Rancangan →
+                  </Link>
+                )}
+              </div>
+              <div className="relative flex flex-wrap gap-1.5">
+                {STANDARD_INSTRUMENT_KINDS.map((kind) => {
+                  const active = coveredKinds.has(kind.value);
+                  return (
+                    <span
+                      key={kind.value}
+                      className={[
+                        'px-2 py-0.5 rounded-[6px] text-[11px] font-semibold border',
+                        active
+                          ? 'bg-[#E6F2EE] border-[#C6DFD7] text-[#1A5C4D]'
+                          : 'bg-[#FAF8F3] border-[#E4DFD4] text-[#7A8C90]',
+                      ].join(' ')}
+                    >
+                      {kind.label} {kind.defaultWeight}%
+                    </span>
+                  );
+                })}
+              </div>
+              <span className="relative text-[12px] text-[#566B70] tabular-nums">
+                Total bobot {formatSavedScore(design?.total_bobot ?? 0)}%
+              </span>
+            </div>
 
-        {loading ? (
-          <p className="py-8 text-[13px] text-[#566B70]">
-            Memuat grid penilaian...
-          </p>
-        ) : !activeClass ? (
-          <p className="py-8 text-[13px] text-[#566B70]">
-            Belum ada kelas penugasan pada periode ini.
-          </p>
-        ) : instruments.length === 0 ? (
-          <p className="py-8 text-[13px] text-[#566B70]">
-            Belum ada instrumen pada rancangan kelas ini.
-          </p>
-        ) : participants.length === 0 ? (
-          <p className="py-8 text-[13px] text-[#566B70]">
-            Belum ada peserta terdaftar pada kelas MK ini.
-          </p>
-        ) : (
-          <>
-            <div className="overflow-x-auto max-h-[420px] overflow-y-auto border-y border-[#E4DFD4]">
-              <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 z-10 bg-white">
-                  <tr className="border-b border-[#E4DFD4]">
-                    <th className="py-3 pr-4 min-w-[260px]">
-                      <div className="text-[14px] font-semibold">Peserta</div>
-                      <div className="text-[12px] font-normal text-[#566B70]">
-                        ID Mahasiswa
-                      </div>
-                    </th>
-                    {instruments.map((inst) => (
-                      <th key={inst.id} className="py-3 px-2 min-w-[165px]">
-                        <div className="text-[14px] font-semibold truncate">
-                          {inst.nama_instrumen}
-                        </div>
-                        <div className="text-[12px] font-normal text-[#566B70]">
-                          {Number(inst.bobot_persentase)}% · {inst.jenis_instrumen}
-                        </div>
+            <div className="loka-glass-kpi min-h-[124px] p-5 flex flex-col justify-between gap-2">
+              <span className="relative text-[12.5px] font-medium text-[#566B70]">
+                Progress Penilaian
+              </span>
+              <div className="relative flex flex-col gap-2">
+                <div className="text-[28px] font-bold leading-[32px] tabular-nums text-[#15333A]">
+                  {summaryMetrics.completeStudentsCount}/
+                  {summaryMetrics.totalStudents}
+                </div>
+                <div className="h-[6px] w-full rounded-full bg-[#E8E3D8] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#15333A] transition-all"
+                    style={{
+                      width: `${Math.min(100, summaryMetrics.progressPct)}%`,
+                    }}
+                  />
+                </div>
+              </div>
+              <span className="relative text-[12px] text-[#566B70] tabular-nums">
+                {summaryMetrics.progressPct.toFixed(1)}% lengkap ·{' '}
+                {summaryMetrics.filledCells}/{summaryMetrics.totalCells} sel
+                terisi
+              </span>
+            </div>
+
+            <div className="loka-glass-kpi min-h-[124px] p-5 flex flex-col justify-between gap-2">
+              <span className="relative text-[12.5px] font-medium text-[#566B70]">
+                Rata-rata Nilai Akhir
+              </span>
+              <div className="relative flex items-center gap-2.5">
+                <span className="text-[28px] font-bold leading-[32px] tabular-nums text-[#15333A]">
+                  {summaryMetrics.averageFinal !== null
+                    ? formatFinalScore(summaryMetrics.averageFinal)
+                    : '—'}
+                </span>
+                {summaryMetrics.averageGrade && (
+                  <span
+                    className={`inline-flex items-center justify-center h-6 px-2.5 rounded-[6px] text-[12px] font-semibold ${getGradeBadgeClass(summaryMetrics.averageGrade.tone)}`}
+                  >
+                    {summaryMetrics.averageGrade.huruf}
+                  </span>
+                )}
+              </div>
+              <span className="relative text-[12px] text-[#566B70]">
+                Dari {summaryMetrics.completeStudentsCount} mahasiswa lengkap
+              </span>
+            </div>
+
+            <div className="loka-glass-kpi min-h-[124px] p-5 flex flex-col justify-between gap-2">
+              <span className="relative text-[12.5px] font-medium text-[#566B70]">
+                Perubahan Belum Disimpan
+              </span>
+              <div
+                className={[
+                  'relative text-[28px] font-bold leading-[32px] tabular-nums',
+                  errorCount > 0
+                    ? 'text-[#B42318]'
+                    : dirtyItems.length > 0
+                      ? 'text-[#CC6E38]'
+                      : 'text-[#15333A]',
+                ].join(' ')}
+              >
+                {errorCount > 0 ? errorCount : dirtyItems.length}
+              </div>
+              <span className="relative text-[12px] text-[#566B70]">
+                {errorCount > 0
+                  ? `${errorCount} sel perlu diperbaiki`
+                  : dirtyItems.length > 0
+                    ? 'Klik Simpan Perubahan di kanan atas'
+                    : 'Semua tersimpan'}
+              </span>
+            </div>
+          </div>
+
+          {/* Combined Multi-Category Grading Table */}
+          <section className="bg-white border border-[#E4DFD4] rounded-[12px] overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#E4DFD4] flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-[16px] font-semibold text-[#15333A]">
+                  Input Nilai Mahasiswa
+                </h2>
+                <p className="text-[11.5px] text-[#566B70] mt-0.5">
+                  {GRADE_SCALE_LEGEND}
+                </p>
+              </div>
+
+              {instruments.length > 0 && participants.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <SegmentedControl
+                    ariaLabel="Filter kelengkapan nilai mahasiswa"
+                    variant="light"
+                    size="sm"
+                    value={rowFilter}
+                    onChange={setRowFilter}
+                    options={ROW_FILTER_OPTIONS}
+                  />
+                  <SearchInput
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    placeholder="Cari NIM atau nama..."
+                    ariaLabel="Cari mahasiswa di lembar nilai"
+                    className="w-[220px]"
+                  />
+                </div>
+              )}
+            </div>
+
+            {instruments.length === 0 ? (
+              <div className="p-8 flex flex-col items-start gap-3 text-[13px] text-[#566B70]">
+                <p>
+                  Belum ada instrumen penilaian pada rancangan mata kuliah ini.
+                </p>
+                {design && (
+                  <Link
+                    to={`/dosen/rancangan/${design.id}`}
+                    className="h-[36px] px-3.5 rounded-[8px] bg-[#15333A] text-white text-[12.5px] font-semibold inline-flex items-center"
+                  >
+                    Susun Rancangan Penilaian →
+                  </Link>
+                )}
+              </div>
+            ) : participants.length === 0 ? (
+              <div className="p-8 text-[13px] text-[#566B70]">
+                Belum ada mahasiswa terdaftar pada kelas ini.
+              </div>
+            ) : visibleStudentRows.length === 0 ? (
+              <div className="p-8 text-[13px] text-[#566B70]">
+                Tidak ada mahasiswa yang cocok dengan filter pencarian.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-[#FAF8F3] border-b border-[#E4DFD4] text-[11px] font-semibold tracking-[0.06em] uppercase text-[#566B70]">
+                      <th
+                        rowSpan={2}
+                        className="py-3 pl-6 pr-3 w-[56px] align-middle"
+                      >
+                        NO
                       </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFECE4]">
-                  {participants.map((studentId, index) => (
-                    <tr key={studentId}>
-                      <td className="py-3 pr-4 align-top">
-                        <div className="text-[14px] font-medium text-[#15333A]">
-                          Peserta #{index + 1}
-                        </div>
-                        <div className="text-[11.5px] font-mono text-[#566B70] break-all">
-                          {studentId}
-                        </div>
-                      </td>
-                      {instruments.map((inst) => {
-                        const key = `${studentId}:${inst.id}`;
-                        const errId = `err-${studentId}-${inst.id}`;
-                        const cellError = cellErrors[key];
-                        return (
-                          <td key={key} className="py-3 px-2 align-top">
-                            <input
-                              type="text"
-                              inputMode="decimal"
-                              aria-label={`Nilai ${inst.nama_instrumen} peserta ${index + 1}`}
-                              aria-invalid={Boolean(cellError)}
-                              aria-describedby={cellError ? errId : undefined}
-                              disabled={!design?.boleh_input_nilai || saving}
-                              value={draftScores[key] ?? ''}
-                              placeholder="—"
-                              onChange={(e) => {
-                                const value = e.target.value;
-                                setDraftScores((prev) => ({
-                                  ...prev,
-                                  [key]: value,
-                                }));
-                              }}
-                              className={[
-                                'w-[141px] h-[40px] px-3 rounded-[5px] bg-[#FAF8F3] text-[14px] focus:outline-none disabled:opacity-60',
-                                cellError
-                                  ? 'border-2 border-[#F04438]'
-                                  : 'border border-[#E4DFD4] focus:border-[#15333A]',
-                              ].join(' ')}
-                            />
-                            {cellError && (
-                              <p
-                                id={errId}
-                                className="mt-1 text-[11px] font-medium text-[#B42318]"
+                      <th
+                        rowSpan={2}
+                        className="py-3 px-3 w-[148px] align-middle"
+                      >
+                        NIM
+                      </th>
+                      <th
+                        rowSpan={2}
+                        className="py-3 px-3 min-w-[200px] align-middle"
+                      >
+                        NAMA LENGKAP
+                      </th>
+                      <th
+                        colSpan={instruments.length}
+                        className="py-2 px-3 text-center border-b border-x border-[#E4DFD4] text-[#15333A]"
+                      >
+                        NILAI
+                      </th>
+                      <th
+                        rowSpan={2}
+                        className="py-3 px-3 w-[96px] text-center align-middle"
+                      >
+                        AKHIR
+                      </th>
+                      <th
+                        rowSpan={2}
+                        className="py-3 px-3 w-[88px] text-center align-middle"
+                      >
+                        HURUF
+                      </th>
+                      <th
+                        rowSpan={2}
+                        className="py-3 pl-3 pr-6 w-[84px] text-center align-middle"
+                      >
+                        STATUS
+                      </th>
+                    </tr>
+                    <tr className="bg-[#FAF8F3] border-b border-[#E4DFD4] text-[11px] text-[#566B70]">
+                      {instruments.map((inst) => (
+                        <th
+                          key={inst.id}
+                          title={`${inst.nama_instrumen} · ${inst.cpmkKode} / ${inst.subKode}`}
+                          className="py-2 px-2 text-center border-r border-[#E4DFD4] last:border-r-0 min-w-[104px]"
+                        >
+                          <div className="font-semibold text-[#15333A] truncate max-w-[120px] mx-auto">
+                            {inst.shortLabel}
+                          </div>
+                          <div className="text-[10.5px] font-medium tabular-nums text-[#566B70]">
+                            {formatSavedScore(inst.bobot_persentase)}%
+                          </div>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EFECE4] text-[13.5px]">
+                    {visibleStudentRows.map(
+                      ({
+                        rowNumber,
+                        student,
+                        finalScore,
+                        grade,
+                        status,
+                        filledCount,
+                      }) => (
+                        <tr
+                          key={student.mahasiswa_id}
+                          className="hover:bg-[#FAF8F3] transition-colors"
+                        >
+                          <td className="py-3 pl-6 pr-3 text-[#566B70] tabular-nums">
+                            {rowNumber}
+                          </td>
+                          <td className="py-3 px-3 font-mono text-[13px] text-[#334B51] whitespace-nowrap">
+                            {student.nim_nidn}
+                          </td>
+                          <td className="py-3 px-3 font-medium text-[#15333A]">
+                            {student.nama}
+                          </td>
+
+                          {instruments.map((inst) => {
+                            const key = `${student.mahasiswa_id}:${inst.id}`;
+                            const value = draftScores[key] ?? '';
+                            const errMsg = cellErrors[key];
+                            const isDirty = dirtyKeys.has(key);
+
+                            return (
+                              <td
+                                key={inst.id}
+                                className="py-2.5 px-2 text-center"
                               >
-                                {cellError}
-                              </p>
+                                <div className="flex flex-col items-center gap-0.5">
+                                  <input
+                                    type="text"
+                                    inputMode="decimal"
+                                    disabled={
+                                      !design?.boleh_input_nilai || saving
+                                    }
+                                    value={value}
+                                    placeholder="—"
+                                    aria-label={`Nilai ${inst.shortLabel} untuk ${student.nama}`}
+                                    onChange={(e) => {
+                                      setFeedback('');
+                                      const nextVal = e.target.value;
+                                      setDraftScores((prev) => ({
+                                        ...prev,
+                                        [key]: nextVal,
+                                      }));
+                                    }}
+                                    className={[
+                                      'w-[84px] h-[36px] px-2 rounded-[8px] border text-center text-[13.5px] font-medium tabular-nums transition-colors focus:outline-none',
+                                      errMsg
+                                        ? 'border-[#F04438] bg-[#FEF3F2] text-[#B42318]'
+                                        : isDirty
+                                          ? 'border-[#CC6E38] bg-[#FFFDF9] text-[#15333A]'
+                                          : 'border-[#E4DFD4] bg-[#FAF8F3] text-[#15333A] focus:bg-white focus:border-[#15333A]',
+                                      'disabled:opacity-60 disabled:cursor-not-allowed',
+                                    ].join(' ')}
+                                  />
+                                  {errMsg && (
+                                    <span className="text-[10.5px] text-[#B42318] whitespace-nowrap">
+                                      {errMsg}
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                            );
+                          })}
+
+                          <td className="py-3 px-3 text-center font-semibold tabular-nums text-[#15333A]">
+                            {formatFinalScore(finalScore)}
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            {grade ? (
+                              <span
+                                title={`Bobot nilai ${grade.bobot}`}
+                                className={`inline-flex items-center justify-center min-w-[38px] h-[28px] px-2.5 rounded-[7px] text-[12.5px] font-semibold ${getGradeBadgeClass(grade.tone)}`}
+                              >
+                                {grade.huruf}
+                              </span>
+                            ) : (
+                              <span className="text-[#7A8C90]">—</span>
                             )}
                           </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Footer simpan */}
-            <div className="flex items-center justify-between gap-4 pt-1">
-              <div className="flex flex-col gap-1">
-                <p className="text-[15px] font-medium text-[#15333A]">
-                  {errorCount > 0
-                    ? `${errorCount} sel memiliki nilai tidak valid`
-                    : `${dirtyItems.length} perubahan belum disimpan`}
-                </p>
-                <p className="text-[13px] text-[#566B70]">
-                  {errorCount > 0
-                    ? 'Perbaiki input bertanda merah sebelum menyimpan.'
-                    : dirtyItems.length > 0
-                      ? dirtyItems
-                          .slice(0, 3)
-                          .map((i) => i.instrumenNama)
-                          .join(', ')
-                      : 'Semua perubahan tersinkron dengan server.'}
-                </p>
+                          <td className="py-3 pl-3 pr-6 text-center">
+                            <StatusCellIcon
+                              state={status}
+                              partialLabel={`${filledCount}/${instruments.length}`}
+                            />
+                          </td>
+                        </tr>
+                      ),
+                    )}
+                  </tbody>
+                </table>
               </div>
-
-              <div className="flex items-center gap-3 shrink-0">
-                {(dirtyItems.length > 0 || errorCount > 0) && (
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={handleReset}
-                    className="h-[45px] px-4 rounded-[6px] border border-[#E4DFD4] text-[13px] font-medium cursor-pointer"
-                  >
-                    Reset
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  disabled={
-                    !design?.boleh_input_nilai ||
-                    saving ||
-                    errorCount > 0 ||
-                    dirtyItems.length === 0
-                  }
-                  onClick={handleSave}
-                  className="h-[45px] px-5 rounded-[6px] bg-[#15333A] hover:bg-[#193A40] text-white transition-colors text-[14px] font-medium cursor-pointer disabled:opacity-45"
-                >
-                  {saving ? 'Menyimpan...' : 'Simpan perubahan'}
-                </button>
-              </div>
-            </div>
-          </>
-        )}
-      </section>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

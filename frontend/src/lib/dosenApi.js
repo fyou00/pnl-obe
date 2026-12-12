@@ -14,6 +14,10 @@ export function getKelasRancangan(kelasMkId) {
   return apiRequest(`/api/v1/kelas-mk/${kelasMkId}/rancangan-penilaian`);
 }
 
+export function getKelasMkPesertaDetail(kelasMkId) {
+  return apiRequest(`/api/v1/kelas-mk/${kelasMkId}/peserta/detail`);
+}
+
 export function copyRancangan(rancanganId, sumberRancanganId) {
   return apiRequest(`/api/v1/rancangan-penilaian/${rancanganId}/salin`, {
     method: 'POST',
@@ -89,19 +93,14 @@ export function deleteSubCpmk(rancanganId, cpmkId, subId) {
 }
 
 // --- Instrumen Penilaian ---
-function normalizeWeight(weight) {
-  const num = Number(String(weight).replace(',', '.'));
-  return num.toFixed(2);
-}
-
 export function createInstrumen(rancanganId, cpmkId, subId, payload) {
   return apiRequest(
     `/api/v1/rancangan-penilaian/${rancanganId}/cpmk/${cpmkId}/sub-cpmk/${subId}/instrumen`,
     {
       method: 'POST',
       body: {
-        ...payload,
-        bobot_persentase: normalizeWeight(payload.bobot_persentase),
+        nama_instrumen: payload.nama_instrumen,
+        jenis_instrumen: payload.jenis_instrumen,
       },
     },
   );
@@ -114,9 +113,12 @@ export function updateInstrumen(
   instrumenId,
   payload,
 ) {
-  const normalized = { ...payload };
-  if (normalized.bobot_persentase !== undefined) {
-    normalized.bobot_persentase = normalizeWeight(normalized.bobot_persentase);
+  const normalized = {};
+  if (payload.nama_instrumen !== undefined) {
+    normalized.nama_instrumen = payload.nama_instrumen;
+  }
+  if (payload.jenis_instrumen !== undefined) {
+    normalized.jenis_instrumen = payload.jenis_instrumen;
   }
   return apiRequest(
     `/api/v1/rancangan-penilaian/${rancanganId}/cpmk/${cpmkId}/sub-cpmk/${subId}/instrumen/${instrumenId}`,

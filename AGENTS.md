@@ -3,7 +3,7 @@
 Dokumen ini adalah *single source of truth* dan panduan wajib bagi *AI Coding Agent* (Cline/Cursor/dll) sebelum menulis, mengubah, atau menghapus kode di repositori ini.
 
 ## 1. Gambaran Proyek & Tech Stack
-* **Nama Proyek:** Aplikasi Pengukuran Capaian Pembelajaran (CPMK OBE) - Politeknik Negeri Lhokseumawe (PNL).
+* **Nama Proyek:** **LOKA** — Aplikasi Pengukuran Capaian Pembelajaran (CPMK OBE) - Politeknik Negeri Lhokseumawe (PNL).
 * **Frontend:** React.js (Vite/Next.js), TailwindCSS, Recharts/Chart.js (untuk Radar Chart).
 * **Backend:** Python 3.11+, FastAPI, SQLAlchemy (ORM), Pydantic v2, Alembic (Migrations).
 * **Database:** PostgreSQL 15+.
@@ -21,7 +21,8 @@ Dokumen ini adalah *single source of truth* dan panduan wajib bagi *AI Coding Ag
 * Mahasiswa **tidak memilih, menambah, atau membatalkan MK secara mandiri**. Dropdown **“Tampilkan mata kuliah”** hanya filter atas kelas MK yang telah ditetapkan, bukan pengisian KRS.
 * Periode = tahun akademik (contoh `2026/2027`) + `Ganjil`/`Genap`; tidak ada semester pendek.
 * Kelas reguler A–E; angka pada TI-1A s.d. TI-4E menunjukkan tingkat tahun: semester 1–2 = tingkat 1, 3–4 = 2, 5–6 = 3, 7–8 = 4. Simpan semester studi 1–8; tingkat/label diturunkan, bukan umur angkatan otomatis.
-* Mahasiswa cuti/nonaktif ditempatkan pada kelas **K**, dengan status `Cuti` atau `Nonaktif` tersimpan terpisah. K tidak menerima paket MK. Anggota dan kelas dicatat per periode agar riwayat tidak tertimpa; huruf kelas reguler biasanya tetap.
+* Status mahasiswa hanya `Aktif` atau `Nonaktif` (tidak ada kelas `K` maupun status `Cuti`). Anggota dan kelas dicatat per periode agar riwayat tidak tertimpa; huruf kelas reguler A–E biasanya tetap.
+* Jenis instrumen penilaian dibatasi pada 4 komponen tetap: **Tugas (10%)**, **Kuis (15%)**, **UTS (35%)**, dan **UAS (40%)** dengan pembagian bobot otomatis per komponen di backend (tidak input bobot manual per instrumen).
 * **Tidak mendukung pengulangan MK.** Jangan membuat alur remedial/pengambilan ulang; riwayat peserta dan nilai tetap dipertahankan.
 
 ### 2.2. Rancangan Bersama dan Riwayat
@@ -64,3 +65,4 @@ Dosen mengelola `cpmk_cpl` hanya pada rancangan miliknya yang terikat kelas MK p
 * Dari `backend/` dengan virtualenv aktif, jalankan `ruff check .`, `ruff format --check .`, dan `pytest -q` setelah mengubah backend. Tes integrasi wajib PostgreSQL asli, bukan SQLite; pasang extra `.[local-postgres]` atau isi `TEST_DATABASE_URL` untuk server development dengan hak membuat database disposable.
 * Aplikasi tidak membuat tabel atau menjalankan seed saat startup. Migrasi adalah sumber perubahan skema; jangan menggunakan `metadata.create_all` pada startup atau fixture untuk menggantikan pengujian migrasi.
 * Jangan commit `.env`, token, password, atau direktori data lokal. Seed tidak boleh mereset password pengguna yang sudah ada. Logout mencabut seluruh JWT pengguna melalui `users.token_version`.
+* Jangan mengubah kop/layout laporan PDF (`backend/app/services/pdf_builder.py`), jangan menimpa suntingan manual pada `QUICKSTART.md`, dan jangan me-reseed ulang database PostgreSQL lokal tanpa permintaan eksplisit agar kredensial yang diubah manual tidak tertimpa.

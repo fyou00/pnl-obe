@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import RadarCapaianChart from '../../components/dashboard/RadarCapaianChart.jsx';
-import { LockedPeriodBanner } from '../../components/states/SystemStates.jsx';
+import {
+  LoadingSkeleton,
+  LockedPeriodBanner,
+} from '../../components/states/SystemStates.jsx';
+import { PencilIcon } from '../../components/ui/ActionIcons.jsx';
+import NeuActionButton from '../../components/ui/NeuActionButton.jsx';
 import { useDosenWorkspace } from '../../context/DosenWorkspaceContext.jsx';
 import { getKelasMkCapaian } from '../../lib/adminApi.js';
 
 export default function DosenDashboardPage() {
+  const navigate = useNavigate();
   const {
     periodDesigns,
     selectedPeriod,
@@ -75,7 +81,8 @@ export default function DosenDashboardPage() {
         total += data.peserta.length;
       }
     }
-    return { complete, total };
+    const pct = total > 0 ? Math.round((complete / total) * 100) : 0;
+    return { complete, total, pct };
   }, [attainmentByClass, classes]);
 
   const readyDesigns = useMemo(
@@ -117,17 +124,49 @@ export default function DosenDashboardPage() {
     return match?.nama_mk || 'Mata kuliah';
   }, [activeDesign, classes]);
 
+  const primaryCtaTarget = useMemo(() => {
+    if (!selectedClass) return null;
+    const design = designById[selectedClass.rancangan_id];
+    if (design && !design.siap_dinilai) {
+      return {
+        label: 'Lengkapi Rancangan',
+        to: `/dosen/rancangan/${design.id}`,
+      };
+    }
+    if (selectedPeriod?.status === 'Ditutup') {
+      return {
+        label: 'Rekap & Laporan',
+        to: `/dosen/capaian?kelas=${selectedClass.id}`,
+      };
+    }
+    return {
+      label: 'Input Nilai',
+      to: `/dosen/nilai/${selectedClass.id}`,
+    };
+  }, [designById, selectedClass, selectedPeriod?.status]);
+
   const isBusy = loadingWorkspace || loadingAttainment;
 
   return (
-    <div className="max-w-[1136px] flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-[28px] font-semibold leading-[34px] text-[#15333A]">
-          Dashboard Dosen
-        </h1>
-        <p className="text-[14px] leading-[17px] text-[#566B70]">
-          Seluruh kelas penugasan Anda pada periode terpilih.
-        </p>
+    <div className="w-full flex flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] font-semibold leading-[34px] text-[#15333A]">
+            Dashboard Dosen
+          </h1>
+          <p className="text-[14px] text-[#566B70] mt-2">
+            Seluruh kelas penugasan Anda pada periode terpilih.
+          </p>
+        </div>
+
+        {primaryCtaTarget && (
+          <NeuActionButton
+            icon={<PencilIcon />}
+            onClick={() => navigate(primaryCtaTarget.to)}
+          >
+            {primaryCtaTarget.label}
+          </NeuActionButton>
+        )}
       </div>
 
       <LockedPeriodBanner period={selectedPeriod} />
@@ -135,268 +174,300 @@ export default function DosenDashboardPage() {
       {workspaceError && (
         <div
           role="alert"
-          className="bg-white border border-[#E4DFD4] rounded-[12px] p-4 flex items-center justify-between gap-4 text-[13px]"
+          className="rounded-[10px] bg-[#FEF3F2] border border-[#FECDCA] px-4 py-3 flex items-center justify-between gap-4 text-[13px] text-[#B42318]"
         >
-          <span className="text-[#B55824]">
-            {workspaceError}
-          </span>
+          <span>{workspaceError}</span>
           <button
             type="button"
             onClick={refreshDosenWorkspace}
-            className="h-8 px-3 rounded-[7px] border border-[#E4DFD4] text-[12px] font-medium cursor-pointer"
+            className="h-8 px-3 rounded-[8px] border border-[#FECDCA] bg-white text-[12px] font-semibold cursor-pointer"
           >
-            Muat ulang
+            Refresh
           </button>
         </div>
       )}
 
-      {/* 4 Kartu Statistik */}
-      <div className="grid grid-cols-4 gap-6">
-        <div className="min-h-[132px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-          <p className="text-[13px] text-[#566B70]">
-            Kelas MK diampu
-          </p>
-          <p className="text-[30px] font-semibold leading-[36px] tabular-nums">
+      {/* 4 Kartu KPI Glassmorphism */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="loka-glass-kpi min-h-[120px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
+            Kelas MK Diampu
+          </span>
+          <div className="relative text-[28px] font-bold leading-[32px] tabular-nums text-[#15333A]">
             {isBusy ? '…' : classes.length}
-          </p>
-          <p className="text-[11px] text-[#566B70]">
-            {distinctMkCount} mata kuliah
-          </p>
+          </div>
+          <span className="relative text-[12px] text-[#566B70]">
+            {distinctMkCount} mata kuliah berbeda
+          </span>
         </div>
 
-        <div className="min-h-[132px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-          <p className="text-[13px] text-[#566B70]">
-            Peserta per kelas MK
-          </p>
-          <p className="text-[30px] font-semibold leading-[36px] tabular-nums">
+        <div className="loka-glass-kpi min-h-[120px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
+            Total Peserta Kelas
+          </span>
+          <div className="relative text-[28px] font-bold leading-[32px] tabular-nums text-[#15333A]">
             {isBusy ? '…' : participantStats.total}
-          </p>
-          <p className="text-[11px] text-[#566B70]">
-            Total peserta periode ini
-          </p>
+          </div>
+          <span className="relative text-[12px] text-[#566B70]">
+            Peserta terdaftar pada periode ini
+          </span>
         </div>
 
-        <div className="min-h-[132px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-          <p className="text-[13px] text-[#566B70]">
-            Rancangan siap dinilai
-          </p>
-          <p className="text-[30px] font-semibold leading-[36px] tabular-nums">
+        <div className="loka-glass-kpi min-h-[120px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
+            Rancangan Siap Dinilai
+          </span>
+          <div className="relative text-[28px] font-bold leading-[32px] tabular-nums text-[#15333A]">
             {isBusy ? '…' : `${readyDesigns.length} / ${periodDesigns.length}`}
-          </p>
-          <p className="text-[11px] text-[#566B70]">
+          </div>
+          <span className="relative text-[12px] text-[#566B70]">
             Dipakai oleh {readyClassesCount} kelas MK
-          </p>
+          </span>
         </div>
 
-        <div className="min-h-[132px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-          <p className="text-[13px] text-[#566B70]">
-            Peserta dengan nilai lengkap
-          </p>
-          <p className="text-[30px] font-semibold leading-[36px] tabular-nums">
-            {isBusy
-              ? '…'
-              : `${participantStats.complete} / ${participantStats.total}`}
-          </p>
-          <p className="text-[11px] text-[#566B70]">
-            Dihitung per kelas MK
-          </p>
+        <div className="loka-glass-kpi min-h-[120px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
+            Peserta Nilai Lengkap
+          </span>
+          <div className="relative flex flex-col gap-1.5">
+            <div className="text-[28px] font-bold leading-[32px] tabular-nums text-[#15333A]">
+              {isBusy
+                ? '…'
+                : `${participantStats.complete} / ${participantStats.total}`}
+            </div>
+            <div className="h-[5px] w-full rounded-full bg-[#E8E3D8] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#15333A] transition-all"
+                style={{ width: `${Math.min(100, participantStats.pct)}%` }}
+              />
+            </div>
+          </div>
+          <span className="relative text-[12px] text-[#566B70] tabular-nums">
+            {participantStats.pct}% selesai dinilai
+          </span>
         </div>
       </div>
 
       {/* Baris Tengah */}
-      <div className="grid grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,744fr)_minmax(0,368fr)] gap-6">
-        <section className="min-h-[380px] p-6 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col">
-          <h2 className="text-[17px] font-semibold text-[#15333A]">
-            Kelas yang diampu
-          </h2>
-          <p className="text-[12px] text-[#566B70] mt-1.5">
-            Semua kelas pada periode ini · Filter di kanan hanya berlaku untuk
-            rekap.
-          </p>
-
-          {isBusy ? (
-            <div className="mt-6 space-y-4">
-              {[1, 2, 3].map((row) => (
-                <div
-                  key={row}
-                  className="h-9 rounded bg-[#ECEAE3] animate-pulse"
-                />
-              ))}
-            </div>
-          ) : classes.length === 0 ? (
-            <div className="flex-1 flex items-center text-[13px] text-[#566B70]">
-              Belum ada kelas penugasan pada periode ini.
-            </div>
-          ) : (
-            <div className="mt-6 flex-1 flex flex-col">
-              <div className="grid grid-cols-[minmax(120px,1fr)_72px_58px_138px] gap-2 xl:grid-cols-[minmax(0,1fr)_105px_120px_175px] xl:gap-4 pb-3 border-b border-[#E4DFD4] text-[11px] font-medium text-[#566B70]">
-                <span>Mata kuliah / kelas</span>
-                <span>Rancangan</span>
-                <span>Peserta lengkap</span>
-                <span>Tindakan</span>
+      {isBusy ? (
+        <LoadingSkeleton variant="table" />
+      ) : (
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,744fr)_minmax(0,368fr)] gap-6 items-stretch">
+          <section className="min-h-[380px] p-6 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-[17px] font-semibold text-[#15333A]">
+                  Kelas yang Diampu
+                </h2>
+                <p className="text-[12px] text-[#566B70] mt-1">
+                  Semua kelas penugasan pada periode ini · Filter di kanan hanya
+                  berlaku untuk grafik radar.
+                </p>
               </div>
+              <Link
+                to="/dosen/mahasiswa"
+                className="text-[12.5px] font-semibold text-[#15333A] hover:underline shrink-0"
+              >
+                Capaian Mahasiswa →
+              </Link>
+            </div>
 
-              <div className="divide-y divide-[#EFECE4]">
-                {classes.map((cls) => {
-                  const design = designById[cls.rancangan_id];
-                  const mkNode = attainmentByClass[cls.id]?.rekap?.find(
-                    (r) => r.jenis === 'Mata kuliah',
-                  );
-                  const complete = mkNode?.mahasiswa_lengkap ?? 0;
-                  const total =
-                    mkNode?.total_mahasiswa ??
-                    attainmentByClass[cls.id]?.peserta?.length ??
-                    0;
-                  const isReady = Boolean(design?.siap_dinilai);
-                  const allComplete = total > 0 && complete === total;
-
-                  return (
-                    <div
-                      key={cls.id}
-                      className="grid grid-cols-[minmax(120px,1fr)_72px_58px_138px] gap-2 xl:grid-cols-[minmax(0,1fr)_105px_120px_175px] xl:gap-4 py-4 items-center"
-                    >
-                      <span className="text-[13px] text-[#15333A] truncate">
-                        {cls.nama_mk} · {cls.kelas}
-                      </span>
-                      <span
-                        className={
-                          isReady
-                            ? 'text-[12px] text-[#566B70]'
-                            : 'text-[12px] font-medium text-[#B55824]'
-                        }
-                      >
-                        {isReady ? 'Siap dinilai' : 'Belum siap'}
-                      </span>
-                      <span className="text-[12px] tabular-nums text-[#566B70]">
-                        {complete} / {total}
-                      </span>
-                      <div className="whitespace-nowrap">
-                        {!isReady ? (
-                          <Link
-                            to={`/dosen/rancangan/${cls.rancangan_id}`}
-                            className="text-[12px] font-medium text-[#15333A] hover:underline"
-                          >
-                            Lengkapi rancangan →
-                          </Link>
-                        ) : allComplete || design?.periode_ditutup ? (
-                          <Link
-                            to={`/dosen/capaian?kelas=${cls.id}`}
-                            className="text-[12px] font-medium text-[#15333A] hover:underline"
-                          >
-                            Lihat rekap {cls.kelas} →
-                          </Link>
-                        ) : (
-                          <Link
-                            to={`/dosen/nilai/${cls.id}`}
-                            className="text-[12px] font-medium text-[#15333A] hover:underline"
-                          >
-                            Input nilai {cls.kelas} →
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+            {classes.length === 0 ? (
+              <div className="flex-1 flex items-center text-[13px] text-[#566B70] pt-6">
+                Belum ada kelas penugasan pada periode ini.
               </div>
-            </div>
-          )}
-        </section>
-
-        <section className="min-h-[380px] p-6 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between gap-4">
-          <div className="flex flex-col gap-3">
-            <h2 className="text-[17px] font-semibold text-[#15333A]">
-              Rekap kelas · CPMK
-            </h2>
-
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="dosen-dashboard-mk-filter"
-                className="text-[12px] text-[#566B70]"
-              >
-                Tampilkan mata kuliah
-              </label>
-              <select
-                id="dosen-dashboard-mk-filter"
-                value={selectedClass?.id || ''}
-                onChange={(e) => setSelectedClassId(e.target.value)}
-                disabled={classes.length === 0}
-                className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[12px] font-medium"
-              >
-                {classes.length === 0 ? (
-                  <option value="">Belum ada kelas</option>
-                ) : (
-                  classes.map((cls) => (
-                    <option key={cls.id} value={cls.id}>
-                      {cls.nama_mk} · {cls.kelas}
-                    </option>
-                  ))
-                )}
-              </select>
-            </div>
-
-            {isBusy ? (
-              <div className="h-[176px] rounded bg-[#ECEAE3] animate-pulse" />
             ) : (
+              <div className="mt-5 overflow-x-auto flex-1">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#E4DFD4] text-[11.5px] font-semibold text-[#566B70]">
+                      <th className="py-2.5 pr-4">Mata Kuliah / Kelas</th>
+                      <th className="py-2.5 pr-4 whitespace-nowrap">Rancangan</th>
+                      <th className="py-2.5 pr-4 whitespace-nowrap">
+                        Peserta Lengkap
+                      </th>
+                      <th className="py-2.5 text-right whitespace-nowrap">
+                        Tindakan
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EFECE4] text-[13px]">
+                    {classes.map((cls) => {
+                      const design = designById[cls.rancangan_id];
+                      const mkNode = attainmentByClass[cls.id]?.rekap?.find(
+                        (r) => r.jenis === 'Mata kuliah',
+                      );
+                      const complete = mkNode?.mahasiswa_lengkap ?? 0;
+                      const total =
+                        mkNode?.total_mahasiswa ??
+                        attainmentByClass[cls.id]?.peserta?.length ??
+                        0;
+                      const isReady = Boolean(design?.siap_dinilai);
+                      const allComplete = total > 0 && complete === total;
+
+                      return (
+                        <tr key={cls.id} className="hover:bg-[#FAF8F3]/70">
+                          <td className="py-3.5 pr-4">
+                            <div className="font-medium text-[#15333A]">
+                              {cls.nama_mk}
+                            </div>
+                            <div className="text-[11.5px] text-[#566B70] mt-0.5">
+                              {cls.kode_mk} · {cls.kelas}
+                            </div>
+                          </td>
+                          <td className="py-3.5 pr-4 whitespace-nowrap">
+                            <span
+                              className={[
+                                'inline-flex items-center h-6 px-2.5 rounded-full text-[11px] font-semibold',
+                                isReady
+                                  ? 'bg-[#E6F2EE] text-[#1A5C4D]'
+                                  : 'bg-[#F7EAE1] text-[#B55824]',
+                              ].join(' ')}
+                            >
+                              {isReady ? 'Siap dinilai' : 'Belum siap'}
+                            </span>
+                          </td>
+                          <td className="py-3.5 pr-4 text-[12.5px] tabular-nums text-[#334B51] whitespace-nowrap">
+                            {complete} / {total}
+                          </td>
+                          <td className="py-3.5 text-right whitespace-nowrap">
+                            {!isReady ? (
+                              <Link
+                                to={`/dosen/rancangan/${cls.rancangan_id}`}
+                                className="text-[12.5px] font-semibold text-[#15333A] hover:underline"
+                              >
+                                Lengkapi rancangan →
+                              </Link>
+                            ) : allComplete || design?.periode_ditutup ? (
+                              <Link
+                                to={`/dosen/capaian?kelas=${cls.id}`}
+                                className="text-[12.5px] font-semibold text-[#15333A] hover:underline"
+                              >
+                                Lihat rekap {cls.kelas} →
+                              </Link>
+                            ) : (
+                              <Link
+                                to={`/dosen/nilai/${cls.id}`}
+                                className="text-[12.5px] font-semibold text-[#15333A] hover:underline"
+                              >
+                                Input nilai {cls.kelas} →
+                              </Link>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="min-h-[380px] p-6 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between gap-4">
+            <div className="flex flex-col gap-3">
+              <h2 className="text-[17px] font-semibold text-[#15333A]">
+                Rekap Kelas · CPMK
+              </h2>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="dosen-dashboard-mk-filter"
+                  className="text-[12px] font-medium text-[#566B70]"
+                >
+                  Tampilkan mata kuliah
+                </label>
+                <select
+                  id="dosen-dashboard-mk-filter"
+                  value={selectedClass?.id || ''}
+                  onChange={(e) => setSelectedClassId(e.target.value)}
+                  disabled={classes.length === 0}
+                  className="loka-field h-[38px] px-3 text-[12.5px] font-medium text-[#15333A]"
+                >
+                  {classes.length === 0 ? (
+                    <option value="">Belum ada kelas</option>
+                  ) : (
+                    classes.map((cls) => (
+                      <option key={cls.id} value={cls.id}>
+                        {cls.nama_mk} · {cls.kelas}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+
               <RadarCapaianChart
                 items={selectedCpmkNodes}
                 compact
                 emptyMessage="Belum ada CPMK pada rancangan kelas ini."
               />
-            )}
-          </div>
-
-          {selectedClass && (
-            <div className="flex flex-col gap-1 pt-2 border-t border-[#E4DFD4]">
-              <p className="text-[13px] text-[#566B70]">
-                {selectedMkNode?.mahasiswa_lengkap ?? 0} dari{' '}
-                {selectedMkNode?.total_mahasiswa ?? 0} peserta lengkap
-              </p>
-              <p className="text-[11px] text-[#566B70]">
-                {selectedPeriod
-                  ? `${selectedPeriod.tahun_akademik} ${selectedPeriod.semester}`
-                  : ''}{' '}
-                · {selectedClass.kelas}
-              </p>
             </div>
-          )}
-        </section>
-      </div>
+
+            {selectedClass && (
+              <div className="flex flex-col gap-1 pt-3 border-t border-[#EFECE4]">
+                <p className="text-[13px] font-medium text-[#334B51]">
+                  {selectedMkNode?.mahasiswa_lengkap ?? 0} dari{' '}
+                  {selectedMkNode?.total_mahasiswa ?? 0} peserta lengkap
+                </p>
+                <p className="text-[11.5px] text-[#566B70]">
+                  {selectedPeriod
+                    ? `${selectedPeriod.tahun_akademik} ${selectedPeriod.semester}`
+                    : ''}{' '}
+                  · {selectedClass.kelas}
+                </p>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
 
       {/* Baris Bawah */}
       {activeDesign && (
-        <section className="min-h-[164px] p-6 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between gap-4">
-          <div>
-            <h2 className="text-[17px] font-semibold text-[#15333A]">
-              Rancangan bersama · {activeDesignMkName}
-            </h2>
-            <p className="text-[12px] text-[#566B70] mt-1.5">
-              Dipakai oleh{' '}
-              {activeDesign.kelas_pengguna.map((k) => k.label).join(' dan ')}.{' '}
-              {activeDesign.struktur_terkunci
-                ? activeDesign.alasan_terkunci
-                : 'Struktur masih dapat disusun sebelum nilai pertama masuk.'}
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-8 text-[13px]">
-              <span>
-                {activeDesign.siap_dinilai
-                  ? 'Pemetaan CPMK–CPL lengkap'
-                  : activeDesign.alasan_belum_siap[0] ||
-                    'Pemetaan CPMK–CPL belum lengkap'}
-              </span>
-              <span>
-                Total bobot instrumen {Number(activeDesign.total_bobot).toFixed(2).replace('.', ',')}%
-              </span>
+        <section className="p-6 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="text-[17px] font-semibold text-[#15333A]">
+                Rancangan Bersama · {activeDesignMkName}
+              </h2>
+              <p className="text-[12.5px] text-[#566B70] mt-1">
+                Dipakai oleh{' '}
+                <strong className="text-[#15333A]">
+                  {activeDesign.kelas_pengguna.map((k) => k.label).join(' dan ')}
+                </strong>
+                .{' '}
+                {activeDesign.struktur_terkunci
+                  ? activeDesign.alasan_terkunci
+                  : 'Struktur masih dapat disusun sebelum nilai pertama masuk.'}
+              </p>
             </div>
 
             <Link
               to={`/dosen/rancangan/${activeDesign.id}`}
-              className="h-[38px] px-4 rounded-[7px] bg-[#15333A] hover:bg-[#193A40] text-white transition-colors text-[12px] font-medium inline-flex items-center shrink-0"
+              className="h-[38px] px-4 rounded-[9px] border border-[#E4DFD4] bg-white hover:border-[#15333A] hover:bg-[#FAF8F3] text-[#15333A] transition-colors text-[12.5px] font-semibold inline-flex items-center shrink-0"
             >
               Lihat rancangan {activeDesignMkName} →
             </Link>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#EFECE4] text-[12.5px]">
+            <span
+              className={[
+                'inline-flex items-center h-6 px-2.5 rounded-full text-[11.5px] font-semibold',
+                activeDesign.siap_dinilai
+                  ? 'bg-[#E6F2EE] text-[#1A5C4D]'
+                  : 'bg-[#F7EAE1] text-[#B55824]',
+              ].join(' ')}
+            >
+              {activeDesign.siap_dinilai
+                ? 'Pemetaan CPMK–CPL lengkap'
+                : activeDesign.alasan_belum_siap[0] ||
+                  'Pemetaan CPMK–CPL belum lengkap'}
+            </span>
+            <span className="text-[#566B70] tabular-nums">
+              Total bobot instrumen:{' '}
+              <strong className="text-[#15333A]">
+                {Number(activeDesign.total_bobot).toFixed(2).replace('.', ',')}%
+              </strong>
+            </span>
           </div>
         </section>
       )}

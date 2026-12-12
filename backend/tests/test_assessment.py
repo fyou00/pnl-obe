@@ -97,9 +97,9 @@ def mutations(paths):
         (
             "post",
             paths["sub"] + "/instrumen",
-            {"nama_instrumen": "New", "jenis_instrumen": "Kuis", "bobot_persentase": "1.00"},
+            {"nama_instrumen": "New", "jenis_instrumen": "Kuis"},
         ),
-        ("patch", paths["instrument"], {"bobot_persentase": "80.00"}),
+        ("patch", paths["instrument"], {"nama_instrumen": "Changed"}),
         ("delete", paths["instrument"], None),
     ]
 
@@ -158,98 +158,165 @@ def test_cpmk_sub_instrument_crud_and_draft_readiness(dosen_client, dataset, pat
         == 409
     )
     assert client.patch(sp, json={"kode_sub": "SUB-2", "deskripsi": "Changed"}).status_code == 200
-    assert client.patch(paths["instrument"], json={"bobot_persentase": "80.00"}).status_code == 200
-    instrument = post(
+    # Manual bobot_persentase and removed kind 'Praktikum' are rejected.
+    assert (
+        client.post(
+            sp + "/instrumen",
+            json={
+                "nama_instrumen": "Praktik Terlarang",
+                "jenis_instrumen": "Praktikum",
+            },
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            sp + "/instrumen",
+            json={
+                "nama_instrumen": "Manual Weight",
+                "jenis_instrumen": "Kuis",
+                "bobot_persentase": "15.00",
+            },
+        ).status_code
+        == 422
+    )
+    # Remove default fixture 100% Tugas instrument, then add 4 standard kinds -> auto 10/15/35/40.
+    assert client.delete(paths["instrument"]).status_code == 204
+    t1 = post(
         client,
         sp + "/instrumen",
-        {"nama_instrumen": "Kuis", "jenis_instrumen": "Kuis", "bobot_persentase": "20.00"},
+        {"nama_instrumen": "Tugas 1", "jenis_instrumen": "Tugas"},
     )
-    ip = sp + "/instrumen/" + instrument["id"]
+    assert t1["bobot_persentase"] == "10.00"
+    k1 = post(
+        client,
+        sp + "/instrumen",
+        {"nama_instrumen": "Quiz 1", "jenis_instrumen": "Kuis"},
+    )
+    assert k1["bobot_persentase"] == "15.00"
+    uts = post(
+        client,
+        sp + "/instrumen",
+        {"nama_instrumen": "UTS", "jenis_instrumen": "UTS"},
+    )
+    assert uts["bobot_persentase"] == "35.00"
+    uas = post(
+        client,
+        sp + "/instrumen",
+        {"nama_instrumen": "UAS", "jenis_instrumen": "UAS"},
+    )
+    assert uas["bobot_persentase"] == "40.00"
+    assert client.get(paths["base"]).json()["total_bobot"] == "100.00"
     assert client.get(paths["base"]).json()["siap_dinilai"]
+
+    # Adding a second Tugas splits Tugas 10.00% evenly into 5.00% + 5.00%.
+    t2 = post(
+        client,
+        sp + "/instrumen",
+        {"nama_instrumen": "Tugas 2", "jenis_instrumen": "Tugas"},
+    )
+    assert t2["bobot_persentase"] == "5.00"
+    assert client.get(sp + "/instrumen/" + t1["id"]).json()["bobot_persentase"] == "5.00"
+    assert client.get(paths["base"]).json()["total_bobot"] == "100.00"
+
+    # Converting Tugas 2 -> Kuis rebalances Tugas back to 10.00% and splits Kuis to 7.50% + 7.50%.
+    t2_path = sp + "/instrumen/" + t2["id"]
     assert (
         client.patch(
-            ip, json={"nama_instrumen": "Kuis revisi", "bobot_persentase": "10.00"}
+            t2_path, json={"nama_instrumen": "Quiz 2", "jenis_instrumen": "Kuis"}
         ).status_code
         == 200
     )
-    assert client.get(paths["base"]).json()["total_bobot"] == "90.00"
+    assert client.get(sp + "/instrumen/" + t1["id"]).json()["bobot_persentase"] == "10.00"
+    assert client.get(sp + "/instrumen/" + k1["id"]).json()["bobot_persentase"] == "7.50"
+    assert client.get(t2_path).json()["bobot_persentase"] == "7.50"
     event = db.scalar(
-        select(AuditLog).where(
-            AuditLog.entitas_id == UUID(instrument["id"]), AuditLog.aksi == "update"
-        )
+        select(AuditLog).where(AuditLog.entitas_id == UUID(t2["id"]), AuditLog.aksi == "update")
     )
     assert (
-        event.sebelum["bobot_persentase"] == "20.00"
-        and event.sesudah["bobot_persentase"] == "10.00"
+        event.sebelum["bobot_persentase"] == "5.00" and event.sesudah["bobot_persentase"] == "7.50"
     )
-    assert client.delete(ip).status_code == 204
-    assert client.get(ip).status_code == 404
+    assert client.delete(t2_path).status_code == 204
+    assert client.get(t2_path).status_code == 404
+    assert client.get(sp + "/instrumen/" + k1["id"]).json()["bobot_persentase"] == "15.00"
     assert client.delete(sp).status_code == 204
     assert client.delete(cp).status_code == 204
-    assert client.get(paths["base"]).json()["total_bobot"] == "80.00"
+    assert client.get(paths["base"]).json()["total_bobot"] == "0.00"
 
 
 def test_draft_cascade_deletes_no_history(dosen_client, paths, db):
     client = dosen_client
     assert client.delete(paths["instrument"]).status_code == 204
+    post(client, paths["sub"] + "/instrumen", {"nama_instrumen": "UTS A", "jenis_instrumen": "UTS"})
     cp = post(client, paths["base"] + "/cpmk", {"kode_cpmk": "CPMK-2", "deskripsi": "Draft"})
     cp_path = paths["base"] + "/cpmk/" + cp["id"]
     sub = post(client, cp_path + "/sub-cpmk", {"kode_sub": "S-1", "deskripsi": "Draft"})
     inst = post(
         client,
         cp_path + "/sub-cpmk/" + sub["id"] + "/instrumen",
-        {"nama_instrumen": "UTS", "jenis_instrumen": "UTS", "bobot_persentase": "60.00"},
+        {"nama_instrumen": "UTS B", "jenis_instrumen": "UTS"},
     )
+    assert inst["bobot_persentase"] == "17.50"
+    assert client.get(paths["base"]).json()["total_bobot"] == "35.00"
     assert client.delete(cp_path).status_code == 204
     assert db.get(SubCPMK, UUID(sub["id"])) is None
     assert db.get(InstrumenPenilaian, UUID(inst["id"])) is None
-    assert client.get(paths["base"]).json()["total_bobot"] == "0.00"
+    # Deleting CPMK-2 rebalances the sibling UTS instrument in CPMK-1 back to 35.00%.
+    assert client.get(paths["base"]).json()["total_bobot"] == "35.00"
+    assert client.get(paths["sub"] + "/instrumen").json()[0]["bobot_persentase"] == "35.00"
     assert client.delete(paths["cpmk"]).status_code == 204
+    assert client.get(paths["base"]).json()["total_bobot"] == "0.00"
     assert not client.get(paths["base"]).json()["siap_dinilai"]
 
 
 def test_decimal_precision_total_limit_and_invalid_input(dosen_client, paths):
     client = dosen_client
-    assert (
-        client.post(
-            paths["sub"] + "/instrumen",
-            json={"nama_instrumen": "Over", "jenis_instrumen": "Tugas", "bobot_persentase": "0.01"},
-        ).status_code
-        == 409
-    )
-    for value in [0, -1, "100.01", "NaN", "Infinity", "10.001", True]:
-        response = client.patch(paths["instrument"], json={"bobot_persentase": value})
-        assert response.status_code == 422, (value, response.text)
     assert client.delete(paths["instrument"]).status_code == 204
-    created = []
-    for i, weight in enumerate(["33.33", 33.33, "33.34"]):
-        created.append(
-            post(
+    # Three instruments per category -> exact Decimal auto-split rounding sums to 100.00%.
+    expected_splits = {
+        "Tugas": ["3.34", "3.33", "3.33"],
+        "Kuis": ["5.00", "5.00", "5.00"],
+        "UTS": ["11.67", "11.67", "11.66"],
+        "UAS": ["13.34", "13.33", "13.33"],
+    }
+    first_ip = None
+    for kind, expected in expected_splits.items():
+        ids = []
+        for idx in range(3):
+            row = post(
                 client,
                 paths["sub"] + "/instrumen",
-                {
-                    "nama_instrumen": f"Tugas {i}",
-                    "jenis_instrumen": "Tugas",
-                    "bobot_persentase": weight,
-                },
+                {"nama_instrumen": f"{kind} {idx + 1}", "jenis_instrumen": kind},
             )
-        )
+            ids.append(row["id"])
+        if first_ip is None:
+            first_ip = paths["sub"] + "/instrumen/" + ids[0]
+        actual = [
+            client.get(paths["sub"] + "/instrumen/" + iid).json()["bobot_persentase"] for iid in ids
+        ]
+        assert sorted(actual, reverse=True) == sorted(expected, reverse=True)
     assert client.get(paths["base"]).json()["total_bobot"] == "100.00"
-    ip = paths["sub"] + "/instrumen/" + created[0]["id"]
-    assert client.patch(ip, json={"bobot_persentase": "33.34"}).status_code == 409
-    assert client.get(ip).json()["bobot_persentase"] == "33.33"
+    assert client.get(paths["base"]).json()["siap_dinilai"]
+
     for method, path, body in [
         ("patch", paths["cpmk"], {}),
         ("patch", paths["cpmk"], {"deskripsi": None}),
         ("patch", paths["sub"], {"kode_sub": " "}),
-        ("patch", ip, {"bobot_persentase": None}),
+        ("patch", first_ip, {}),
+        ("patch", first_ip, {"bobot_persentase": "25.00"}),
+        ("patch", first_ip, {"jenis_instrumen": "Praktikum"}),
+        (
+            "post",
+            paths["sub"] + "/instrumen",
+            {"nama_instrumen": "Manual", "jenis_instrumen": "Tugas", "bobot_persentase": "10.00"},
+        ),
         (
             "post",
             paths["base"] + "/cpmk",
             {"kode_cpmk": "X", "deskripsi": "X", "rancangan_id": str(uuid4())},
         ),
     ]:
-        assert client.request(method, path, json=body).status_code == 422
+        assert client.request(method, path, json=body).status_code == 422, (method, path, body)
     assert client.get(paths["base"] + "/cpmk?limit=101").status_code == 422
 
 
@@ -356,7 +423,7 @@ def test_every_structural_mutation_frozen_with_grade_or_closed(
         )
         db.commit()
         assert (
-            dosen_client.patch(paths["instrument"], json={"bobot_persentase": "80.00"}).status_code
+            dosen_client.patch(paths["instrument"], json={"nama_instrumen": "Blocked"}).status_code
             == 409
         )
         assert db.scalar(select(NilaiMahasiswa.nilai_mentah)) == 0
@@ -396,7 +463,8 @@ def test_copy_closed_graded_source_to_empty_target_with_new_ids(dosen_client, da
     )
     assert cpmk["cpl_ids"] == client.get(paths["cpmk"]).json()["cpl_ids"]
     ip = tp + "/cpmk/" + cpmk["id"] + "/sub-cpmk/" + sub["id"] + "/instrumen/" + inst["id"]
-    assert client.patch(ip, json={"bobot_persentase": "80.00"}).status_code == 200
+    assert client.patch(ip, json={"jenis_instrumen": "UTS"}).status_code == 200
+    assert client.get(ip).json()["bobot_persentase"] == "35.00"
     assert client.get(paths["instrument"]).json()["bobot_persentase"] == "100.00"
     assert (
         client.post(
@@ -553,7 +621,6 @@ def test_two_concurrent_instruments_cannot_exceed_total(dosen_client, dataset, p
                     InstrumentCreate(
                         nama_instrumen=f"Concurrent {index}",
                         jenis_instrumen="Tugas",
-                        bobot_persentase="60.00",
                     ),
                 )
             except HTTPException as exc:
@@ -562,8 +629,10 @@ def test_two_concurrent_instruments_cannot_exceed_total(dosen_client, dataset, p
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(worker, [1, 2]))
-    assert sorted(results) == [201, 409]
-    assert dosen_client.get(paths["base"]).json()["total_bobot"] == "60.00"
+    assert results == [201, 201]
+    assert dosen_client.get(paths["base"]).json()["total_bobot"] == "10.00"
+    rows = dosen_client.get(paths["sub"] + "/instrumen").json()
+    assert [row["bobot_persentase"] for row in rows] == ["5.00", "5.00"]
 
 
 def test_concurrent_grade_entry_freezes_waiting_structure_edit(
@@ -651,7 +720,17 @@ def test_two_copies_into_same_empty_target_are_serialized(dosen_client, dataset,
 
 def test_copy_incomplete_draft_keeps_missing_mapping_and_weight(dosen_client, dataset, paths, db):
     client = dosen_client
-    assert client.patch(paths["instrument"], json={"bobot_persentase": "80.00"}).status_code == 200
+    assert client.delete(paths["instrument"]).status_code == 204
+    post(
+        client,
+        paths["sub"] + "/instrumen",
+        {"nama_instrumen": "UTS", "jenis_instrumen": "UTS"},
+    )
+    post(
+        client,
+        paths["sub"] + "/instrumen",
+        {"nama_instrumen": "UAS", "jenis_instrumen": "UAS"},
+    )
     post(
         client, paths["base"] + "/cpmk", {"kode_cpmk": "UNMAPPED", "deskripsi": "Draft without CPL"}
     )
@@ -662,6 +741,6 @@ def test_copy_incomplete_draft_keeps_missing_mapping_and_weight(dosen_client, da
     )
     assert result.status_code == 200, result.text
     copied = result.json()
-    assert copied["total_bobot"] == "80.00" and not copied["siap_dinilai"]
+    assert copied["total_bobot"] == "75.00" and not copied["siap_dinilai"]
     assert not copied["struktur_terkunci"]
     assert next(row for row in copied["cpmk"] if row["kode_cpmk"] == "UNMAPPED")["cpl_ids"] == []

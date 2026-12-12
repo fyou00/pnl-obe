@@ -32,7 +32,7 @@ export default function DosenProfilLulusanPage() {
   }, [loadOverview]);
 
   return (
-    <div className="max-w-[1136px] flex flex-col gap-6">
+    <div className="w-full flex flex-col gap-6">
       <div>
         <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#E6F0EE] border border-[#D4E3E0] text-[11.5px] font-semibold text-[#15333A]">
           <span>Mode Read-Only · Referensi Kurikulum</span>

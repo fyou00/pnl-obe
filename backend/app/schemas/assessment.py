@@ -10,7 +10,7 @@ Code = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 Weight = Annotated[
     Decimal, Field(gt=0, le=100, max_digits=5, decimal_places=2, allow_inf_nan=False)
 ]
-InstrumentKind = Literal["Tugas", "Kuis", "Praktikum", "UTS", "UAS"]
+InstrumentKind = Literal["Tugas", "Kuis", "UTS", "UAS"]
 
 
 class CPLIds(Payload):
@@ -67,19 +67,18 @@ class SubPatch(AssessmentPatch):
 class InstrumentCreate(Payload):
     nama_instrumen: Name
     jenis_instrumen: InstrumentKind
-    bobot_persentase: Weight
 
 
 class InstrumentPatch(PatchPayload):
     nama_instrumen: Name | None = None
     jenis_instrumen: InstrumentKind | None = None
-    bobot_persentase: Weight | None = None
 
 
 class InstrumentResponse(InstrumentCreate):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     sub_cpmk_id: UUID
+    bobot_persentase: Weight
 
 
 class SubResponse(SubCreate):

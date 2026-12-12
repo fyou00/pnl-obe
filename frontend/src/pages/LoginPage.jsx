@@ -32,7 +32,7 @@ export default function LoginPage() {
     event.preventDefault();
     setErrorMessage('');
     if (!identifier.trim() || !password) {
-      setErrorMessage('Masukkan NIM / NIDN atau email dan kata sandi.');
+      setErrorMessage('Masukkan email institusi atau NIM / NIDN dan password.');
       return;
     }
 
@@ -47,7 +47,7 @@ export default function LoginPage() {
       );
     } catch (err) {
       setErrorMessage(
-        err.message || 'Autentikasi gagal. Periksa kembali kredensial Anda.',
+        err.message || 'Login gagal. Periksa kembali email/username dan password Anda.',
       );
     } finally {
       setSubmitting(false);
@@ -55,47 +55,53 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FAF8F3] text-[#15333A] flex flex-col justify-between px-6 sm:px-[72px] py-9">
-      <header className="max-w-[1296px] w-full mx-auto flex items-center justify-between gap-4">
+    <main className="min-h-screen bg-[#FAF8F3] text-[#15333A] flex flex-col justify-between px-6 sm:px-[72px] pt-10 pb-12">
+      <header className="max-w-[1296px] w-full mx-auto min-h-[40px] flex flex-wrap items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-3">
           <LokaBrandMark size={32} />
-          <span className="text-[18px] font-bold tracking-[-0.01em] text-[#15333A]">
+          <span className="text-[18px] font-bold leading-[22px] text-[#15333A]">
             LOKA
           </span>
           <span className="w-px h-[18px] bg-[#B9C5C3]" aria-hidden="true" />
-          <span className="text-[13px] font-medium text-[#486065]">
+          <span className="text-[13px] font-medium leading-[16px] text-[#566B70]">
             Teknik Informatika
           </span>
         </Link>
 
-        <Link
-          to="/"
-          className="text-[13.5px] font-medium text-[#1D373E] hover:text-[#CC6E38] transition-colors"
-        >
-          ← Kembali ke Beranda
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link
+            to="/"
+            className="text-[13px] font-medium leading-[16px] text-[#334B51] hover:text-[#CC6E38] transition-colors"
+          >
+            ← Kembali ke Halaman Utama
+          </Link>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F2EE] px-3 py-1.5 text-[12px] font-semibold leading-[15px] text-[#1A5C4D] whitespace-nowrap">
+            <span aria-hidden="true">●</span>
+            <span>Periode 2026/2027 Ganjil · Dibuka</span>
+          </span>
+        </div>
       </header>
 
-      <section className="max-w-[460px] w-full mx-auto my-8 bg-white border border-[#E4DFD4] rounded-[16px] p-8 sm:p-9 shadow-[0_8px_24px_rgba(21,51,58,0.06)] flex flex-col gap-6">
-        <div className="flex items-center gap-3.5">
-          <LokaBrandMark size={44} />
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold tracking-[0.08em] text-[#CC6E38]">
-              AKSES AKUN PNL
-            </p>
-            <p className="text-[13.5px] font-semibold text-[#15333A] mt-0.5 truncate">
-              LOKA · Ruang Capaian OBE
-            </p>
+      <section className="max-w-[480px] w-full mx-auto my-8 bg-white border border-[#E4DFD4] rounded-[16px] p-9 flex flex-col gap-[22px]">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <LokaBrandMark size={44} />
+            <div className="min-w-0 flex flex-col gap-[3px]">
+              <p className="text-[11px] font-bold leading-[13px] tracking-[1px] text-[#CC6E38]">
+                AKSES AKUN PNL
+              </p>
+              <p className="text-[12px] font-medium leading-[15px] text-[#566B70] truncate">
+                LOKA · Ruang Capaian OBE
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div>
-          <h1 className="font-serif font-normal text-[30px] leading-[36px] text-[#132F36]">
-            Masuk ke ruang kerja LOKA.
+          <h1 className="font-serif font-normal text-[30px] leading-[38px] text-[#132F36]">
+            Login ke ruang kerja LOKA.
           </h1>
-          <p className="text-[13.5px] leading-[20px] text-[#566B70] mt-2">
-            Gunakan NIM / NIDN atau email resmi untuk masuk sebagai Admin /
-            Kaprodi, Dosen, atau Mahasiswa.
+          <p className="text-[13.5px] leading-[21px] text-[#566B70]">
+            Gunakan email institusi dan password yang terdaftar sesuai peran
+            Admin / Kaprodi, Dosen, atau Mahasiswa.
           </p>
         </div>
 
@@ -107,9 +113,9 @@ export default function LoginPage() {
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="login-email"
-              className="text-[13px] font-medium text-[#15333A]"
+              className="text-[13px] font-medium leading-[16px] text-[#15333A]"
             >
-              NIM / NIDN atau Email
+              Email institusi
             </label>
             <input
               id="login-email"
@@ -118,17 +124,17 @@ export default function LoginPage() {
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="NIM / NIDN atau email institusi"
-              className="h-11 px-3.5 rounded-[9px] bg-[#FAF8F3] border border-[#DDD8CC] text-[14px] text-[#15333A] placeholder:text-[#8B9D9B] focus:outline-none focus:border-[#15333A] focus:bg-white transition-colors"
+              placeholder="kaprodi.ti@pnl.ac.id"
+              className="h-[44px] px-[14px] rounded-[9px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13.5px] text-[#15333A] placeholder:text-[#8B9D9B] focus:outline-none focus:bg-white focus:border-[#15333A] focus:ring-1 focus:ring-[#15333A] transition-colors"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="login-password"
-              className="text-[13px] font-medium text-[#15333A]"
+              className="text-[13px] font-medium leading-[16px] text-[#15333A]"
             >
-              Kata sandi
+              Password
             </label>
             <div className="relative">
               <input
@@ -138,15 +144,56 @@ export default function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Masukkan kata sandi"
-                className="w-full h-11 pl-3.5 pr-24 rounded-[9px] bg-[#FAF8F3] border border-[#DDD8CC] text-[14px] text-[#15333A] placeholder:text-[#8B9D9B] focus:outline-none focus:border-[#15333A] focus:bg-white transition-colors"
+                placeholder="••••••••••••"
+                className="w-full h-[44px] pl-[14px] pr-11 rounded-[9px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13.5px] text-[#15333A] placeholder:text-[#8B9D9B] focus:outline-none focus:bg-white focus:border-[#15333A] focus:ring-1 focus:ring-[#15333A] transition-colors"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-[12px] font-medium text-[#486065] hover:text-[#15333A] cursor-pointer"
+                aria-label={
+                  showPassword
+                    ? 'Sembunyikan password'
+                    : 'Tampilkan password'
+                }
+                aria-pressed={showPassword}
+                title={
+                  showPassword
+                    ? 'Sembunyikan password'
+                    : 'Tampilkan password'
+                }
+                className="absolute right-[8px] top-1/2 -translate-y-1/2 w-8 h-8 rounded-[7px] inline-flex items-center justify-center text-[#566B70] hover:text-[#15333A] hover:bg-[#EFECE4]/70 transition-colors cursor-pointer"
               >
-                {showPassword ? 'Sembunyikan' : 'Tampilkan'}
+                {showPassword ? (
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-[18px] h-[18px]"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-6 0-10-8-10-8a18.45 18.45 0 0 1 5.06-5.94" />
+                    <path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c6 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19" />
+                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                    <path d="M2 2l20 20" />
+                  </svg>
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-[18px] h-[18px]"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
               </button>
             </div>
           </div>
@@ -163,30 +210,31 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting || status === 'loading'}
-            className="mt-1 h-11 rounded-[10px] bg-[#15333A] hover:bg-[#1D434B] disabled:opacity-60 transition-colors px-5 inline-flex items-center justify-center gap-2 text-[14.5px] font-semibold text-white cursor-pointer"
+            className="h-[48px] rounded-[10px] bg-[#15333A] hover:bg-[#1D434B] disabled:opacity-60 transition-colors px-5 inline-flex items-center justify-center gap-2 text-[15px] font-semibold text-white cursor-pointer"
           >
-            <span>{submitting ? 'Memverifikasi...' : 'Masuk ke LOKA'}</span>
+            <span>{submitting ? 'Memverifikasi...' : 'Login ke LOKA'}</span>
             {!submitting && (
-              <span className="text-[#F0C3A4]" aria-hidden="true">
+              <span
+                className="text-[15px] font-medium text-[#F0C3A4]"
+                aria-hidden="true"
+              >
                 ↗
               </span>
             )}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-[#EFECE4]">
-          <p className="text-[12px] leading-[18px] text-[#6E8286]">
-            Tidak tersedia pendaftaran akun publik. Akses data dan pencatatan
-            sesi JWT dibatasi otomatis sesuai peran akun (RBAC).
-          </p>
-        </div>
+        <div className="h-px w-full bg-[#EFECE4]" aria-hidden="true" />
       </section>
 
-      <footer className="max-w-[1296px] w-full mx-auto flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#6E8286]">
-        <span>LOKA · Ruang Capaian Pembelajaran OBE</span>
-        <span>
-          Program Studi Teknik Informatika · Politeknik Negeri Lhokseumawe
-        </span>
+      <footer className="max-w-[1296px] w-full mx-auto flex flex-col gap-4">
+        <div className="h-px w-full bg-[#E3DDD1]" aria-hidden="true" />
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] leading-[15px] text-[#566B70]">
+          <span>LOKA · Ruang Capaian Pembelajaran OBE</span>
+          <span>
+            Program Studi Teknik Informatika · Politeknik Negeri Lhokseumawe
+          </span>
+        </div>
       </footer>
     </main>
   );

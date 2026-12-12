@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import UnderlineTabs from '../ui/UnderlineTabs.jsx';
 
 function parseBidangKerja(raw) {
   if (!raw) return [];
@@ -97,84 +98,75 @@ export default function ProfilLulusanOverview({
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="min-h-[112px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-          <span className="text-[12.5px] font-medium text-[#566B70]">
+        <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
             Profil Lulusan
           </span>
-          <span className="text-[28px] font-semibold text-[#15333A] tabular-nums">
+          <span className="relative text-[28px] font-bold leading-[32px] text-[#15333A] tabular-nums">
             {profilList.length}
           </span>
-          <span className="text-[11px] text-[#7A8C90]">
+          <span className="relative text-[12px] text-[#566B70]">
             Ditetapkan pada kurikulum
           </span>
         </div>
 
-        <div className="min-h-[112px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-          <span className="text-[12.5px] font-medium text-[#566B70]">
+        <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
             Master CPL
           </span>
-          <span className="text-[28px] font-semibold text-[#15333A] tabular-nums">
+          <span className="relative text-[28px] font-bold leading-[32px] text-[#15333A] tabular-nums">
             {cplList.length}
           </span>
-          <span className="text-[11px] text-[#7A8C90]">
+          <span className="relative text-[12px] text-[#566B70]">
             CPL pendukung pada versi ini
           </span>
         </div>
 
-        <div className="min-h-[112px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-          <span className="text-[12.5px] font-medium text-[#566B70]">
+        <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
             Pemetaan PL–CPL
           </span>
-          <span className="text-[28px] font-semibold text-[#15333A] tabular-nums">
+          <span className="relative text-[28px] font-bold leading-[32px] text-[#15333A] tabular-nums">
             {totalLinks}
           </span>
-          <span className="text-[11px] text-[#7A8C90]">
+          <span className="relative text-[12px] text-[#566B70]">
             Tautan hubungan CPL &amp; PL
           </span>
         </div>
 
-        <div className="min-h-[112px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-          <span className="text-[12.5px] font-medium text-[#566B70]">
+        <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
             Konteks Kurikulum
           </span>
-          <div className="flex items-center justify-between gap-2 min-w-0">
-            <span className="text-[17px] font-semibold text-[#15333A] truncate">
+          <div className="relative flex items-center justify-between gap-2 min-w-0">
+            <span className="text-[18px] font-bold text-[#15333A] truncate">
               {overview.kode_kurikulum}
             </span>
             <StatusBadge status={overview.status} />
           </div>
-          <span className="text-[11px] text-[#7A8C90] truncate">
+          <span className="relative text-[12px] text-[#566B70] truncate">
             {overview.nama_kurikulum}
           </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-b border-[#E4DFD4] pb-3">
-        <button
-          type="button"
-          onClick={() => setActiveTab('daftar')}
-          className={[
-            'h-[36px] px-4 rounded-[8px] text-[13px] font-semibold cursor-pointer transition-colors',
-            activeTab === 'daftar'
-              ? 'bg-[#15333A] text-white'
-              : 'bg-white border border-[#E4DFD4] text-[#566B70] hover:text-[#15333A]',
-          ].join(' ')}
-        >
-          Daftar Profil Lulusan ({profilList.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('matriks')}
-          className={[
-            'h-[36px] px-4 rounded-[8px] text-[13px] font-semibold cursor-pointer transition-colors',
-            activeTab === 'matriks'
-              ? 'bg-[#15333A] text-white'
-              : 'bg-white border border-[#E4DFD4] text-[#566B70] hover:text-[#15333A]',
-          ].join(' ')}
-        >
-          Matriks Hubungan CPL–PL ({totalLinks})
-        </button>
-      </div>
+      <UnderlineTabs
+        ariaLabel="Tampilan Profil Lulusan"
+        value={activeTab}
+        onChange={setActiveTab}
+        options={[
+          {
+            value: 'daftar',
+            label: 'Daftar Profil Lulusan',
+            count: profilList.length,
+          },
+          {
+            value: 'matriks',
+            label: 'Matriks Hubungan CPL–PL',
+            count: totalLinks,
+          },
+        ]}
+      />
 
       {activeTab === 'daftar' ? (
         <div className="flex flex-col gap-6">
@@ -309,7 +301,7 @@ export default function ProfilLulusanOverview({
                   type="button"
                   disabled={savingMatrix || dirtyPlCount === 0}
                   onClick={onSaveMatrix}
-                  className="h-[36px] px-4 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-white text-[12.5px] font-semibold cursor-pointer disabled:opacity-50 transition-colors"
+                  className="loka-glass-btn-green h-[36px] px-4 rounded-[9px] text-[12.5px] font-semibold cursor-pointer"
                 >
                   {savingMatrix
                     ? 'Menyimpan...'

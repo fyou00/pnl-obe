@@ -1,10 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LoadingSkeleton } from '../../components/states/SystemStates.jsx';
+import {
+  KeyIcon,
+  PencilIcon,
+  UploadIcon,
+} from '../../components/ui/ActionIcons.jsx';
+import NeuActionButton from '../../components/ui/NeuActionButton.jsx';
+import SearchInput from '../../components/ui/SearchInput.jsx';
+import SegmentedControl from '../../components/ui/SegmentedControl.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import {
   commitImportPengguna,
   createPengguna,
   downloadPenggunaImportTemplate,
+  fetchAllPages,
   listAngkatan,
   listPengguna,
   previewImportPengguna,
@@ -17,6 +26,22 @@ const ROLE_FILTER_OPTIONS = [
   { value: 'Dosen', label: 'Dosen' },
   { value: 'Mahasiswa', label: 'Mahasiswa' },
   { value: 'Admin', label: 'Admin' },
+];
+
+const STATUS_FILTER_OPTIONS = [
+  { value: '', label: 'Semua' },
+  { value: 'aktif', label: 'Aktif' },
+  { value: 'nonaktif', label: 'Nonaktif' },
+];
+
+const CREATE_ROLE_OPTIONS = [
+  { value: 'Dosen', label: 'Dosen' },
+  { value: 'Mahasiswa', label: 'Mahasiswa' },
+];
+
+const IMPORT_ROLE_OPTIONS = [
+  { value: 'Mahasiswa', label: 'Mahasiswa (NIM)' },
+  { value: 'Dosen', label: 'Dosen (NIDN)' },
 ];
 
 function utf8ByteLength(value) {
@@ -102,8 +127,8 @@ export default function AdminPenggunaPage() {
   const loadMetadata = useCallback(async () => {
     try {
       const [allData, cohortData] = await Promise.all([
-        listPengguna({ limit: 100 }),
-        listAngkatan({ limit: 100 }),
+        fetchAllPages(listPengguna),
+        fetchAllPages(listAngkatan),
       ]);
       setAllUsers(allData);
       setCohorts(cohortData);
@@ -116,8 +141,7 @@ export default function AdminPenggunaPage() {
     setLoading(true);
     setError('');
     try {
-      const data = await listPengguna({
-        limit: 100,
+      const data = await fetchAllPages(listPengguna, {
         role: roleFilter || undefined,
         aktif:
           statusFilter === 'aktif'
@@ -215,7 +239,7 @@ export default function AdminPenggunaPage() {
 
     const pwBytes = utf8ByteLength(createForm.password);
     if (pwBytes < 8 || pwBytes > 72) {
-      setModalError('Kata sandi awal harus terdiri dari 8–72 byte UTF-8.');
+      setModalError('Password awal harus terdiri dari 8–72 byte UTF-8.');
       return;
     }
 
@@ -320,7 +344,7 @@ export default function AdminPenggunaPage() {
     try {
       await downloadPenggunaImportTemplate({ role: importRole, format: fmt });
     } catch (err) {
-      setModalError(err.message || 'Gagal mengunduh template impor pengguna.');
+      setModalError(err.message || 'Gagal mengunduh template import pengguna.');
     } finally {
       setBusyKey('');
     }
@@ -331,7 +355,7 @@ export default function AdminPenggunaPage() {
     setModalError('');
     setFeedback('');
     if (!importFile) {
-      setModalError('Pilih berkas Excel (.xlsx) atau CSV (.csv) terlebih dahulu.');
+      setModalError('Pilih file Excel (.xlsx) atau CSV (.csv) terlebih dahulu.');
       return;
     }
 
@@ -347,7 +371,7 @@ export default function AdminPenggunaPage() {
       setIgnoreImportErrors(false);
     } catch (err) {
       setImportPreview(null);
-      setModalError(err.message || 'Gagal membaca berkas impor.');
+      setModalError(err.message || 'Gagal membaca file import.');
     } finally {
       setBusyKey('');
     }
@@ -373,11 +397,11 @@ export default function AdminPenggunaPage() {
       setIgnoreImportErrors(false);
       setFileInputKey((k) => k + 1);
       setFeedback(
-        `Impor ${result.role} selesai: ${result.dibuat} akun dibuat (username & sandi awal = NIM/NIDN), ${result.dilewati} dilewati, ${result.gagal} gagal.`,
+        `Import ${result.role} selesai: ${result.dibuat} akun dibuat (username & password awal = NIM/NIDN), ${result.dilewati} dilewati, ${result.gagal} gagal.`,
       );
       await Promise.all([loadMetadata(), loadFilteredUsers()]);
     } catch (err) {
-      setModalError(err.message || 'Gagal menyimpan hasil impor pengguna.');
+      setModalError(err.message || 'Gagal menyimpan hasil import pengguna.');
     } finally {
       setBusyKey('');
     }
@@ -405,7 +429,7 @@ export default function AdminPenggunaPage() {
     if (!resetForm.reset_ke_nim_nidn) {
       const pwBytes = utf8ByteLength(resetForm.password_baru);
       if (pwBytes < 8 || pwBytes > 72) {
-        setError('Kata sandi baru harus terdiri dari 8–72 byte UTF-8.');
+        setError('Password baru harus terdiri dari 8–72 byte UTF-8.');
         return;
       }
     }
@@ -434,19 +458,19 @@ export default function AdminPenggunaPage() {
       });
       setFeedback(
         usedDefault
-          ? `Kata sandi ${targetName} direset ke NIM/NIDN (${targetNim}) dan wajib diganti pada login berikutnya.`
-          : `Kata sandi ${targetName} berhasil direset dan seluruh sesi lamanya dicabut.`,
+          ? `Password ${targetName} direset ke NIM/NIDN (${targetNim}) dan wajib diganti pada login berikutnya.`
+          : `Password ${targetName} berhasil direset dan seluruh sesi lamanya dicabut.`,
       );
       await Promise.all([loadMetadata(), loadFilteredUsers()]);
     } catch (err) {
-      setError(err.message || 'Gagal mereset kata sandi pengguna.');
+      setError(err.message || 'Gagal mereset password pengguna.');
     } finally {
       setBusyKey('');
     }
   };
 
   return (
-    <div className="max-w-[1136px] flex flex-col gap-6">
+    <div className="w-full flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-semibold leading-[34px] text-[#15333A]">
@@ -454,7 +478,7 @@ export default function AdminPenggunaPage() {
           </h1>
           <p className="text-[14px] text-[#566B70] mt-2">
             Kelola akun Dosen dan Mahasiswa pada program studi Anda: pembuatan
-            akun, pembaruan profil, penonaktifan akses, dan reset kata sandi.
+            akun, pembaruan profil, penonaktifan akses, dan reset password.
           </p>
         </div>
 
@@ -462,17 +486,14 @@ export default function AdminPenggunaPage() {
           <button
             type="button"
             onClick={openImportModal}
-            className="h-[38px] px-4 rounded-[8px] border border-[#E4DFD4] bg-white hover:bg-[#FAF8F3] text-[13px] font-semibold text-[#15333A] cursor-pointer transition-colors"
+            className="h-[40px] px-4 rounded-[10px] border border-[#E4DFD4] bg-white hover:border-[#15333A] hover:bg-[#FAF8F3] text-[13px] font-semibold text-[#15333A] inline-flex items-center gap-2 cursor-pointer transition-colors"
           >
-            Impor Excel / CSV
+            <UploadIcon />
+            <span>Import Excel / CSV</span>
           </button>
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="h-[38px] px-4 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-white text-[13px] font-semibold cursor-pointer transition-colors"
-          >
-            + Tambah Satuan
-          </button>
+          <NeuActionButton onClick={openCreateModal}>
+            Tambah Manual
+          </NeuActionButton>
         </div>
       </div>
 
@@ -495,50 +516,50 @@ export default function AdminPenggunaPage() {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="min-h-[110px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-          <span className="text-[12.5px] font-medium text-[#566B70]">
+        <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
             Total Pengguna
           </span>
-          <span className="text-[28px] font-semibold text-[#15333A] tabular-nums">
+          <span className="relative text-[28px] font-bold leading-[32px] text-[#15333A] tabular-nums">
             {stats.total}
           </span>
-          <span className="text-[11px] text-[#7A8C90]">
+          <span className="relative text-[12px] text-[#566B70]">
             Terdaftar pada program studi
           </span>
         </div>
 
-        <div className="min-h-[110px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-          <span className="text-[12.5px] font-medium text-[#566B70]">
+        <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
             Dosen
           </span>
-          <span className="text-[28px] font-semibold text-[#15333A] tabular-nums">
+          <span className="relative text-[28px] font-bold leading-[32px] text-[#15333A] tabular-nums">
             {stats.dosenCount}
           </span>
-          <span className="text-[11px] text-[#7A8C90]">
+          <span className="relative text-[12px] text-[#566B70]">
             Pengampu mata kuliah
           </span>
         </div>
 
-        <div className="min-h-[110px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-          <span className="text-[12.5px] font-medium text-[#566B70]">
+        <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
             Mahasiswa
           </span>
-          <span className="text-[28px] font-semibold text-[#15333A] tabular-nums">
+          <span className="relative text-[28px] font-bold leading-[32px] text-[#15333A] tabular-nums">
             {stats.mahasiswaCount}
           </span>
-          <span className="text-[11px] text-[#7A8C90]">
+          <span className="relative text-[12px] text-[#566B70]">
             Peserta pembelajaran OBE
           </span>
         </div>
 
-        <div className="min-h-[110px] p-5 rounded-[12px] bg-white border border-[#E4DFD4] flex flex-col justify-between">
-          <span className="text-[12.5px] font-medium text-[#566B70]">
+        <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+          <span className="relative text-[12.5px] font-medium text-[#566B70]">
             Akun Nonaktif
           </span>
-          <span className="text-[28px] font-semibold text-[#B55824] tabular-nums">
+          <span className="relative text-[28px] font-bold leading-[32px] text-[#B55824] tabular-nums">
             {stats.inactiveCount}
           </span>
-          <span className="text-[11px] text-[#7A8C90]">
+          <span className="relative text-[12px] text-[#566B70]">
             Akses login dibekukan
           </span>
         </div>
@@ -546,43 +567,31 @@ export default function AdminPenggunaPage() {
 
       <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {ROLE_FILTER_OPTIONS.map((opt) => (
-              <button
-                key={opt.value || 'all'}
-                type="button"
-                onClick={() => setRoleFilter(opt.value)}
-                className={[
-                  'h-[34px] px-3.5 rounded-[8px] text-[12.5px] font-semibold cursor-pointer transition-colors',
-                  roleFilter === opt.value
-                    ? 'bg-[#15333A] text-white'
-                    : 'border border-[#E4DFD4] bg-white text-[#566B70] hover:text-[#15333A]',
-                ].join(' ')}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            ariaLabel="Filter peran pengguna"
+            variant="light"
+            size="sm"
+            value={roleFilter}
+            onChange={setRoleFilter}
+            options={ROLE_FILTER_OPTIONS}
+          />
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <select
-              aria-label="Filter status akun"
+            <SegmentedControl
+              ariaLabel="Filter status akun"
+              variant="light"
+              size="sm"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-[36px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[12.5px]"
-            >
-              <option value="">Semua status</option>
-              <option value="aktif">Aktif</option>
-              <option value="nonaktif">Nonaktif</option>
-            </select>
+              onChange={setStatusFilter}
+              options={STATUS_FILTER_OPTIONS}
+            />
 
-            <input
-              type="search"
-              aria-label="Cari pengguna"
+            <SearchInput
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={setSearchQuery}
               placeholder="Cari nama, email, atau NIM/NIDN..."
-              className="h-[36px] w-[250px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[12.5px]"
+              ariaLabel="Cari pengguna"
+              className="w-[250px]"
             />
           </div>
         </div>
@@ -652,7 +661,7 @@ export default function AdminPenggunaPage() {
                           </span>
                           {item.wajib_ganti_password && (
                             <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-[#FDF6EB] border border-[#ECCD9F] text-[#7A4A0B] text-[11px] font-semibold">
-                              Belum Ganti Sandi
+                              Belum Ganti Password
                             </span>
                           )}
                         </div>
@@ -663,35 +672,39 @@ export default function AdminPenggunaPage() {
                             {isSelf ? 'Akun Anda' : 'Terlindungi'}
                           </span>
                         ) : (
-                          <div className="inline-flex items-center gap-2">
-                            <button
-                              type="button"
-                              disabled={rowBusy}
-                              onClick={() => openEdit(item)}
-                              className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] font-medium text-[#15333A] hover:bg-[#FAF8F3] cursor-pointer disabled:opacity-50"
-                            >
-                              Ubah
-                            </button>
-                            <button
-                              type="button"
-                              disabled={rowBusy}
-                              onClick={() => openResetModal(item)}
-                              className="h-[30px] px-2.5 rounded-[7px] border border-[#E4DFD4] text-[12px] font-medium text-[#15333A] hover:bg-[#FAF8F3] cursor-pointer disabled:opacity-50"
-                            >
-                              Reset Sandi
-                            </button>
+                          <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
                               disabled={rowBusy}
                               onClick={() => handleToggleActive(item)}
                               className={[
-                                'h-[30px] px-2.5 rounded-[7px] border text-[12px] font-medium cursor-pointer disabled:opacity-50',
+                                'h-[32px] px-3 rounded-[7px] border text-[12px] font-semibold cursor-pointer transition-colors disabled:opacity-50',
                                 item.aktif
-                                  ? 'border-[#E4DFD4] text-[#B55824] hover:bg-[#F7EAE1]'
-                                  : 'border-[#C6DFD7] text-[#1A5C4D] hover:bg-[#E6F2EE]',
+                                  ? 'border-[#E8B899]/60 bg-[#F7EAE1] hover:bg-[#F0D5C2] text-[#9A4213]'
+                                  : 'border-[#B8DCD0] bg-[#E6F2EE]/70 hover:bg-[#E6F2EE] text-[#1A5C4D]',
                               ].join(' ')}
                             >
                               {item.aktif ? 'Nonaktifkan' : 'Aktifkan'}
+                            </button>
+                            <button
+                              type="button"
+                              title={`Reset password ${item.nama}`}
+                              aria-label={`Reset password ${item.nama}`}
+                              disabled={rowBusy}
+                              onClick={() => openResetModal(item)}
+                              className="w-[32px] h-[32px] rounded-[7px] border border-[#E4DFD4] bg-white hover:border-[#15333A] hover:bg-[#FAF8F3] text-[#566B70] hover:text-[#15333A] inline-flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50"
+                            >
+                              <KeyIcon />
+                            </button>
+                            <button
+                              type="button"
+                              title={`Edit ${item.nama}`}
+                              aria-label={`Edit ${item.nama}`}
+                              disabled={rowBusy}
+                              onClick={() => openEdit(item)}
+                              className="w-[32px] h-[32px] rounded-[7px] border border-[#E4DFD4] bg-white hover:border-[#15333A] hover:bg-[#FAF8F3] text-[#566B70] hover:text-[#15333A] inline-flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50"
+                            >
+                              <PencilIcon />
                             </button>
                           </div>
                         )}
@@ -707,7 +720,7 @@ export default function AdminPenggunaPage() {
 
       {editingUser && (
         <div
-          className="fixed inset-0 z-50 bg-[#15333A]/40 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 loka-modal-backdrop flex items-center justify-center p-4"
           onClick={() => setEditingUser(null)}
         >
           <div
@@ -715,13 +728,13 @@ export default function AdminPenggunaPage() {
             aria-modal="true"
             aria-labelledby="edit-user-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[480px] bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_16px_40px_rgba(21,51,58,0.14)] flex flex-col gap-4"
+            className="w-full max-w-[480px] bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_20px_50px_rgba(28,25,23,0.18)] flex flex-col gap-4"
           >
             <h2
               id="edit-user-title"
               className="text-[19px] font-semibold text-[#15333A]"
             >
-              Ubah Pengguna · {editingUser.role}
+              Edit Pengguna · {editingUser.role}
             </h2>
 
             <form onSubmit={handleUpdate} className="flex flex-col gap-3.5">
@@ -744,7 +757,7 @@ export default function AdminPenggunaPage() {
                       nim_nidn: e.target.value,
                     }))
                   }
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
+                  className="loka-field h-[40px] px-3 text-[13px] text-[#15333A] placeholder:text-[#7A8C90]"
                 />
               </div>
 
@@ -764,7 +777,7 @@ export default function AdminPenggunaPage() {
                   onChange={(e) =>
                     setEditForm((prev) => ({ ...prev, nama: e.target.value }))
                   }
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
+                  className="loka-field h-[40px] px-3 text-[13px] text-[#15333A] placeholder:text-[#7A8C90]"
                 />
               </div>
 
@@ -784,7 +797,7 @@ export default function AdminPenggunaPage() {
                   onChange={(e) =>
                     setEditForm((prev) => ({ ...prev, email: e.target.value }))
                   }
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
+                  className="loka-field h-[40px] px-3 text-[13px] text-[#15333A] placeholder:text-[#7A8C90]"
                 />
               </div>
 
@@ -802,7 +815,7 @@ export default function AdminPenggunaPage() {
                       type="text"
                       disabled
                       value={`Angkatan ${editingUser.tahun_masuk} (terkunci)`}
-                      className="h-[38px] px-3 rounded-[7px] bg-[#EFECE4] border border-[#E4DFD4] text-[13px] text-[#566B70]"
+                      className="loka-field h-[40px] px-3 text-[13px] text-[#566B70]"
                     />
                   ) : (
                     <select
@@ -814,7 +827,7 @@ export default function AdminPenggunaPage() {
                           angkatan_id: e.target.value,
                         }))
                       }
-                      className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
+                      className="loka-field h-[40px] px-3 text-[13px] text-[#15333A] placeholder:text-[#7A8C90]"
                     >
                       <option value="">— Belum ditetapkan —</option>
                       {cohorts.map((cohort) => (
@@ -838,7 +851,7 @@ export default function AdminPenggunaPage() {
                 <button
                   type="submit"
                   disabled={busyKey === `edit-${editingUser.id}`}
-                  className="h-[36px] px-4 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-white text-[12.5px] font-semibold cursor-pointer disabled:opacity-60"
+                  className="loka-glass-btn-green h-[36px] px-4 rounded-[9px] text-[12.5px] font-semibold cursor-pointer"
                 >
                   {busyKey === `edit-${editingUser.id}`
                     ? 'Menyimpan...'
@@ -852,7 +865,7 @@ export default function AdminPenggunaPage() {
 
       {resetTarget && (
         <div
-          className="fixed inset-0 z-50 bg-[#15333A]/40 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 loka-modal-backdrop flex items-center justify-center p-4"
           onClick={() => setResetTarget(null)}
         >
           <div
@@ -860,14 +873,14 @@ export default function AdminPenggunaPage() {
             aria-modal="true"
             aria-labelledby="reset-pw-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[460px] bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_16px_40px_rgba(21,51,58,0.14)] flex flex-col gap-4"
+            className="w-full max-w-[460px] bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_20px_50px_rgba(28,25,23,0.18)] flex flex-col gap-4"
           >
             <div>
               <h2
                 id="reset-pw-title"
                 className="text-[19px] font-semibold text-[#15333A]"
               >
-                Reset Kata Sandi
+                Reset Password
               </h2>
               <p className="text-[13px] text-[#566B70] mt-1">
                 Target: <strong className="text-[#15333A]">{resetTarget.nama}</strong>{' '}
@@ -898,7 +911,7 @@ export default function AdminPenggunaPage() {
                 />
                 <span>
                   Reset ke NIM/NIDN ({resetTarget.nim_nidn}) &amp; wajibkan ganti
-                  sandi
+                  password
                 </span>
               </label>
 
@@ -909,7 +922,7 @@ export default function AdminPenggunaPage() {
                       htmlFor="reset-pw-input"
                       className="text-[12px] font-medium text-[#334B51]"
                     >
-                      Kata sandi baru (minimal 8 karakter)
+                      Password baru (minimal 8 karakter)
                     </label>
                     <input
                       id="reset-pw-input"
@@ -923,7 +936,7 @@ export default function AdminPenggunaPage() {
                         }))
                       }
                       placeholder="Minimal 8 karakter"
-                      className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
+                      className="loka-field h-[40px] px-3 text-[13px] text-[#15333A] placeholder:text-[#7A8C90]"
                     />
                   </div>
 
@@ -934,7 +947,7 @@ export default function AdminPenggunaPage() {
                       onChange={(e) => setShowResetPassword(e.target.checked)}
                       className="accent-[#15333A]"
                     />
-                    <span>Tampilkan kata sandi</span>
+                    <span>Tampilkan password</span>
                   </label>
 
                   <label className="inline-flex items-center gap-2 text-[12.5px] text-[#334B51] cursor-pointer w-fit">
@@ -949,7 +962,7 @@ export default function AdminPenggunaPage() {
                       }
                       className="accent-[#15333A]"
                     />
-                    <span>Wajibkan ganti kata sandi pada login berikutnya</span>
+                    <span>Wajibkan ganti password pada login berikutnya</span>
                   </label>
                 </>
               )}
@@ -972,8 +985,8 @@ export default function AdminPenggunaPage() {
                       alasan: e.target.value,
                     }))
                   }
-                  placeholder="Misalnya: Pengguna lupa kata sandi / akun diambil alih"
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px]"
+                  placeholder="Misalnya: Pengguna lupa password / akun diambil alih"
+                  className="loka-field h-[40px] px-3 text-[13px] text-[#15333A] placeholder:text-[#7A8C90]"
                 />
               </div>
 
@@ -988,11 +1001,11 @@ export default function AdminPenggunaPage() {
                 <button
                   type="submit"
                   disabled={busyKey === `reset-${resetTarget.id}`}
-                  className="h-[36px] px-4 rounded-[8px] bg-[#15333A] hover:bg-[#193A40] text-white text-[12.5px] font-semibold cursor-pointer disabled:opacity-60"
+                  className="loka-glass-btn-green h-[36px] px-4 rounded-[9px] text-[12.5px] font-semibold cursor-pointer"
                 >
                   {busyKey === `reset-${resetTarget.id}`
                     ? 'Memproses...'
-                    : 'Simpan Reset Sandi'}
+                    : 'Simpan Reset Password'}
                 </button>
               </div>
             </form>
@@ -1002,7 +1015,7 @@ export default function AdminPenggunaPage() {
 
       {createModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#15333A]/40 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 loka-modal-backdrop flex items-center justify-center p-4"
           onClick={() => {
             if (busyKey !== 'create') {
               setCreateModalOpen(false);
@@ -1015,7 +1028,7 @@ export default function AdminPenggunaPage() {
             aria-modal="true"
             aria-labelledby="create-user-modal-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[460px] max-h-[90vh] overflow-y-auto bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_16px_40px_rgba(21,51,58,0.14)] flex flex-col gap-5"
+            className="w-full max-w-[460px] max-h-[90vh] overflow-y-auto bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_20px_50px_rgba(28,25,23,0.18)] flex flex-col gap-5"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -1023,11 +1036,11 @@ export default function AdminPenggunaPage() {
                   id="create-user-modal-title"
                   className="text-[20px] font-semibold text-[#15333A]"
                 >
-                  Tambah Akun Satuan
+                  Tambah Akun Manual
                 </h2>
                 <p className="text-[13px] text-[#566B70] mt-1">
-                  Buat satu akun Dosen atau Mahasiswa secara manual dengan kata
-                  sandi awal.
+                  Buat satu akun Dosen atau Mahasiswa secara manual dengan
+                  password awal.
                 </p>
               </div>
               <button
@@ -1058,29 +1071,25 @@ export default function AdminPenggunaPage() {
               noValidate
             >
               <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="user-create-role"
-                  className="text-[12.5px] font-medium text-[#334B51]"
-                >
+                <span className="text-[12.5px] font-medium text-[#334B51]">
                   Peran
-                </label>
-                <select
-                  id="user-create-role"
-                  value={createForm.role}
+                </span>
+                <SegmentedControl
+                  ariaLabel="Pilih peran akun"
+                  variant="light"
+                  fullWidth
                   disabled={busyKey === 'create'}
-                  onChange={(e) =>
+                  value={createForm.role}
+                  onChange={(nextRole) =>
                     setCreateForm((prev) => ({
                       ...prev,
-                      role: e.target.value,
+                      role: nextRole,
                       angkatan_id:
-                        e.target.value === 'Mahasiswa' ? prev.angkatan_id : '',
+                        nextRole === 'Mahasiswa' ? prev.angkatan_id : '',
                     }))
                   }
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] text-[#15333A]"
-                >
-                  <option value="Dosen">Dosen</option>
-                  <option value="Mahasiswa">Mahasiswa</option>
-                </select>
+                  options={CREATE_ROLE_OPTIONS}
+                />
               </div>
 
               <div className="flex flex-col gap-1.5">
@@ -1104,7 +1113,7 @@ export default function AdminPenggunaPage() {
                     }))
                   }
                   placeholder="198901012018011001"
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] text-[#15333A]"
+                  className="loka-field h-[40px] px-3 text-[13px] text-[#15333A] placeholder:text-[#7A8C90]"
                 />
               </div>
 
@@ -1126,7 +1135,7 @@ export default function AdminPenggunaPage() {
                     setCreateForm((prev) => ({ ...prev, nama: e.target.value }))
                   }
                   placeholder="Nama lengkap & gelar"
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] text-[#15333A]"
+                  className="loka-field h-[40px] px-3 text-[13px] text-[#15333A] placeholder:text-[#7A8C90]"
                 />
               </div>
 
@@ -1151,7 +1160,7 @@ export default function AdminPenggunaPage() {
                     }))
                   }
                   placeholder="nama@pnl.ac.id"
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] text-[#15333A]"
+                  className="loka-field h-[40px] px-3 text-[13px] text-[#15333A] placeholder:text-[#7A8C90]"
                 />
               </div>
 
@@ -1160,7 +1169,7 @@ export default function AdminPenggunaPage() {
                   htmlFor="user-create-password"
                   className="text-[12.5px] font-medium text-[#334B51]"
                 >
-                  Kata Sandi Awal (minimal 8 karakter)
+                  Password Awal (minimal 8 karakter)
                 </label>
                 <input
                   id="user-create-password"
@@ -1175,7 +1184,7 @@ export default function AdminPenggunaPage() {
                     }))
                   }
                   placeholder="Minimal 8 karakter"
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] text-[#15333A]"
+                  className="loka-field h-[40px] px-3 text-[13px] text-[#15333A] placeholder:text-[#7A8C90]"
                 />
               </div>
 
@@ -1186,7 +1195,7 @@ export default function AdminPenggunaPage() {
                   onChange={(e) => setShowCreatePassword(e.target.checked)}
                   className="accent-[#15333A]"
                 />
-                <span>Tampilkan kata sandi</span>
+                <span>Tampilkan password</span>
               </label>
 
               {createForm.role === 'Mahasiswa' && (
@@ -1207,7 +1216,7 @@ export default function AdminPenggunaPage() {
                         angkatan_id: e.target.value,
                       }))
                     }
-                    className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] text-[#15333A]"
+                    className="loka-field h-[40px] px-3 text-[13px] text-[#15333A] placeholder:text-[#7A8C90]"
                   >
                     <option value="">— Belum ditetapkan —</option>
                     {cohorts.map((cohort) => (
@@ -1246,7 +1255,7 @@ export default function AdminPenggunaPage() {
 
       {importModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#15333A]/40 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 loka-modal-backdrop flex items-center justify-center p-4"
           onClick={() => {
             if (busyKey !== 'import-preview' && busyKey !== 'import-commit') {
               setImportModalOpen(false);
@@ -1260,7 +1269,7 @@ export default function AdminPenggunaPage() {
             aria-labelledby="import-users-modal-title"
             onClick={(e) => e.stopPropagation()}
             className={[
-              'w-full max-h-[90vh] overflow-y-auto bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_16px_40px_rgba(21,51,58,0.14)] flex flex-col gap-5',
+              'w-full max-h-[90vh] overflow-y-auto bg-white border border-[#E4DFD4] rounded-[14px] p-6 shadow-[0_20px_50px_rgba(28,25,23,0.18)] flex flex-col gap-5',
               importPreview ? 'max-w-[820px]' : 'max-w-[520px]',
             ].join(' ')}
           >
@@ -1270,11 +1279,11 @@ export default function AdminPenggunaPage() {
                   id="import-users-modal-title"
                   className="text-[20px] font-semibold text-[#15333A]"
                 >
-                  Impor Akun dari Excel / CSV
+                  Import Akun dari Excel / CSV
                 </h2>
                 <p className="text-[13px] text-[#566B70] mt-1">
-                  Unggah daftar Dosen (NIDN &amp; Nama) atau Mahasiswa (NIM
-                  &amp; Nama). Username &amp; sandi awal otomatis memakai
+                  Upload daftar Dosen (NIDN &amp; Nama) atau Mahasiswa (NIM
+                  &amp; Nama). Username &amp; password awal otomatis memakai
                   NIM/NIDN.
                 </p>
               </div>
@@ -1303,12 +1312,12 @@ export default function AdminPenggunaPage() {
             )}
 
             <div className="rounded-[9px] bg-[#FAF8F3] border border-[#E4DFD4] px-4 py-3 text-[12.5px] leading-[19px] text-[#334B51]">
-              <strong className="text-[#15333A]">Kebijakan keamanan impor:</strong>{' '}
+              <strong className="text-[#15333A]">Kebijakan keamanan import:</strong>{' '}
               Akun baru dapat login dengan <strong>NIM/NIDN</strong> sebagai
-              username &amp; kata sandi awal, lalu <strong>wajib</strong>{' '}
-              mengganti kata sandi minimal 8 karakter saat login pertama. Kolom{' '}
+              username &amp; password awal, lalu <strong>wajib</strong>{' '}
+              mengganti password minimal 8 karakter saat login pertama. Kolom{' '}
               <code>email</code> bersifat opsional (otomatis dibuat bila kosong)
-              dan NIM/NIDN yang sudah terdaftar dilewati tanpa mengubah sandinya.
+              dan NIM/NIDN yang sudah terdaftar dilewati tanpa mengubah password-nya.
             </div>
 
             <form
@@ -1316,20 +1325,18 @@ export default function AdminPenggunaPage() {
               className="flex flex-col gap-3.5"
             >
               <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="import-role"
-                  className="text-[12.5px] font-medium text-[#334B51]"
-                >
+                <span className="text-[12.5px] font-medium text-[#334B51]">
                   Peran Akun
-                </label>
-                <select
-                  id="import-role"
+                </span>
+                <SegmentedControl
+                  ariaLabel="Pilih peran import"
+                  variant="light"
+                  fullWidth
                   disabled={
                     busyKey === 'import-preview' || busyKey === 'import-commit'
                   }
                   value={importRole}
-                  onChange={(e) => {
-                    const nextRole = e.target.value;
+                  onChange={(nextRole) => {
                     setImportRole(nextRole);
                     setImportPreview(null);
                     setModalError('');
@@ -1337,11 +1344,8 @@ export default function AdminPenggunaPage() {
                       setImportDefaultAngkatanId('');
                     }
                   }}
-                  className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] text-[#15333A]"
-                >
-                  <option value="Mahasiswa">Mahasiswa (NIM)</option>
-                  <option value="Dosen">Dosen (NIDN)</option>
-                </select>
+                  options={IMPORT_ROLE_OPTIONS}
+                />
               </div>
 
               {importRole === 'Mahasiswa' && (
@@ -1363,7 +1367,7 @@ export default function AdminPenggunaPage() {
                       setImportDefaultAngkatanId(e.target.value);
                       setImportPreview(null);
                     }}
-                    className="h-[38px] px-3 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[13px] text-[#15333A]"
+                    className="loka-field h-[40px] px-3 text-[13px] text-[#15333A] placeholder:text-[#7A8C90]"
                   >
                     <option value="">— Ikuti kolom Excel / Kosong —</option>
                     {cohorts.map((cohort) => (
@@ -1380,7 +1384,7 @@ export default function AdminPenggunaPage() {
                   htmlFor="import-file-input"
                   className="text-[12.5px] font-medium text-[#334B51]"
                 >
-                  Berkas Excel / CSV (.xlsx atau .csv, maks. 300 baris)
+                  File Excel / CSV (.xlsx atau .csv, maks. 300 baris)
                 </label>
                 <input
                   key={fileInputKey}
@@ -1396,7 +1400,7 @@ export default function AdminPenggunaPage() {
                     setIgnoreImportErrors(false);
                     setModalError('');
                   }}
-                  className="h-[40px] px-2.5 py-1.5 rounded-[7px] bg-[#FAF8F3] border border-[#E4DFD4] text-[12.5px] text-[#15333A] file:mr-2.5 file:px-2.5 file:py-1 file:rounded-[5px] file:border-0 file:bg-[#15333A] file:text-white file:text-[11.5px] file:font-semibold cursor-pointer"
+                  className="loka-field h-[40px] px-2.5 py-1.5 text-[12.5px] text-[#15333A] file:mr-2.5 file:px-2.5 file:py-1 file:rounded-[6px] file:border-0 file:bg-[#15333A] file:text-white file:text-[11.5px] file:font-semibold cursor-pointer"
                 />
               </div>
 
@@ -1455,7 +1459,7 @@ export default function AdminPenggunaPage() {
                             }
                             className="accent-[#15333A]"
                           />
-                          <span>Abaikan baris gagal &amp; impor baris valid</span>
+                          <span>Abaikan baris gagal &amp; import baris valid</span>
                         </label>
                       )}
                   </div>
@@ -1563,7 +1567,7 @@ export default function AdminPenggunaPage() {
                 >
                   {busyKey === 'import-preview'
                     ? 'Memeriksa...'
-                    : 'Pratinjau Impor'}
+                    : 'Preview Import'}
                 </button>
                 {importPreview && (
                   <button
@@ -1579,7 +1583,7 @@ export default function AdminPenggunaPage() {
                   >
                     {busyKey === 'import-commit'
                       ? 'Mengimpor...'
-                      : `Konfirmasi Impor (${importPreview.siap_impor} Akun)`}
+                      : `Konfirmasi Import (${importPreview.siap_impor} Akun)`}
                   </button>
                 )}
               </div>

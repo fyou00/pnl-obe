@@ -12,7 +12,12 @@ export const MAHASISWA_NAV_GROUPS = [
         label: 'Mata Kuliah Saya',
         icon: 'mata-kuliah',
       },
-      { to: '/mahasiswa/rincian', label: 'Rincian Nilai', icon: 'rincian' },
+      { to: '/mahasiswa/rincian', label: 'Detail Nilai', icon: 'rincian' },
+      {
+        to: '/mahasiswa/tugas-tambahan',
+        label: 'Tugas Tambahan',
+        icon: 'rancangan',
+      },
       { to: '/mahasiswa/capaian', label: 'Capaian CPL', icon: 'capaian' },
       {
         to: '/mahasiswa/profil-lulusan',

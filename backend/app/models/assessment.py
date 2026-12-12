@@ -53,7 +53,7 @@ class InstrumenPenilaian(UUIDPrimaryKey, Base):
     __tablename__ = "instrumen_penilaian"
     __table_args__ = (
         CheckConstraint(
-            "jenis_instrumen IN ('Tugas', 'Kuis', 'Praktikum', 'UTS', 'UAS')",
+            "jenis_instrumen IN ('Tugas', 'Kuis', 'UTS', 'UAS')",
             name="jenis_instrumen",
         ),
         CheckConstraint("bobot_persentase > 0 AND bobot_persentase <= 100", name="bobot"),

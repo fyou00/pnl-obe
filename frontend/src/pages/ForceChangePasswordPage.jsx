@@ -42,24 +42,24 @@ export default function ForceChangePasswordPage() {
     setErrorMessage('');
 
     if (!currentPassword) {
-      setErrorMessage('Masukkan kata sandi saat ini (NIM/NIDN atau sandi sementara).');
+      setErrorMessage('Masukkan password saat ini (NIM/NIDN atau password sementara).');
       return;
     }
     const newBytes = utf8ByteLength(newPassword);
     if (newBytes < 8 || newBytes > 72) {
-      setErrorMessage('Kata sandi baru harus terdiri dari 8–72 byte UTF-8.');
+      setErrorMessage('Password baru harus terdiri dari 8–72 byte UTF-8.');
       return;
     }
     if (newPassword.trim().toLowerCase() === user.nim_nidn.trim().toLowerCase()) {
-      setErrorMessage('Kata sandi baru tidak boleh sama dengan NIM/NIDN.');
+      setErrorMessage('Password baru tidak boleh sama dengan NIM/NIDN.');
       return;
     }
     if (newPassword === currentPassword) {
-      setErrorMessage('Kata sandi baru harus berbeda dari kata sandi saat ini.');
+      setErrorMessage('Password baru harus berbeda dari password saat ini.');
       return;
     }
     if (newPassword !== confirmPassword) {
-      setErrorMessage('Konfirmasi kata sandi baru tidak cocok.');
+      setErrorMessage('Konfirmasi password baru tidak cocok.');
       return;
     }
 
@@ -68,7 +68,7 @@ export default function ForceChangePasswordPage() {
       const updated = await changePassword(currentPassword, newPassword);
       navigate(getHomeRouteForRole(updated.role), { replace: true });
     } catch (err) {
-      setErrorMessage(err.message || 'Gagal menyimpan kata sandi baru.');
+      setErrorMessage(err.message || 'Gagal menyimpan password baru.');
     } finally {
       setSubmitting(false);
     }
@@ -94,7 +94,7 @@ export default function ForceChangePasswordPage() {
           disabled={submitting}
           className="h-9 px-3.5 rounded-[8px] border border-[#DDD8CC] bg-white text-[13px] font-medium text-[#15333A] hover:bg-[#EFECE4] cursor-pointer disabled:opacity-50"
         >
-          Keluar
+          Logout
         </button>
       </header>
 
@@ -106,23 +106,23 @@ export default function ForceChangePasswordPage() {
               aria-hidden="true"
             />
             <span className="text-[12px] font-bold tracking-[0.08em] text-[#4A6065]">
-              GANTI KATA SANDI AWAL WAJIB
+              GANTI PASSWORD AWAL WAJIB
             </span>
           </div>
 
           <h1 className="font-serif font-normal text-[32px] leading-[40px] text-[#132F36]">
-            Atur kata sandi pribadi Anda.
+            Atur password pribadi Anda.
           </h1>
 
           <p className="text-[14px] leading-[21px] text-[#486065]">
-            Masuk sebagai <strong className="text-[#15333A]">{user.nama}</strong>{' '}
+            Login sebagai <strong className="text-[#15333A]">{user.nama}</strong>{' '}
             (<span className="font-mono">{user.nim_nidn}</span> · {user.role}).
           </p>
         </div>
 
         <div className="rounded-[10px] bg-[#FDF6EB] border border-[#ECCD9F] px-3.5 py-3 text-[12.5px] leading-[19px] text-[#7A4A0B]">
-          Demi keamanan, akun yang masih memakai kata sandi bawaan NIM/NIDN atau
-          hasil reset Admin wajib mengganti kata sandi (minimal 8 karakter)
+          Demi keamanan, akun yang masih memakai password bawaan NIM/NIDN atau
+          hasil reset Admin wajib mengganti password (minimal 8 karakter)
           sebelum mengakses portal.
         </div>
 
@@ -141,7 +141,7 @@ export default function ForceChangePasswordPage() {
               htmlFor="fcp-current"
               className="text-[13px] font-medium text-[#15333A]"
             >
-              Kata sandi saat ini (NIM / NIDN)
+              Password saat ini (NIM / NIDN)
             </label>
             <input
               id="fcp-current"
@@ -150,7 +150,7 @@ export default function ForceChangePasswordPage() {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               disabled={submitting}
-              placeholder="Masukkan kata sandi saat ini"
+              placeholder="Masukkan password saat ini"
               className="h-11 px-3.5 rounded-[9px] bg-[#FAF8F3] border border-[#DDD8CC] text-[14px] text-[#15333A]"
             />
           </div>
@@ -160,7 +160,7 @@ export default function ForceChangePasswordPage() {
               htmlFor="fcp-new"
               className="text-[13px] font-medium text-[#15333A]"
             >
-              Kata sandi baru (minimal 8 karakter, bukan NIM/NIDN)
+              Password baru (minimal 8 karakter, bukan NIM/NIDN)
             </label>
             <input
               id="fcp-new"
@@ -179,7 +179,7 @@ export default function ForceChangePasswordPage() {
               htmlFor="fcp-confirm"
               className="text-[13px] font-medium text-[#15333A]"
             >
-              Konfirmasi kata sandi baru
+              Konfirmasi password baru
             </label>
             <input
               id="fcp-confirm"
@@ -188,7 +188,7 @@ export default function ForceChangePasswordPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               disabled={submitting}
-              placeholder="Ulangi kata sandi baru"
+              placeholder="Ulangi password baru"
               className="h-11 px-3.5 rounded-[9px] bg-[#FAF8F3] border border-[#DDD8CC] text-[14px] text-[#15333A]"
             />
           </div>
@@ -200,15 +200,15 @@ export default function ForceChangePasswordPage() {
               onChange={(e) => setShowPasswords(e.target.checked)}
               className="accent-[#15333A]"
             />
-            <span>Tampilkan kata sandi</span>
+            <span>Tampilkan password</span>
           </label>
 
           <button
             type="submit"
             disabled={submitting}
-            className="mt-1 h-12 rounded-[10px] bg-[#15333A] hover:bg-[#1D434B] disabled:opacity-60 transition-colors px-5 inline-flex items-center justify-center gap-2 text-[15px] font-semibold text-white cursor-pointer"
+            className="loka-glass-btn-green mt-1 h-12 rounded-[10px] px-5 inline-flex items-center justify-center gap-2 text-[15px] font-semibold cursor-pointer"
           >
-            {submitting ? 'Menyimpan...' : 'Simpan & Masuk ke Portal'}
+            {submitting ? 'Menyimpan...' : 'Simpan & Login ke Portal'}
           </button>
         </form>
       </section>

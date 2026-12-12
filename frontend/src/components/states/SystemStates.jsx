@@ -102,7 +102,7 @@ export function LockedPeriodBanner({ period, className = '' }) {
           Periode {period.tahun_akademik} {period.semester} berstatus Ditutup (Mode Read-Only)
         </p>
         <p className="text-[12.5px] text-[#B55824] mt-0.5">
-          Perubahan paket, peserta, struktur rancangan penilaian, dan pengubahan nilai dikunci pada periode ini. Data historis dan ekspor laporan tetap dapat diakses secara baca-saja.
+          Perubahan paket, peserta, struktur rancangan penilaian, dan pengubahan nilai dikunci pada periode ini. Data historis dan export laporan tetap dapat diakses dalam mode read-only.
         </p>
       </div>
     </div>
@@ -144,9 +144,9 @@ export function EmptyTikState({
 
       {hasOtherPeriods && (
         <p className="text-[13px] text-[#1A5C4D] bg-[#E6F2EE] border border-[#C6DFD7] rounded-[8px] px-3.5 py-2.5">
-          Gunakan pemilih <strong>Periode akademik</strong> di bilah atas atau
+          Gunakan pemilih <strong>Periode akademik</strong> di topbar atau
           aktifkan mode <strong>Kumulatif</strong> pada menu Capaian CPL untuk
-          meninjau riwayat capaian dari periode aktif sebelumnya.
+          melihat riwayat capaian dari periode aktif sebelumnya.
         </p>
       )}
     </section>
@@ -166,7 +166,7 @@ export function AccessDeniedState({ role, homePath = '/' }) {
             Halaman tidak tersedia untuk peran Anda
           </h1>
           <p className="text-[14px] leading-[22px] text-[#566B70] mt-2">
-            Anda masuk sebagai <strong className="text-[#15333A]">{role}</strong>
+            Anda login sebagai <strong className="text-[#15333A]">{role}</strong>
             . Pembatasan RBAC LOKA memisahkan ruang kerja Admin/Kaprodi,
             Dosen Pengampu, dan Mahasiswa secara ketat.
           </p>
@@ -192,7 +192,7 @@ export function SessionExpiredBanner({ onDismiss }) {
       <div>
         <p className="font-semibold">401 · Sesi Anda telah berakhir</p>
         <p className="text-[12px] text-[#B55824] mt-0.5">
-          Token autentikasi kedaluwarsa atau telah dicabut. Silakan masuk
+          Sesi login kedaluwarsa atau telah dicabut. Silakan login
           kembali untuk melanjutkan.
         </p>
       </div>

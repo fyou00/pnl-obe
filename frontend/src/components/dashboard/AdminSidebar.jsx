@@ -18,7 +18,7 @@ export const ADMIN_NAV_GROUPS = [
       { to: '/admin/kurikulum', label: 'Versi Kurikulum', icon: 'kurikulum' },
       { to: '/admin/profil-lulusan', label: 'Profil Lulusan', icon: 'profil-lulusan' },
       { to: '/admin/cpl', label: 'Master CPL', icon: 'cpl' },
-      { to: '/admin/mata-kuliah', label: 'Mata Kuliah Paket', icon: 'mata-kuliah' },
+      { to: '/admin/mata-kuliah', label: 'Mata Kuliah', icon: 'mata-kuliah' },
       { to: '/admin/matriks', label: 'Matriks Pembebanan', icon: 'matriks' },
     ],
   },
@@ -143,7 +143,7 @@ export default function AdminSidebar({ navGroups = ADMIN_NAV_GROUPS }) {
                 className="obe-nav-trigger inline-flex items-center gap-1.5 text-[12px] font-semibold leading-[15px] text-[#566B70] hover:text-[#15333A] transition-colors cursor-pointer"
               >
                 <AnimatedNavIcon name="key" size={14} />
-                <span>Ganti Sandi</span>
+                <span>Ganti Password</span>
               </button>
               <button
                 type="button"
@@ -151,7 +151,7 @@ export default function AdminSidebar({ navGroups = ADMIN_NAV_GROUPS }) {
                 className="obe-nav-trigger inline-flex items-center gap-1.5 text-[12px] font-semibold leading-[15px] text-[#15333A] hover:text-[#CC6E38] transition-colors cursor-pointer"
               >
                 <AnimatedNavIcon name="logout" size={14} />
-                <span>Keluar</span>
+                <span>Logout</span>
               </button>
             </div>
           </div>

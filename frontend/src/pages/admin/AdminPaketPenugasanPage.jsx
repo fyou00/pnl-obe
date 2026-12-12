@@ -1,18 +1,29 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import AdminRpsReviewTab from '../../components/rps/AdminRpsReviewTab.jsx';
 import { LockedPeriodBanner } from '../../components/states/SystemStates.jsx';
+import { CheckCircleIcon } from '../../components/ui/ActionIcons.jsx';
+import NeuActionButton from '../../components/ui/NeuActionButton.jsx';
+import UnderlineTabs from '../../components/ui/UnderlineTabs.jsx';
 import { useAdminWorkspace } from '../../context/AdminWorkspaceContext.jsx';
 import {
   applyPaket,
   changePengampu,
+  fetchAllPages,
   getPaketPreview,
   listAngkatan,
   listDosen,
 } from '../../lib/adminApi.js';
 
+const PAGE_TABS = [
+  { value: 'paket', label: 'Paket & Penugasan' },
+  { value: 'rps', label: 'Pengesahan RPS' },
+];
+
 export default function AdminPaketPenugasanPage() {
   const { selectedPeriodId, selectedPeriod } = useAdminWorkspace();
 
+  const [activeTab, setActiveTab] = useState('paket');
   const [cohorts, setCohorts] = useState([]);
   const [selectedAngkatanId, setSelectedAngkatanId] = useState('');
   const [lecturers, setLecturers] = useState([]);
@@ -30,8 +41,8 @@ export default function AdminPaketPenugasanPage() {
     setError('');
     try {
       const [cohortsData, lecturersData] = await Promise.all([
-        listAngkatan({ limit: 100 }),
-        listDosen({ limit: 100, aktif: true }),
+        fetchAllPages(listAngkatan),
+        fetchAllPages(listDosen, { aktif: true }),
       ]);
       setCohorts(cohortsData);
       setLecturers(lecturersData);
@@ -70,7 +81,7 @@ export default function AdminPaketPenugasanPage() {
       setAssignments(map);
     } catch (err) {
       setPreview(null);
-      setPreviewNote(err.message || 'Pratinjau paket belum tersedia.');
+      setPreviewNote(err.message || 'Preview paket belum tersedia.');
     } finally {
       setLoading(false);
     }
@@ -153,8 +164,8 @@ export default function AdminPaketPenugasanPage() {
   );
 
   return (
-    <div className="max-w-[1136px] flex flex-col gap-6">
-      <div className="flex items-start justify-between gap-6">
+    <div className="w-full flex flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-semibold leading-[34px] text-[#15333A]">
             Paket & Penugasan
@@ -165,26 +176,55 @@ export default function AdminPaketPenugasanPage() {
           </p>
         </div>
 
-        <select
-          aria-label="Pilih angkatan"
-          value={selectedAngkatanId}
-          onChange={(e) => setSelectedAngkatanId(e.target.value)}
-          disabled={cohorts.length === 0}
-          className="min-w-[200px] h-[38px] px-3 rounded-[7px] bg-white border border-[#E4DFD4] text-[12px] font-medium"
-        >
-          {cohorts.length === 0 ? (
-            <option value="">Belum ada angkatan</option>
-          ) : (
-            cohorts.map((c) => (
-              <option key={c.id} value={c.id}>
-                Angkatan {c.tahun_masuk}
-              </option>
-            ))
-          )}
-        </select>
+        {activeTab === 'paket' && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              aria-label="Pilih angkatan"
+              value={selectedAngkatanId}
+              onChange={(e) => setSelectedAngkatanId(e.target.value)}
+              disabled={cohorts.length === 0}
+              className="min-w-[200px] h-[40px] px-3 rounded-[10px] bg-white border border-[#E4DFD4] text-[12.5px] font-medium text-[#15333A]"
+            >
+              {cohorts.length === 0 ? (
+                <option value="">Belum ada angkatan</option>
+              ) : (
+                cohorts.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    Angkatan {c.tahun_masuk}
+                  </option>
+                ))
+              )}
+            </select>
+
+            <NeuActionButton
+              icon={<CheckCircleIcon />}
+              disabled={
+                !preview || applying || selectedPeriod?.status !== 'Dibuka'
+              }
+              onClick={handleApplyPackage}
+            >
+              {applying ? 'Menerapkan...' : 'Terapkan Paket Massal'}
+            </NeuActionButton>
+          </div>
+        )}
       </div>
 
       <LockedPeriodBanner period={selectedPeriod} />
+
+      <UnderlineTabs
+        ariaLabel="Bagian Paket Penugasan dan Pengesahan RPS"
+        value={activeTab}
+        onChange={setActiveTab}
+        options={PAGE_TABS}
+      />
+
+      {activeTab === 'rps' ? (
+        <AdminRpsReviewTab
+          periodeId={selectedPeriodId}
+          isPeriodLocked={selectedPeriod?.status === 'Ditutup'}
+        />
+      ) : (
+        <>
 
       {error && (
         <div
@@ -206,10 +246,50 @@ export default function AdminPaketPenugasanPage() {
         </div>
       )}
 
+      {preview && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+            <span className="relative text-[12.5px] font-medium text-[#566B70]">
+              Semester Studi
+            </span>
+            <div className="relative text-[28px] font-bold leading-[32px] tabular-nums text-[#15333A]">
+              Semester {preview.semester_studi}
+            </div>
+            <span className="relative text-[12px] text-[#566B70]">
+              Paket kurikulum aktif
+            </span>
+          </div>
+
+          <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+            <span className="relative text-[12.5px] font-medium text-[#566B70]">
+              Kelas Reguler
+            </span>
+            <div className="relative text-[28px] font-bold leading-[32px] tabular-nums text-[#15333A]">
+              {preview.kelas.length}
+            </div>
+            <span className="relative text-[12px] text-[#566B70]">
+              Kelas pada periode terpilih
+            </span>
+          </div>
+
+          <div className="loka-glass-kpi min-h-[112px] p-5 flex flex-col justify-between gap-2">
+            <span className="relative text-[12.5px] font-medium text-[#566B70]">
+              Mata Kuliah Paket
+            </span>
+            <div className="relative text-[28px] font-bold leading-[32px] tabular-nums text-[#15333A]">
+              {preview.mata_kuliah.length}
+            </div>
+            <span className="relative text-[12px] text-[#566B70]">
+              Penugasan 1 dosen per kelas MK
+            </span>
+          </div>
+        </div>
+      )}
+
       <section className="bg-white border border-[#E4DFD4] rounded-[12px] p-6 flex flex-col gap-5">
         {loading ? (
           <p className="py-6 text-[13px] text-[#566B70]">
-            Memuat pratinjau paket...
+            Memuat preview paket...
           </p>
         ) : !selectedPeriod ? (
           <p className="py-6 text-[13px] text-[#566B70]">
@@ -240,30 +320,19 @@ export default function AdminPaketPenugasanPage() {
           </div>
         ) : !preview ? (
           <p className="py-6 text-[13px] text-[#566B70]">
-            Pilih angkatan untuk melihat pratinjau paket.
+            Pilih angkatan untuk melihat preview paket.
           </p>
         ) : (
           <>
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h2 className="text-[17px] font-semibold text-[#15333A]">
-                  Matriks Penugasan · Semester {preview.semester_studi}
-                </h2>
-                <p className="text-[12px] text-[#566B70] mt-1">
-                  {preview.kelas.length} kelas reguler ·{' '}
-                  {preview.mata_kuliah.length} mata kuliah paket · Dosen sama
-                  pada MK yang sama otomatis memakai satu rancangan bersama.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                disabled={applying || selectedPeriod.status !== 'Dibuka'}
-                onClick={handleApplyPackage}
-                className="h-[38px] px-4 rounded-[7px] bg-[#15333A] hover:bg-[#193A40] text-white transition-colors text-[12px] font-medium cursor-pointer disabled:opacity-50 shrink-0"
-              >
-                {applying ? 'Menerapkan...' : 'Terapkan Paket Massal'}
-              </button>
+            <div>
+              <h2 className="text-[17px] font-semibold text-[#15333A]">
+                Matriks Penugasan · Semester {preview.semester_studi}
+              </h2>
+              <p className="text-[12px] text-[#566B70] mt-1">
+                {preview.kelas.length} kelas reguler ·{' '}
+                {preview.mata_kuliah.length} mata kuliah paket · Dosen sama
+                pada MK yang sama otomatis memakai satu rancangan bersama.
+              </p>
             </div>
 
             <div className="overflow-x-auto">
@@ -372,6 +441,8 @@ export default function AdminPaketPenugasanPage() {
           </>
         )}
       </section>
+        </>
+      )}
     </div>
   );
 }

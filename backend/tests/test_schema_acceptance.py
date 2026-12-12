@@ -526,11 +526,15 @@ def test_s4_s5_shared_vs_separate_designs_and_same_mk_cross_design_grade_reject(
         json={"kode_sub": "SUB-Y1", "deskripsi": "Sub Dosen Y"},
         headers=dosen_y_headers,
     ).json()
-    inst_y = client.post(
-        f"{dy_base}/cpmk/{cpmk_y['id']}/sub-cpmk/{sub_y['id']}/instrumen",
-        json={"nama_instrumen": "UAS Y", "jenis_instrumen": "UAS", "bobot_persentase": "100.00"},
-        headers=dosen_y_headers,
-    ).json()
+    inst_y_rows = [
+        client.post(
+            f"{dy_base}/cpmk/{cpmk_y['id']}/sub-cpmk/{sub_y['id']}/instrumen",
+            json={"nama_instrumen": f"{kind} Y", "jenis_instrumen": kind},
+            headers=dosen_y_headers,
+        ).json()
+        for kind in ("Tugas", "Kuis", "UTS", "UAS")
+    ]
+    inst_y = inst_y_rows[0]
     detail_y_before = client.get(dy_base, headers=dosen_y_headers).json()
 
     # Dosen X edits design X via API -> must not affect design Y.
@@ -542,18 +546,20 @@ def test_s4_s5_shared_vs_separate_designs_and_same_mk_cross_design_grade_reject(
     assert (
         client.patch(
             f"{dx_base}/cpmk/{cpmk_x.id}/sub-cpmk/{sub_x_id}/instrumen/{inst_x_1}",
-            json={"bobot_persentase": "60.00"},
+            json={"jenis_instrumen": "Tugas", "nama_instrumen": "Tugas X"},
             headers=dosen_x_headers,
         ).status_code
         == 200
     )
-    inst_x_2_res = client.post(
-        f"{dx_base}/cpmk/{cpmk_x.id}/sub-cpmk/{sub_x_id}/instrumen",
-        json={"nama_instrumen": "UTS X", "jenis_instrumen": "UTS", "bobot_persentase": "40.00"},
-        headers=dosen_x_headers,
-    )
-    assert inst_x_2_res.status_code == 201, inst_x_2_res.text
-    inst_x_2 = inst_x_2_res.json()["id"]
+    inst_x_ids = [inst_x_1]
+    for kind in ("Kuis", "UTS", "UAS"):
+        res_x = client.post(
+            f"{dx_base}/cpmk/{cpmk_x.id}/sub-cpmk/{sub_x_id}/instrumen",
+            json={"nama_instrumen": f"{kind} X", "jenis_instrumen": kind},
+            headers=dosen_x_headers,
+        )
+        assert res_x.status_code == 201, res_x.text
+        inst_x_ids.append(res_x.json()["id"])
     assert client.get(dy_base, headers=dosen_y_headers).json() == detail_y_before
 
     # Grade A=90, B=50 (Dosen X) and C=70 (Dosen Y).
@@ -567,15 +573,11 @@ def test_s4_s5_shared_vs_separate_designs_and_same_mk_cross_design_grade_reject(
                 json={
                     "items": [
                         {
-                            "instrumen_id": inst_x_1,
+                            "instrumen_id": inst_id,
                             "mahasiswa_id": str(stu_id),
                             "nilai_mentah": score,
-                        },
-                        {
-                            "instrumen_id": inst_x_2,
-                            "mahasiswa_id": str(stu_id),
-                            "nilai_mentah": score,
-                        },
+                        }
+                        for inst_id in inst_x_ids
                     ]
                 },
                 headers=dosen_x_headers,
@@ -588,10 +590,11 @@ def test_s4_s5_shared_vs_separate_designs_and_same_mk_cross_design_grade_reject(
             json={
                 "items": [
                     {
-                        "instrumen_id": inst_y["id"],
+                        "instrumen_id": row["id"],
                         "mahasiswa_id": str(stu_c.id),
                         "nilai_mentah": "70.00",
                     }
+                    for row in inst_y_rows
                 ]
             },
             headers=dosen_y_headers,
@@ -616,15 +619,11 @@ def test_s4_s5_shared_vs_separate_designs_and_same_mk_cross_design_grade_reject(
             json={
                 "items": [
                     {
-                        "instrumen_id": inst_x_1,
+                        "instrumen_id": inst_id,
                         "mahasiswa_id": str(dataset["mahasiswa"].id),
                         "nilai_mentah": "95.00",
-                    },
-                    {
-                        "instrumen_id": inst_x_2,
-                        "mahasiswa_id": str(dataset["mahasiswa"].id),
-                        "nilai_mentah": "95.00",
-                    },
+                    }
+                    for inst_id in inst_x_ids
                 ]
             },
             headers=dosen_x_headers,
@@ -1136,7 +1135,7 @@ def test_s11_s12_copy_preserves_source_report_and_future_period_without_package_
         client.patch(
             f"/api/v1/rancangan-penilaian/{target_design.id}/cpmk/{c_cpmk['id']}"
             f"/sub-cpmk/{c_sub['id']}/instrumen/{c_inst['id']}",
-            json={"bobot_persentase": "75.00"},
+            json={"nama_instrumen": "Revisi Salinan"},
             headers=dosen_headers,
         ).status_code
         == 200

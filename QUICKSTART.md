@@ -34,10 +34,6 @@ Pilih salah satu opsi:
   # Selanjutnya:
   python scripts/dev_postgres.py
   ```
-* **Opsi B — Docker Compose:** salin `backend/.env.example` menjadi `backend/.env`, isi variabel koneksi & kredensial, lalu jalankan dari `backend/`:
-  ```sh
-  docker compose up -d --wait
-  ```
 
 ---
 
@@ -76,13 +72,29 @@ Semua perintah di bawah dijalankan dari `backend/` dengan `.venv` aktif (urutan 
   python -m app.services.seed_demo seeds/demo_operasional_ti_2024.json
   ```
 
+* **Seed dummy Angkatan 2026 (150 mahasiswa acak di `TI-1A` s.d. `TI-1E` @ 30 mhs, 10 dosen, penugasan 10 MK Semester 1 acak pada `2026/2027 Ganjil`):**
+  ```sh
+  # Dari database kosong (membuat Prodi TI + Admin + Kurikulum TI-2024 + Angkatan 2026 tanpa akun contoh --demo):
+  python -m app.services.seed \
+    --kurikulum-file seeds/kurikulum_ti_2024_mata_kuliah.json \
+    --kurikulum-file seeds/kurikulum_ti_2024_cpl.json \
+    --kurikulum-file seeds/kurikulum_ti_2024_profil_lulusan.json \
+    --kurikulum-file seeds/kurikulum_ti_2024_mk_cpl.json \
+    --demo-file seeds/demo_angkatan_2026_ti_2024.json
+
+  # Atau jika Admin & Kurikulum TI-2024 sudah ada di database:
+  python -m app.services.seed_demo seeds/demo_angkatan_2026_ti_2024.json
+  ```
+
 **Catatan & Akun Demo:**
 * Seed bersifat idempoten (aman dijalankan ulang dan tidak mereset password/nilai yang sudah ada).
 * Jika dijalankan tanpa `--demo-file`, `TI-2024` masuk berstatus `Draft` dan siap diaktifkan di **Versi Kurikulum** (`/admin/kurikulum`).
 * Jika memakai `demo_operasional_ti_2024.json`, seluruh akun demo memakai password `SEED_DOSEN_PASSWORD` / `SEED_MAHASISWA_PASSWORD` dari `backend/.env`:
   * **Dosen:** `dosen.rpl@demo.pnl.ac.id`, `dosen.jarkom@demo.pnl.ac.id`, `dosen.ai@demo.pnl.ac.id`
   * **Mahasiswa aktif:** `mhs.a1@demo.pnl.ac.id`..`mhs.a3@demo.pnl.ac.id`, `mhs.b1@demo.pnl.ac.id`..`mhs.b3@demo.pnl.ac.id`, `mhs.c1@demo.pnl.ac.id`
-  * **Mahasiswa `TI-K`:** `mhs.cuti@demo.pnl.ac.id` (`Cuti`), `mhs.nonaktif@demo.pnl.ac.id` (`Nonaktif`)
+* Jika memakai `demo_angkatan_2026_ti_2024.json`, seluruh akun dummy memakai password `SEED_DOSEN_PASSWORD` / `SEED_MAHASISWA_PASSWORD` dari `backend/.env`:
+  * **10 Dosen:** `dosen2026.01@demo.pnl.ac.id`..`dosen2026.10@demo.pnl.ac.id`
+  * **150 Mahasiswa (Angkatan 2026, acak di `TI-1A`..`TI-1E`):** `mhs2026.001@demo.pnl.ac.id`..`mhs2026.150@demo.pnl.ac.id`
 
 ---
 
@@ -94,12 +106,9 @@ Dari `backend/` dengan `.venv` aktif:
 uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --reload
 ```
 
-* API & Swagger UI: `http://127.0.0.1:8000/docs`
-* Liveness / Readiness: `http://127.0.0.1:8000/health` dan `http://127.0.0.1:8000/ready`
-
 ---
 
-## 5. Jalankan Frontend (React + Vite)
+## 5. Jalankan Frontend
 
 Di terminal lain dari root repositori:
 
@@ -108,17 +117,4 @@ cd frontend
 npm run dev
 ```
 
-* Aplikasi Web: `http://localhost:5173` (proxy `/api`, `/health`, `/ready` otomatis mengarah ke `http://127.0.0.1:8000`; `frontend/.env` opsional).
-* Login memakai email dan password akun yang tertulis di `backend/.env` (jangan commit `.env`).
-
----
-
-## Verifikasi Singkat (Opsional)
-
-```sh
-# Backend lint, format, dan tes PostgreSQL
-cd backend && .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/pytest -q
-
-# Frontend production build
-npm --prefix frontend run build
-```
+* Aplikasi Web: `http://localhost:5173`

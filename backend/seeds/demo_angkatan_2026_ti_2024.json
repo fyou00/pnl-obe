@@ -1,0 +1,4538 @@
+{
+  "sumber": "Seed dummy Angkatan 2026: 150 mahasiswa (30x5 kelas acak), 10 dosen (penugasan MK sem 1 acak), Kurikulum TI-2024",
+  "prodi_kode": "TI",
+  "kurikulum_kode": "TI-2024",
+  "aktivasi_kurikulum": true,
+  "dosen": [
+    {
+      "nim_nidn": "NIDN-2026-01",
+      "nama": "Dr. Ir. Hendrawan Putra, M.T.",
+      "email": "dosen2026.01@demo.pnl.ac.id"
+    },
+    {
+      "nim_nidn": "NIDN-2026-02",
+      "nama": "Dr. Cut Meutia Sari, M.Kom.",
+      "email": "dosen2026.02@demo.pnl.ac.id"
+    },
+    {
+      "nim_nidn": "NIDN-2026-03",
+      "nama": "Teuku Iskandar Muda, S.T., M.Cs.",
+      "email": "dosen2026.03@demo.pnl.ac.id"
+    },
+    {
+      "nim_nidn": "NIDN-2026-04",
+      "nama": "Nadia Putri Rahmayani, S.Kom., M.T.",
+      "email": "dosen2026.04@demo.pnl.ac.id"
+    },
+    {
+      "nim_nidn": "NIDN-2026-05",
+      "nama": "Fauzan Al-Farisi, S.T., M.Kom.",
+      "email": "dosen2026.05@demo.pnl.ac.id"
+    },
+    {
+      "nim_nidn": "NIDN-2026-06",
+      "nama": "Siti Aminah Nasution, S.Si., M.Cs.",
+      "email": "dosen2026.06@demo.pnl.ac.id"
+    },
+    {
+      "nim_nidn": "NIDN-2026-07",
+      "nama": "Arif Munandar Lubis, S.T., M.T.",
+      "email": "dosen2026.07@demo.pnl.ac.id"
+    },
+    {
+      "nim_nidn": "NIDN-2026-08",
+      "nama": "Zulfikar Mahardika, S.Kom., M.Kom.",
+      "email": "dosen2026.08@demo.pnl.ac.id"
+    },
+    {
+      "nim_nidn": "NIDN-2026-09",
+      "nama": "Riska Maulina Dewi, S.T., M.Eng.",
+      "email": "dosen2026.09@demo.pnl.ac.id"
+    },
+    {
+      "nim_nidn": "NIDN-2026-10",
+      "nama": "M. Iqbal Maulana, S.Kom., M.T.",
+      "email": "dosen2026.10@demo.pnl.ac.id"
+    }
+  ],
+  "angkatan": [
+    {
+      "tahun_masuk": 2026
+    }
+  ],
+  "mahasiswa": [
+    {
+      "nim_nidn": "2026573010001",
+      "nama": "Hana Harahap",
+      "email": "mhs2026.001@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010002",
+      "nama": "Sari Matondang",
+      "email": "mhs2026.002@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010003",
+      "nama": "Intan Hakim",
+      "email": "mhs2026.003@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010004",
+      "nama": "Raka Akmal",
+      "email": "mhs2026.004@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010005",
+      "nama": "Nisa Firdaus",
+      "email": "mhs2026.005@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010006",
+      "nama": "Zulfa Sihombing",
+      "email": "mhs2026.006@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010007",
+      "nama": "Dewi Maulana",
+      "email": "mhs2026.007@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010008",
+      "nama": "Jihan Hutabarat",
+      "email": "mhs2026.008@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010009",
+      "nama": "Nabila Syahril",
+      "email": "mhs2026.009@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010010",
+      "nama": "Taufik Wijaya",
+      "email": "mhs2026.010@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010011",
+      "nama": "Ihsan Fauzan",
+      "email": "mhs2026.011@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010012",
+      "nama": "Hana Mubarok",
+      "email": "mhs2026.012@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010013",
+      "nama": "Farhan Matondang",
+      "email": "mhs2026.013@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010014",
+      "nama": "Zulfa Nasution",
+      "email": "mhs2026.014@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010015",
+      "nama": "Kurnia Maulana",
+      "email": "mhs2026.015@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010016",
+      "nama": "Okta Farhan",
+      "email": "mhs2026.016@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010017",
+      "nama": "Kurnia Mubarok",
+      "email": "mhs2026.017@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010018",
+      "nama": "Bayu Akmal",
+      "email": "mhs2026.018@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010019",
+      "nama": "Dimas Permata",
+      "email": "mhs2026.019@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010020",
+      "nama": "Sandi Akmal",
+      "email": "mhs2026.020@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010021",
+      "nama": "Anisa Salim",
+      "email": "mhs2026.021@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010022",
+      "nama": "Mega Santoso",
+      "email": "mhs2026.022@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010023",
+      "nama": "Nia Permata",
+      "email": "mhs2026.023@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010024",
+      "nama": "Aisyah Hakim",
+      "email": "mhs2026.024@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010025",
+      "nama": "Sri Meutia",
+      "email": "mhs2026.025@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010026",
+      "nama": "Siti Nasution",
+      "email": "mhs2026.026@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010027",
+      "nama": "Nabila Rasyid",
+      "email": "mhs2026.027@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010028",
+      "nama": "Raka Hasanah",
+      "email": "mhs2026.028@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010029",
+      "nama": "Galih Hakim",
+      "email": "mhs2026.029@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010030",
+      "nama": "Amalia Hakim",
+      "email": "mhs2026.030@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010031",
+      "nama": "Nadia Puspita",
+      "email": "mhs2026.031@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010032",
+      "nama": "Alif Rasyid",
+      "email": "mhs2026.032@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010033",
+      "nama": "Reza Nugraha",
+      "email": "mhs2026.033@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010034",
+      "nama": "Pratama Sihombing",
+      "email": "mhs2026.034@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010035",
+      "nama": "Bagas Permata",
+      "email": "mhs2026.035@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010036",
+      "nama": "Intan Matondang",
+      "email": "mhs2026.036@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010037",
+      "nama": "Naufal Iskandar",
+      "email": "mhs2026.037@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010038",
+      "nama": "Miftah Nasution",
+      "email": "mhs2026.038@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010039",
+      "nama": "Nadia Matondang",
+      "email": "mhs2026.039@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010040",
+      "nama": "Lutfi Hidayat",
+      "email": "mhs2026.040@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010041",
+      "nama": "Hafiz Puspita",
+      "email": "mhs2026.041@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010042",
+      "nama": "Arif Purnama",
+      "email": "mhs2026.042@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010043",
+      "nama": "Ilham Fitriani",
+      "email": "mhs2026.043@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010044",
+      "nama": "Elsa Purnama",
+      "email": "mhs2026.044@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010045",
+      "nama": "Tri Hakim",
+      "email": "mhs2026.045@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010046",
+      "nama": "Aulia Matondang",
+      "email": "mhs2026.046@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010047",
+      "nama": "Rian Anwar",
+      "email": "mhs2026.047@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010048",
+      "nama": "Salsabila Firdaus",
+      "email": "mhs2026.048@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010049",
+      "nama": "Nugroho Santoso",
+      "email": "mhs2026.049@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010050",
+      "nama": "Intan Bahri",
+      "email": "mhs2026.050@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010051",
+      "nama": "Bayu Kurniawan",
+      "email": "mhs2026.051@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010052",
+      "nama": "Melati Handayani",
+      "email": "mhs2026.052@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010053",
+      "nama": "Bagas Hutabarat",
+      "email": "mhs2026.053@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010054",
+      "nama": "Pratama Nasution",
+      "email": "mhs2026.054@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010055",
+      "nama": "Farhan Hidayat",
+      "email": "mhs2026.055@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010056",
+      "nama": "Bayu Pratama",
+      "email": "mhs2026.056@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010057",
+      "nama": "Yulia Meutia",
+      "email": "mhs2026.057@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010058",
+      "nama": "Rian Batubara",
+      "email": "mhs2026.058@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010059",
+      "nama": "Syifa Batubara",
+      "email": "mhs2026.059@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010060",
+      "nama": "Daffa Hasanah",
+      "email": "mhs2026.060@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010061",
+      "nama": "Rama Purnama",
+      "email": "mhs2026.061@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010062",
+      "nama": "Sari Setiawan",
+      "email": "mhs2026.062@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010063",
+      "nama": "Laras Permata",
+      "email": "mhs2026.063@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010064",
+      "nama": "Nurul Anwar",
+      "email": "mhs2026.064@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010065",
+      "nama": "Tri Hafizh",
+      "email": "mhs2026.065@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010066",
+      "nama": "Anisa Santoso",
+      "email": "mhs2026.066@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010067",
+      "nama": "Nadia Anwar",
+      "email": "mhs2026.067@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010068",
+      "nama": "Rayhan Rahmawati",
+      "email": "mhs2026.068@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010069",
+      "nama": "Hendra Siregar",
+      "email": "mhs2026.069@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010070",
+      "nama": "Hesti Kusuma",
+      "email": "mhs2026.070@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010071",
+      "nama": "Riska Suherman",
+      "email": "mhs2026.071@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010072",
+      "nama": "Dewi Meutia",
+      "email": "mhs2026.072@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010073",
+      "nama": "Miftah Hafizh",
+      "email": "mhs2026.073@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010074",
+      "nama": "Sandi Rahmawati",
+      "email": "mhs2026.074@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010075",
+      "nama": "Laras Harahap",
+      "email": "mhs2026.075@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010076",
+      "nama": "Zahra Hutabarat",
+      "email": "mhs2026.076@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010077",
+      "nama": "Dara Iskandar",
+      "email": "mhs2026.077@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010078",
+      "nama": "Wulan Anggraini",
+      "email": "mhs2026.078@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010079",
+      "nama": "Farhan Lestari",
+      "email": "mhs2026.079@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010080",
+      "nama": "Maulana Wijaya",
+      "email": "mhs2026.080@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010081",
+      "nama": "Kevin Simanjuntak",
+      "email": "mhs2026.081@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010082",
+      "nama": "Naufal Bahri",
+      "email": "mhs2026.082@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010083",
+      "nama": "Rian Suherman",
+      "email": "mhs2026.083@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010084",
+      "nama": "Raihan Utami",
+      "email": "mhs2026.084@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010085",
+      "nama": "Riska Siregar",
+      "email": "mhs2026.085@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010086",
+      "nama": "Mega Akmal",
+      "email": "mhs2026.086@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010087",
+      "nama": "Andika Purnama",
+      "email": "mhs2026.087@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010088",
+      "nama": "Nisa Ramadhan",
+      "email": "mhs2026.088@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010089",
+      "nama": "Rian Wijaya",
+      "email": "mhs2026.089@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010090",
+      "nama": "Kartika Lubis",
+      "email": "mhs2026.090@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010091",
+      "nama": "Citra Zulkarnain",
+      "email": "mhs2026.091@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010092",
+      "nama": "Riska Nugraha",
+      "email": "mhs2026.092@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010093",
+      "nama": "Tiara Siregar",
+      "email": "mhs2026.093@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010094",
+      "nama": "Khairul Gunawan",
+      "email": "mhs2026.094@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010095",
+      "nama": "Hendra Bahri",
+      "email": "mhs2026.095@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010096",
+      "nama": "Fitri Permata",
+      "email": "mhs2026.096@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010097",
+      "nama": "Husna Sihombing",
+      "email": "mhs2026.097@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010098",
+      "nama": "Fauzi Anggraini",
+      "email": "mhs2026.098@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010099",
+      "nama": "Arif Hasanah",
+      "email": "mhs2026.099@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010100",
+      "nama": "Intan Puspita",
+      "email": "mhs2026.100@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010101",
+      "nama": "Citra Siregar",
+      "email": "mhs2026.101@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010102",
+      "nama": "Nugroho Farhan",
+      "email": "mhs2026.102@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010103",
+      "nama": "Gita Simanjuntak",
+      "email": "mhs2026.103@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010104",
+      "nama": "Eka Saputra",
+      "email": "mhs2026.104@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010105",
+      "nama": "Okta Pratama",
+      "email": "mhs2026.105@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010106",
+      "nama": "Sari Siregar",
+      "email": "mhs2026.106@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010107",
+      "nama": "Dian Wijaya",
+      "email": "mhs2026.107@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010108",
+      "nama": "Yuda Syahril",
+      "email": "mhs2026.108@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010109",
+      "nama": "Yuda Pratama",
+      "email": "mhs2026.109@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010110",
+      "nama": "Alif Harahap",
+      "email": "mhs2026.110@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010111",
+      "nama": "Tari Hafizh",
+      "email": "mhs2026.111@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010112",
+      "nama": "Febri Firdaus",
+      "email": "mhs2026.112@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010113",
+      "nama": "Aulia Saputra",
+      "email": "mhs2026.113@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010114",
+      "nama": "Rina Handayani",
+      "email": "mhs2026.114@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010115",
+      "nama": "Miftah Handayani",
+      "email": "mhs2026.115@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010116",
+      "nama": "Elsa Gunawan",
+      "email": "mhs2026.116@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010117",
+      "nama": "Pratama Kusuma",
+      "email": "mhs2026.117@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010118",
+      "nama": "Raihan Hidayat",
+      "email": "mhs2026.118@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010119",
+      "nama": "Tri Nugraha",
+      "email": "mhs2026.119@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010120",
+      "nama": "Zahra Siregar",
+      "email": "mhs2026.120@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010121",
+      "nama": "Tiara Gunawan",
+      "email": "mhs2026.121@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010122",
+      "nama": "Rani Sihombing",
+      "email": "mhs2026.122@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010123",
+      "nama": "Irfan Wibowo",
+      "email": "mhs2026.123@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010124",
+      "nama": "Rizqa Maulana",
+      "email": "mhs2026.124@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010125",
+      "nama": "Raihan Anggraini",
+      "email": "mhs2026.125@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010126",
+      "nama": "Okta Anggraini",
+      "email": "mhs2026.126@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010127",
+      "nama": "Qori Simanjuntak",
+      "email": "mhs2026.127@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010128",
+      "nama": "Pandu Iskandar",
+      "email": "mhs2026.128@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010129",
+      "nama": "Danu Handayani",
+      "email": "mhs2026.129@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010130",
+      "nama": "Haris Hafizh",
+      "email": "mhs2026.130@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010131",
+      "nama": "Rani Pratama",
+      "email": "mhs2026.131@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010132",
+      "nama": "Putra Puspita",
+      "email": "mhs2026.132@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010133",
+      "nama": "Wulan Handayani",
+      "email": "mhs2026.133@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010134",
+      "nama": "Cahya Hasanah",
+      "email": "mhs2026.134@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010135",
+      "nama": "Dewi Bahri",
+      "email": "mhs2026.135@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010136",
+      "nama": "Hesti Sihombing",
+      "email": "mhs2026.136@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010137",
+      "nama": "Dewi Santoso",
+      "email": "mhs2026.137@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010138",
+      "nama": "Rama Firdaus",
+      "email": "mhs2026.138@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010139",
+      "nama": "Rafi Panggabean",
+      "email": "mhs2026.139@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010140",
+      "nama": "Rizky Sari",
+      "email": "mhs2026.140@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010141",
+      "nama": "Raka Salim",
+      "email": "mhs2026.141@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010142",
+      "nama": "Aditya Gunawan",
+      "email": "mhs2026.142@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010143",
+      "nama": "Nabila Akmal",
+      "email": "mhs2026.143@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010144",
+      "nama": "Galih Matondang",
+      "email": "mhs2026.144@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010145",
+      "nama": "Dian Lestari",
+      "email": "mhs2026.145@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010146",
+      "nama": "Rahma Setiawan",
+      "email": "mhs2026.146@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010147",
+      "nama": "Sri Bahri",
+      "email": "mhs2026.147@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010148",
+      "nama": "Hendra Hasanah",
+      "email": "mhs2026.148@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010149",
+      "nama": "Citra Suherman",
+      "email": "mhs2026.149@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    },
+    {
+      "nim_nidn": "2026573010150",
+      "nama": "Anisa Wibowo",
+      "email": "mhs2026.150@demo.pnl.ac.id",
+      "tahun_masuk": 2026
+    }
+  ],
+  "periode": [
+    {
+      "tahun_mulai": 2026,
+      "semester": "Ganjil",
+      "status": "Dibuka",
+      "kelas": [
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "A",
+          "semester_studi": 1
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "B",
+          "semester_studi": 1
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "C",
+          "semester_studi": 1
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "D",
+          "semester_studi": 1
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "E",
+          "semester_studi": 1
+        }
+      ],
+      "roster": [
+        {
+          "nim_nidn": "2026573010001",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010002",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010003",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010004",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010005",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010006",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010007",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010008",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010009",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010010",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010011",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010012",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010013",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010014",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010015",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010016",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010017",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010018",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010019",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010020",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010021",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010022",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010023",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010024",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010025",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010026",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010027",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010028",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010029",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010030",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010031",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010032",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010033",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010034",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010035",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010036",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010037",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010038",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010039",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010040",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010041",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010042",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010043",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010044",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010045",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010046",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010047",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010048",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010049",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010050",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010051",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010052",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010053",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010054",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010055",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010056",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010057",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010058",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010059",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010060",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010061",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010062",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010063",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010064",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010065",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010066",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010067",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010068",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010069",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010070",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010071",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010072",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010073",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010074",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010075",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010076",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010077",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010078",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010079",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010080",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010081",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010082",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010083",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010084",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010085",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010086",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010087",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010088",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010089",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010090",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010091",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010092",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010093",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010094",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010095",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010096",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010097",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010098",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010099",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010100",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010101",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010102",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010103",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010104",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010105",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010106",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010107",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010108",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010109",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010110",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010111",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010112",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010113",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010114",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010115",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010116",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010117",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010118",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010119",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010120",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010121",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010122",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010123",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010124",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010125",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010126",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010127",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010128",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010129",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010130",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010131",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010132",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010133",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010134",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010135",
+          "kode_kelas": "A",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010136",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010137",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010138",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010139",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010140",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010141",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010142",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010143",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010144",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010145",
+          "kode_kelas": "C",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010146",
+          "kode_kelas": "B",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010147",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010148",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010149",
+          "kode_kelas": "D",
+          "status": "Aktif"
+        },
+        {
+          "nim_nidn": "2026573010150",
+          "kode_kelas": "E",
+          "status": "Aktif"
+        }
+      ],
+      "penugasan": [
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "A",
+          "kode_mk": "TIK-2401",
+          "dosen_nim_nidn": "NIDN-2026-10"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "A",
+          "kode_mk": "TI-24101",
+          "dosen_nim_nidn": "NIDN-2026-08"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "A",
+          "kode_mk": "TI-24102",
+          "dosen_nim_nidn": "NIDN-2026-08"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "A",
+          "kode_mk": "TI-24103",
+          "dosen_nim_nidn": "NIDN-2026-01"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "A",
+          "kode_mk": "TI-24104",
+          "dosen_nim_nidn": "NIDN-2026-06"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "A",
+          "kode_mk": "TI-24105",
+          "dosen_nim_nidn": "NIDN-2026-02"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "A",
+          "kode_mk": "TI-24106",
+          "dosen_nim_nidn": "NIDN-2026-07"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "A",
+          "kode_mk": "PNL-2401",
+          "dosen_nim_nidn": "NIDN-2026-03"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "A",
+          "kode_mk": "PNL-2403",
+          "dosen_nim_nidn": "NIDN-2026-08"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "A",
+          "kode_mk": "PNL-2402",
+          "dosen_nim_nidn": "NIDN-2026-10"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "B",
+          "kode_mk": "TIK-2401",
+          "dosen_nim_nidn": "NIDN-2026-06"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "B",
+          "kode_mk": "TI-24101",
+          "dosen_nim_nidn": "NIDN-2026-01"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "B",
+          "kode_mk": "TI-24102",
+          "dosen_nim_nidn": "NIDN-2026-09"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "B",
+          "kode_mk": "TI-24103",
+          "dosen_nim_nidn": "NIDN-2026-09"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "B",
+          "kode_mk": "TI-24104",
+          "dosen_nim_nidn": "NIDN-2026-02"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "B",
+          "kode_mk": "TI-24105",
+          "dosen_nim_nidn": "NIDN-2026-07"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "B",
+          "kode_mk": "TI-24106",
+          "dosen_nim_nidn": "NIDN-2026-05"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "B",
+          "kode_mk": "PNL-2401",
+          "dosen_nim_nidn": "NIDN-2026-01"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "B",
+          "kode_mk": "PNL-2403",
+          "dosen_nim_nidn": "NIDN-2026-03"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "B",
+          "kode_mk": "PNL-2402",
+          "dosen_nim_nidn": "NIDN-2026-10"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "C",
+          "kode_mk": "TIK-2401",
+          "dosen_nim_nidn": "NIDN-2026-02"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "C",
+          "kode_mk": "TI-24101",
+          "dosen_nim_nidn": "NIDN-2026-05"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "C",
+          "kode_mk": "TI-24102",
+          "dosen_nim_nidn": "NIDN-2026-06"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "C",
+          "kode_mk": "TI-24103",
+          "dosen_nim_nidn": "NIDN-2026-06"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "C",
+          "kode_mk": "TI-24104",
+          "dosen_nim_nidn": "NIDN-2026-09"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "C",
+          "kode_mk": "TI-24105",
+          "dosen_nim_nidn": "NIDN-2026-01"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "C",
+          "kode_mk": "TI-24106",
+          "dosen_nim_nidn": "NIDN-2026-05"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "C",
+          "kode_mk": "PNL-2401",
+          "dosen_nim_nidn": "NIDN-2026-10"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "C",
+          "kode_mk": "PNL-2403",
+          "dosen_nim_nidn": "NIDN-2026-04"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "C",
+          "kode_mk": "PNL-2402",
+          "dosen_nim_nidn": "NIDN-2026-04"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "D",
+          "kode_mk": "TIK-2401",
+          "dosen_nim_nidn": "NIDN-2026-09"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "D",
+          "kode_mk": "TI-24101",
+          "dosen_nim_nidn": "NIDN-2026-06"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "D",
+          "kode_mk": "TI-24102",
+          "dosen_nim_nidn": "NIDN-2026-07"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "D",
+          "kode_mk": "TI-24103",
+          "dosen_nim_nidn": "NIDN-2026-07"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "D",
+          "kode_mk": "TI-24104",
+          "dosen_nim_nidn": "NIDN-2026-07"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "D",
+          "kode_mk": "TI-24105",
+          "dosen_nim_nidn": "NIDN-2026-09"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "D",
+          "kode_mk": "TI-24106",
+          "dosen_nim_nidn": "NIDN-2026-10"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "D",
+          "kode_mk": "PNL-2401",
+          "dosen_nim_nidn": "NIDN-2026-02"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "D",
+          "kode_mk": "PNL-2403",
+          "dosen_nim_nidn": "NIDN-2026-03"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "D",
+          "kode_mk": "PNL-2402",
+          "dosen_nim_nidn": "NIDN-2026-04"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "E",
+          "kode_mk": "TIK-2401",
+          "dosen_nim_nidn": "NIDN-2026-03"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "E",
+          "kode_mk": "TI-24101",
+          "dosen_nim_nidn": "NIDN-2026-04"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "E",
+          "kode_mk": "TI-24102",
+          "dosen_nim_nidn": "NIDN-2026-08"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "E",
+          "kode_mk": "TI-24103",
+          "dosen_nim_nidn": "NIDN-2026-03"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "E",
+          "kode_mk": "TI-24104",
+          "dosen_nim_nidn": "NIDN-2026-04"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "E",
+          "kode_mk": "TI-24105",
+          "dosen_nim_nidn": "NIDN-2026-01"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "E",
+          "kode_mk": "TI-24106",
+          "dosen_nim_nidn": "NIDN-2026-05"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "E",
+          "kode_mk": "PNL-2401",
+          "dosen_nim_nidn": "NIDN-2026-02"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "E",
+          "kode_mk": "PNL-2403",
+          "dosen_nim_nidn": "NIDN-2026-05"
+        },
+        {
+          "tahun_masuk": 2026,
+          "kode_kelas": "E",
+          "kode_mk": "PNL-2402",
+          "dosen_nim_nidn": "NIDN-2026-08"
+        }
+      ],
+      "rancangan": [
+        {
+          "kode_mk": "PNL-2401",
+          "dosen_nim_nidn": "NIDN-2026-01",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "PNL-2401",
+          "dosen_nim_nidn": "NIDN-2026-02",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "PNL-2401",
+          "dosen_nim_nidn": "NIDN-2026-03",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "PNL-2401",
+          "dosen_nim_nidn": "NIDN-2026-10",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "PNL-2402",
+          "dosen_nim_nidn": "NIDN-2026-04",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-07"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "PNL-2402",
+          "dosen_nim_nidn": "NIDN-2026-08",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-07"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "PNL-2402",
+          "dosen_nim_nidn": "NIDN-2026-10",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-07"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "PNL-2403",
+          "dosen_nim_nidn": "NIDN-2026-03",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "PNL-2403",
+          "dosen_nim_nidn": "NIDN-2026-04",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "PNL-2403",
+          "dosen_nim_nidn": "NIDN-2026-05",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "PNL-2403",
+          "dosen_nim_nidn": "NIDN-2026-08",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24101",
+          "dosen_nim_nidn": "NIDN-2026-01",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24101",
+          "dosen_nim_nidn": "NIDN-2026-04",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24101",
+          "dosen_nim_nidn": "NIDN-2026-05",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24101",
+          "dosen_nim_nidn": "NIDN-2026-06",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24101",
+          "dosen_nim_nidn": "NIDN-2026-08",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24102",
+          "dosen_nim_nidn": "NIDN-2026-06",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-06"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24102",
+          "dosen_nim_nidn": "NIDN-2026-07",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-06"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24102",
+          "dosen_nim_nidn": "NIDN-2026-08",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-06"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24102",
+          "dosen_nim_nidn": "NIDN-2026-09",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-06"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24103",
+          "dosen_nim_nidn": "NIDN-2026-01",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24103",
+          "dosen_nim_nidn": "NIDN-2026-03",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24103",
+          "dosen_nim_nidn": "NIDN-2026-06",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24103",
+          "dosen_nim_nidn": "NIDN-2026-07",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24103",
+          "dosen_nim_nidn": "NIDN-2026-09",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24104",
+          "dosen_nim_nidn": "NIDN-2026-02",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-03"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24104",
+          "dosen_nim_nidn": "NIDN-2026-04",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-03"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24104",
+          "dosen_nim_nidn": "NIDN-2026-06",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-03"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24104",
+          "dosen_nim_nidn": "NIDN-2026-07",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-03"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24104",
+          "dosen_nim_nidn": "NIDN-2026-09",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-03"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24105",
+          "dosen_nim_nidn": "NIDN-2026-01",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-04"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24105",
+          "dosen_nim_nidn": "NIDN-2026-02",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-04"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24105",
+          "dosen_nim_nidn": "NIDN-2026-07",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-04"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24105",
+          "dosen_nim_nidn": "NIDN-2026-09",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-04"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24106",
+          "dosen_nim_nidn": "NIDN-2026-05",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-06"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24106",
+          "dosen_nim_nidn": "NIDN-2026-07",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-06"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TI-24106",
+          "dosen_nim_nidn": "NIDN-2026-10",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-02"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-06"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TIK-2401",
+          "dosen_nim_nidn": "NIDN-2026-02",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-03",
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TIK-2401",
+          "dosen_nim_nidn": "NIDN-2026-03",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-03",
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TIK-2401",
+          "dosen_nim_nidn": "NIDN-2026-06",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-03",
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TIK-2401",
+          "dosen_nim_nidn": "NIDN-2026-09",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-03",
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        },
+        {
+          "kode_mk": "TIK-2401",
+          "dosen_nim_nidn": "NIDN-2026-10",
+          "cpmk": [
+            {
+              "kode_cpmk": "CPMK-1",
+              "deskripsi": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+              "cpl": [
+                "CPL-01"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-1.1",
+                  "deskripsi": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "Tugas 1",
+                      "jenis_instrumen": "Tugas"
+                    },
+                    {
+                      "nama_instrumen": "Quiz 1",
+                      "jenis_instrumen": "Kuis"
+                    }
+                  ]
+                },
+                {
+                  "kode_sub": "SUB-1.2",
+                  "deskripsi": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UTS",
+                      "jenis_instrumen": "UTS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kode_cpmk": "CPMK-2",
+              "deskripsi": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+              "cpl": [
+                "CPL-03",
+                "CPL-11"
+              ],
+              "sub_cpmk": [
+                {
+                  "kode_sub": "SUB-2.1",
+                  "deskripsi": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                  "instrumen": [
+                    {
+                      "nama_instrumen": "UAS",
+                      "jenis_instrumen": "UAS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nilai": []
+        }
+      ]
+    }
+  ]
+}
